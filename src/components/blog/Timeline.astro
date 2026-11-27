@@ -1,0 +1,444 @@
+---
+import Icon from '../ui/Icon.astro';
+import {
+  type Post,
+  categoryUrl,
+  formatMonthDay,
+  getCategories,
+  getTags,
+  groupPostsByYear,
+  postUrl,
+  readMinutes,
+  tagUrl,
+} from '../../lib/content';
+import { getCategoryTone } from './category-style';
+
+export interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+const yearGroups = groupPostsByYear(posts);
+const categories = getCategories(posts);
+const tags = getTags(posts);
+---
+
+<section class="space-y-6" data-timeline-root>
+  <header class="flex flex-wrap items-end justify-between gap-4 pb-[18px] border-b border-line">
+    <div class="min-w-0">
+      <h1 class="m-0 mb-1 text-[24px] md:text-[26px] font-extrabold tracking-[-0.025em] text-ink">
+        归档与时间线
+      </h1>
+      <p class="m-0 text-sm text-muted">按年份与分类梳理全部文章，支持即时分类筛选与视图切换。</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-3 shrink-0">
+      <span
+        class="font-mono tabular text-[13px] text-subtle"
+        data-timeline-total
+        data-total-all={posts.length}
+      >
+        共 {posts.length} 篇文章
+      </span>
+      <a
+        href="/blog/"
+        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md border border-line bg-surface text-[13px] font-medium text-muted hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <Icon name="book" size={14} />
+        <span>文章列表</span>
+      </a>
+    </div>
+  </header>
+
+  {posts.length > 0 && (
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="按分类筛选时间线">
+        <a
+          href="/archive/"
+          data-timeline-filter="all"
+          aria-current="page"
+          class="timeline-filter-pill is-active inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border border-line bg-surface text-muted text-[13.5px] font-medium hover:border-accent-border hover:text-ink transition-colors"
+        >
+          <span>全部</span>
+          <span class="font-mono text-[11.5px] opacity-85 tabular">{posts.length}</span>
+        </a>
+        {categories.map((cat) => {
+          const tone = getCategoryTone(cat.name);
+          return (
+            <a
+              href={cat.url}
+              data-timeline-filter={cat.name}
+              class="timeline-filter-pill inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border border-line bg-surface text-muted text-[13.5px] font-medium hover:border-accent-border hover:text-ink transition-colors"
+            >
+              <span
+                class:list={['timeline-filter-dot w-2 h-2 rounded-full shrink-0', tone.dotClass]}
+                aria-hidden="true"
+              />
+              <span>{cat.name}</span>
+              <span class="font-mono text-[11.5px] opacity-85 tabular">{cat.count}</span>
+            </a>
+          );
+        })}
+      </nav>
+
+      <div
+        class="inline-flex items-center p-0.5 gap-0.5 rounded-md border border-line bg-surface"
+        role="group"
+        aria-label="归档显示模式"
+      >
+        <button
+          type="button"
+          data-timeline-mode="timeline"
+          aria-pressed="true"
+          class="timeline-mode-btn is-active px-2.5 py-1 rounded text-[12.5px] font-medium text-subtle hover:text-ink transition-colors"
+        >
+          时间线
+        </button>
+        <button
+          type="button"
+          data-timeline-mode="compact"
+          aria-pressed="false"
+          class="timeline-mode-btn px-2.5 py-1 rounded text-[12.5px] font-medium text-subtle hover:text-ink transition-colors"
+        >
+          紧凑列表
+        </button>
+      </div>
+    </div>
+  )}
+
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 lg:gap-8 items-start">
+    <div class="min-w-0">
+      {yearGroups.length > 0 ? (
+        <div class="space-y-7" data-timeline-years>
+          {yearGroups.map((group) => (
+            <section
+              id={`year-${group.year}`}
+              class="scroll-mt-24"
+              data-year-group={group.year}
+              aria-labelledby={`year-heading-${group.year}`}
+            >
+              <div class="flex items-baseline justify-between pb-2.5 mb-3.5 border-b border-line">
+                <h2
+                  id={`year-heading-${group.year}`}
+                  class="m-0 font-mono text-[22px] font-bold tracking-[-0.02em] text-ink tabular"
+                >
+                  <a href={`#year-${group.year}`} class="hover:text-accent-ink transition-colors">
+                    {group.year}
+                  </a>
+                </h2>
+                <span class="font-mono text-[12.5px] text-subtle tabular">
+                  <span data-year-count>{group.posts.length}</span> 篇
+                </span>
+              </div>
+
+              <ol class="timeline-list list-none m-0" data-timeline-list>
+                {group.posts.map((post) => {
+                  const tone = getCategoryTone(post.data.category);
+                  const minutes = readMinutes(post);
+                  return (
+                    <li
+                      class="timeline-item group relative grid grid-cols-1 md:grid-cols-[58px_minmax(0,1fr)_auto] gap-1.5 md:gap-4 items-start md:items-center px-3.5 py-3 md:px-4 md:py-3.5 rounded-md border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors"
+                      data-timeline-item
+                      data-post-cat={post.data.category}
+                    >
+                      <time
+                        class="font-mono text-[13px] text-subtle whitespace-nowrap tabular"
+                        datetime={post.data.pubDate.toISOString()}
+                      >
+                        {formatMonthDay(post.data.pubDate)}
+                      </time>
+
+                      <div class="min-w-0">
+                        <a
+                          href={postUrl(post.id)}
+                          class="timeline-item-title block text-[15px] font-semibold leading-[1.45] text-ink group-hover:text-accent-ink transition-colors after:content-[''] after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
+                        >
+                          {post.data.title}
+                        </a>
+                        {post.data.tags.length > 0 && (
+                          <div class="timeline-item-tags mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-subtle relative z-10">
+                            {post.data.tags.map((tag) => (
+                              <a href={tagUrl(tag)} class="hover:text-accent-ink transition-colors">
+                                #{tag}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div class="flex items-center justify-between md:justify-end gap-2.5 shrink-0 pt-1 md:pt-0 relative z-10">
+                        <a
+                          href={categoryUrl(post.data.category)}
+                          class:list={[
+                            'cat-badge hover:opacity-85 transition-opacity',
+                            tone.badgeClass,
+                          ]}
+                        >
+                          {post.data.category}
+                        </a>
+                        <span class="text-xs text-subtle whitespace-nowrap tabular">
+                          {minutes} 分钟
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          ))}
+
+          <div
+            hidden
+            data-timeline-empty
+            class="py-10 px-6 text-center rounded-[10px] border border-dashed border-line-strong bg-surface/60"
+          >
+            <p class="m-0 text-sm font-medium text-ink">该分类下暂无归档文章</p>
+            <button
+              type="button"
+              data-timeline-reset
+              class="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold hover:bg-accent hover:text-on-accent transition-colors"
+            >
+              显示全部分类
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div class="py-12 px-6 text-center rounded-[10px] border border-dashed border-line-strong bg-surface/60">
+          <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-canvas text-subtle">
+            <Icon name="calendar" size={20} />
+          </div>
+          <p class="m-0 text-[15px] font-semibold text-ink">归档时间线还是空的</p>
+          <p class="mt-1.5 mb-0 text-[13.5px] text-muted">
+            目前还没有公开发布的文章，发布后会按年份自动归档到这里。
+          </p>
+        </div>
+      )}
+    </div>
+
+    <aside class="flex flex-col gap-[18px] min-w-0" aria-label="年份与标签索引">
+      {yearGroups.length > 0 && (
+        <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
+          <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+            <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
+              <span class="section-index">YEAR</span>
+              <span>年份跳转</span>
+            </h2>
+          </div>
+          <ul class="list-none m-0 p-0 flex flex-col gap-1.5">
+            {yearGroups.map((group) => (
+              <li data-year-anchor={group.year}>
+                <a
+                  href={`#year-${group.year}`}
+                  class="flex items-center justify-between px-2.5 py-2 rounded-md border border-transparent bg-canvas text-[13.5px] font-medium text-ink hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-colors"
+                >
+                  <span class="font-mono tabular">{group.year} 年</span>
+                  <span class="px-2 py-0.5 rounded-full border border-line bg-surface font-mono text-xs text-subtle tabular">
+                    <span data-year-anchor-count>{group.posts.length}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
+        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+          <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
+            <span class="section-index">TAG</span>
+            <span>标签索引</span>
+          </h2>
+          <span class="font-mono text-xs text-subtle tabular">{tags.length}</span>
+        </div>
+        {tags.length > 0 ? (
+          <div class="flex flex-wrap gap-1.5">
+            {tags.map((item) => (
+              <a href={item.url} class="tag-pill">
+                <span>#{item.name}</span>
+                <span class="font-mono text-[11px] opacity-75 tabular">{item.count}</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="m-0 text-[13px] text-subtle">暂无标签。</p>
+        )}
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .timeline-filter-pill.is-active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+  }
+
+  .timeline-filter-pill.is-active .timeline-filter-dot {
+    background-color: currentColor;
+  }
+
+  .timeline-mode-btn.is-active {
+    background-color: var(--bg);
+    color: var(--accent-ink);
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .timeline-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-left: 20px;
+    margin-left: 6px;
+    border-left: 1px solid var(--border);
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+    background-color: var(--bg);
+    border: 2px solid var(--accent);
+  }
+
+  .timeline-list.is-compact {
+    padding-left: 0;
+    margin-left: 0;
+    border-left: 0;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .timeline-list.is-compact .timeline-item {
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    padding-block: 11px;
+  }
+
+  .timeline-list.is-compact .timeline-item:last-child {
+    border-bottom: 0;
+  }
+
+  .timeline-list.is-compact .timeline-item::before,
+  .timeline-list.is-compact .timeline-item-tags {
+    display: none;
+  }
+
+  .timeline-list.is-compact .timeline-item-title {
+    font-size: 14.5px;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-timeline-root]');
+  if (root) {
+    const filterLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-timeline-filter]')];
+    const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-timeline-mode]')];
+    const yearGroups = [...root.querySelectorAll<HTMLElement>('[data-year-group]')];
+    const lists = [...root.querySelectorAll<HTMLElement>('[data-timeline-list]')];
+    const totalEl = root.querySelector<HTMLElement>('[data-timeline-total]');
+    const emptyEl = root.querySelector<HTMLElement>('[data-timeline-empty]');
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-timeline-reset]');
+
+    let activeCategory = 'all';
+
+    function applyFilter(category: string, syncUrl = false) {
+      const valid = filterLinks.some((link) => link.dataset.timelineFilter === category);
+      activeCategory = valid ? category : 'all';
+
+      filterLinks.forEach((link) => {
+        const isCurrent = link.dataset.timelineFilter === activeCategory;
+        link.classList.toggle('is-active', isCurrent);
+        if (isCurrent) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+
+      let visibleTotal = 0;
+      yearGroups.forEach((group) => {
+        const year = group.dataset.yearGroup || '';
+        const items = [...group.querySelectorAll<HTMLElement>('[data-timeline-item]')];
+        let visibleInYear = 0;
+
+        items.forEach((item) => {
+          const match = activeCategory === 'all' || item.dataset.postCat === activeCategory;
+          item.hidden = !match;
+          if (match) visibleInYear++;
+        });
+
+        group.hidden = visibleInYear === 0;
+        const countEl = group.querySelector<HTMLElement>('[data-year-count]');
+        if (countEl) countEl.textContent = String(visibleInYear);
+
+        const anchorItem = root?.querySelector<HTMLElement>(`[data-year-anchor="${year}"]`);
+        if (anchorItem) {
+          anchorItem.hidden = visibleInYear === 0;
+          const anchorCount = anchorItem.querySelector<HTMLElement>('[data-year-anchor-count]');
+          if (anchorCount) anchorCount.textContent = String(visibleInYear);
+        }
+
+        visibleTotal += visibleInYear;
+      });
+
+      if (totalEl) {
+        totalEl.textContent =
+          activeCategory === 'all'
+            ? `共 ${visibleTotal} 篇文章`
+            : `${activeCategory} · 共 ${visibleTotal} 篇文章`;
+      }
+
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+
+      if (syncUrl && window.history?.replaceState) {
+        const url = new URL(window.location.href);
+        if (activeCategory === 'all') url.searchParams.delete('category');
+        else url.searchParams.set('category', activeCategory);
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    }
+
+    function applyMode(mode: string) {
+      const compact = mode === 'compact';
+      lists.forEach((list) => list.classList.toggle('is-compact', compact));
+      modeButtons.forEach((btn) => {
+        const active = btn.dataset.timelineMode === (compact ? 'compact' : 'timeline');
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    filterLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+        event.preventDefault();
+        applyFilter(link.dataset.timelineFilter || 'all', true);
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => applyFilter('all', true));
+
+    modeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => applyMode(btn.dataset.timelineMode || 'timeline'));
+    });
+
+    const initialCategory = new URLSearchParams(window.location.search).get('category');
+    if (initialCategory) applyFilter(initialCategory, false);
+  }
+</script>

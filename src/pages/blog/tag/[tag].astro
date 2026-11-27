@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Archive from '../../../components/blog/Archive.astro';
+import { getPosts } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return [...new Set(posts.flatMap((p) => p.data.tags))].map((tag) => ({
+    params: { tag },
+    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
+  }));
+}
+
+const { tag, posts } = Astro.props;
+const description = `浏览带有 #${tag} 标签的全部文章（共 ${posts.length} 篇）。`;
+---
+
+<BaseLayout title={`#${tag} 标签`} description={description}>
+  <Archive posts={posts} tag={tag} title={`#${tag}`} description={description} />
+</BaseLayout>

@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Timeline from '../components/blog/Timeline.astro';
+import { getPosts } from '../lib/content';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="归档" description="按年份与分类梳理全部文章的时间线归档。">
+  <Timeline posts={posts} />
+</BaseLayout>

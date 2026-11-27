@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandMark from '../components/ui/BrandMark.astro';
+import SocialLinks from '../components/ui/SocialLinks.astro';
+import FriendLinks from '../components/about/FriendLinks.astro';
+import { site } from '../config';
+
+const stackItems = [
+  { key: '前端与静态站点', val: 'Astro / TS / Tailwind' },
+  { key: '工程与效率工具', val: 'Linux / Git / CLI' },
+  { key: '写作与排版', val: 'Markdown / KaTeX / Shiki' },
+  { key: '站点视觉语言', val: '晴空网格 · Sky Editorial' },
+];
+---
+
+<BaseLayout title="关于" description={`关于 ${site.name} —— ${site.description}`}>
+  <div class="flex flex-col gap-7">
+    <header class="grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-6 items-center p-5 md:px-7 md:py-6 rounded-[14px] border border-line bg-surface relative overflow-hidden">
+      <div
+        class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent-border to-transparent"
+        aria-hidden="true"
+      ></div>
+      <div class="inline-flex items-center justify-center w-16 h-16 rounded-[14px] border border-accent-border bg-canvas shrink-0">
+        <BrandMark size={40} variant="framed" />
+      </div>
+      <div class="min-w-0">
+        <h1 class="m-0 mb-1.5 text-[24px] md:text-[26px] font-extrabold tracking-[-0.025em] text-ink">
+          关于 {site.name}
+        </h1>
+        <p class="m-0 text-[15px] text-muted">{site.description}</p>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,0.85fr)] gap-5">
+      <section class="p-5 md:p-6 rounded-[10px] border border-line bg-canvas space-y-3">
+        <h2 class="m-0 text-base font-bold text-ink">关于这个站点</h2>
+        <p class="m-0 text-[14.5px] leading-[1.8] text-muted">
+          你好，我是 {site.name}
+          。这里是一处保持安静与秩序的个人数字空间，用来沉淀平时折腾技术时遇到的有趣问题、阅读与工作中的片段思考，以及生活中的兴趣记录。
+        </p>
+        <p class="m-0 text-[14.5px] leading-[1.8] text-muted">
+          相比于转瞬即逝的即时信息流，我更偏好把零散的想法整理成结构清晰、多年后再回看依然可读的长文。因此整个博客坚持「少干扰、重排版、快加载」的设计原则。
+        </p>
+        <p class="m-0 text-[14.5px] leading-[1.8] text-muted">
+          如果你对某篇文章有不同视角，欢迎通过文章底部的评论区或下方的联系方式交流。
+        </p>
+      </section>
+
+      <section class="p-5 md:p-6 rounded-[10px] border border-line bg-canvas">
+        <h2 class="m-0 mb-3.5 text-base font-bold text-ink">关注方向与工具</h2>
+        <div class="flex flex-col gap-2.5">
+          {stackItems.map((item) => (
+            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-md border border-line bg-surface text-[13.5px]">
+              <span class="font-semibold text-ink">{item.key}</span>
+              <span class="font-mono text-xs text-subtle text-right">{item.val}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <section aria-labelledby="about-contact-title">
+      <div class="section-bar">
+        <h2
+          id="about-contact-title"
+          class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
+        >
+          <span class="section-index">01</span>
+          <span>联系方式</span>
+        </h2>
+      </div>
+      <SocialLinks variant="cards" />
+    </section>
+
+    <FriendLinks />
+  </div>
+</BaseLayout>

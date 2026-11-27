@@ -1,0 +1,125 @@
+---
+import Icon from '../ui/Icon.astro';
+import {
+  type Post,
+  categoryUrl,
+  formatDate,
+  postUrl,
+  readMinutes,
+  tagUrl,
+} from '../../lib/content';
+import { getCategoryTone } from './category-style';
+
+export interface Props {
+  posts: Post[];
+  compact?: boolean;
+  emptyTitle?: string;
+  emptyDescription?: string;
+  showResetLink?: boolean;
+}
+
+const {
+  posts,
+  compact = false,
+  emptyTitle = '暂无已发布文章',
+  emptyDescription = '新的内容正在整理中，稍后再来看看吧。',
+  showResetLink = false,
+} = Astro.props;
+---
+
+{posts.length > 0 ? (
+  <div class="flex flex-col gap-4">
+    {posts.map((post) => {
+      const tone = getCategoryTone(post.data.category);
+      const href = postUrl(post.id);
+      const minutes = readMinutes(post);
+      return (
+        <article class="group relative flex flex-col gap-3 p-[18px] md:px-6 md:py-[22px] rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface hover:shadow-[var(--shadow-sm)] focus-within:border-accent-border transition-colors">
+          <div class="flex flex-wrap items-center gap-2.5 text-[13px] text-subtle tabular">
+            <a
+              href={categoryUrl(post.data.category)}
+              class:list={[
+                'cat-badge relative z-10 hover:opacity-85 transition-opacity',
+                tone.badgeClass,
+              ]}
+            >
+              {post.data.category}
+            </a>
+            <time class="font-mono" datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate)}
+            </time>
+            <span class="text-line-strong select-none" aria-hidden="true">
+              ·
+            </span>
+            <span>{minutes} 分钟阅读</span>
+            {post.data.featured && (
+              <>
+                <span class="text-line-strong select-none" aria-hidden="true">
+                  ·
+                </span>
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wide text-accent-ink">
+                  置顶推荐
+                </span>
+              </>
+            )}
+          </div>
+
+          <h2 class="m-0 text-[17.5px] md:text-[19px] font-bold leading-[1.4] tracking-[-0.015em] text-ink group-hover:text-accent-ink transition-colors">
+            <a
+              href={href}
+              class="after:content-[''] after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
+            >
+              {post.data.title}
+            </a>
+          </h2>
+
+          {!compact && (
+            <p class="m-0 text-[14.5px] leading-[1.7] text-muted">{post.data.description}</p>
+          )}
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            {post.data.tags.length > 0 && (
+              <div class="flex flex-wrap gap-1.5 relative z-10">
+                {post.data.tags.map((tag) => (
+                  <a href={tagUrl(tag)} class="tag-pill">
+                    #{tag}
+                  </a>
+                ))}
+              </div>
+            )}
+            <span
+              class="inline-flex items-center gap-1 text-[13px] font-semibold text-accent-ink ml-auto"
+              aria-hidden="true"
+            >
+              <span>阅读全文</span>
+              <Icon
+                name="arrow"
+                size={14}
+                class="transition-transform duration-150 group-hover:translate-x-0.5"
+              />
+            </span>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+) : (
+  <div class="py-12 px-6 text-center rounded-[10px] border border-dashed border-line-strong bg-surface/60">
+    <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-canvas text-subtle">
+      <Icon name="book" size={20} />
+    </div>
+    <p class="m-0 text-[15px] font-semibold text-ink">{emptyTitle}</p>
+    <p class="mt-1.5 mb-0 text-[13.5px] text-muted">{emptyDescription}</p>
+    {showResetLink && (
+      <div class="mt-4">
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+        >
+          <span>查看全部文章</span>
+          <Icon name="arrow" size={14} />
+        </a>
+      </div>
+    )}
+  </div>
+)}

@@ -1,0 +1,119 @@
+---
+import Icon from '../ui/Icon.astro';
+import { giscus, site } from '../../config';
+
+const isConfigured = Boolean(
+  giscus.repo.trim() && giscus.repoId.trim() && giscus.category.trim() && giscus.categoryId.trim(),
+);
+const discussionsUrl = giscus.repo ? `https://github.com/${giscus.repo}/discussions` : site.github;
+---
+
+<section
+  class="mt-9 p-5 md:p-6 rounded-[14px] border border-line bg-surface"
+  aria-labelledby="giscus-heading"
+  data-pagefind-ignore
+>
+  <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 mb-4 border-b border-line">
+    <div class="inline-flex items-center gap-2 text-[15px] font-bold text-ink">
+      <Icon name="message" size={17} class="text-accent-ink" />
+      <h2 id="giscus-heading" class="m-0 text-[15px] font-bold text-ink">
+        评论与讨论
+      </h2>
+      <span class="px-2 py-0.5 rounded-full border border-line bg-canvas font-mono text-[11px] font-medium text-subtle">
+        Giscus · GitHub Discussions
+      </span>
+    </div>
+    <span class="text-xs text-subtle">主题自动跟随浅色 / 深色模式</span>
+  </div>
+
+  {isConfigured ? (
+    <div
+      id="giscus-container"
+      class="min-h-[120px]"
+      data-giscus-repo={giscus.repo}
+      data-giscus-repo-id={giscus.repoId}
+      data-giscus-category={giscus.category}
+      data-giscus-category-id={giscus.categoryId}
+      data-giscus-mapping={giscus.mapping}
+      data-giscus-lang={giscus.lang}
+    >
+      <noscript>
+        <p class="m-0 text-sm text-muted">
+          请启用 JavaScript 以加载评论，或前往{' '}
+          <a
+            href={discussionsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-accent-ink underline underline-offset-4"
+          >
+            GitHub Discussions
+          </a>{' '}
+          参与讨论。
+        </p>
+      </noscript>
+    </div>
+  ) : (
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-[10px] border border-dashed border-line-strong bg-canvas">
+      <div class="space-y-1 min-w-0">
+        <p class="m-0 text-sm font-semibold text-ink">评论区待启用</p>
+        <p class="m-0 text-[13px] leading-relaxed text-muted">
+          本站已集成 Giscus（基于 GitHub Discussions）。在{' '}
+          <code class="px-1.5 py-0.5 rounded border border-line bg-surface font-mono text-xs text-accent-ink">
+            src/config.ts
+          </code>{' '}
+          中填入 <code class="font-mono text-xs text-ink">repoId</code> 与{' '}
+          <code class="font-mono text-xs text-ink">categoryId</code> 后即可自动加载评论。
+        </p>
+      </div>
+      <a
+        href="https://giscus.app/zh-CN"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-surface text-xs font-semibold text-muted whitespace-nowrap shrink-0 hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <span>配置说明</span>
+        <Icon name="external" size={12} />
+      </a>
+    </div>
+  )}
+</section>
+
+<script>
+  const container = document.querySelector<HTMLElement>('#giscus-container');
+  if (container && !container.dataset.loaded) {
+    container.dataset.loaded = 'true';
+
+    const getGiscusTheme = () =>
+      document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.async = true;
+    script.crossOrigin = 'anonymous';
+    script.dataset.repo = container.dataset.giscusRepo || '';
+    script.dataset.repoId = container.dataset.giscusRepoId || '';
+    script.dataset.category = container.dataset.giscusCategory || '';
+    script.dataset.categoryId = container.dataset.giscusCategoryId || '';
+    script.dataset.mapping = container.dataset.giscusMapping || 'pathname';
+    script.dataset.strict = '0';
+    script.dataset.reactionsEnabled = '1';
+    script.dataset.emitMetadata = '0';
+    script.dataset.inputPosition = 'top';
+    script.dataset.theme = getGiscusTheme();
+    script.dataset.lang = container.dataset.giscusLang || 'zh-CN';
+    script.dataset.loading = 'lazy';
+    container.append(script);
+
+    const syncTheme = (theme: string) => {
+      const iframe = container.querySelector<HTMLIFrameElement>('iframe.giscus-frame');
+      if (!iframe?.contentWindow) return;
+      iframe.contentWindow.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+    };
+
+    window.addEventListener('theme-change', (event) => {
+      const detail = (event as CustomEvent<{ theme?: string }>).detail;
+      const nextTheme = detail?.theme === 'dark' ? 'dark' : 'light';
+      syncTheme(nextTheme);
+    });
+  }
+</script>

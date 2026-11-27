@@ -1,0 +1,188 @@
+---
+import Icon from '../ui/Icon.astro';
+import PostList from './PostList.astro';
+import { type Post, getCategories, getPosts, getTags } from '../../lib/content';
+import { getCategoryTone } from './category-style';
+
+export interface Props {
+  posts: Post[];
+  title?: string;
+  description?: string;
+  category?: string;
+  tag?: string;
+}
+
+const {
+  posts,
+  title = '全部文章',
+  description = '按分类与标签浏览所有文章，或切换至时间线归档按年份查看。',
+  category,
+  tag,
+} = Astro.props;
+
+const allPosts = await getPosts();
+const categories = getCategories(allPosts);
+const tags = getTags(allPosts);
+const isFiltered = Boolean(category || tag);
+---
+
+<section class="space-y-6">
+  <header class="flex flex-wrap items-end justify-between gap-4 pb-[18px] border-b border-line">
+    <div class="min-w-0">
+      <h1 class="m-0 mb-1 text-[24px] md:text-[26px] font-extrabold tracking-[-0.025em] text-ink">
+        {title}
+      </h1>
+      <p class="m-0 text-sm text-muted">{description}</p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 shrink-0">
+      <span class="font-mono tabular text-[13px] text-subtle">共 {posts.length} 篇文章</span>
+      <a
+        href="/archive/"
+        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md border border-line bg-surface text-[13px] font-medium text-muted hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <Icon name="calendar" size={14} />
+        <span>时间线归档</span>
+      </a>
+    </div>
+  </header>
+
+  {categories.length > 0 && (
+    <nav class="flex flex-wrap items-center gap-1.5" aria-label="按分类筛选文章">
+      <a
+        href="/blog/"
+        aria-current={!isFiltered ? 'page' : undefined}
+        class:list={[
+          'inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border text-[13.5px] transition-colors',
+          !isFiltered
+            ? 'bg-accent border-accent text-on-accent font-semibold'
+            : 'bg-surface border-line text-muted font-medium hover:border-accent-border hover:text-ink',
+        ]}
+      >
+        <span>全部</span>
+        <span class="font-mono text-[11.5px] opacity-85 tabular">{allPosts.length}</span>
+      </a>
+
+      {categories.map((cat) => {
+        const active = category === cat.name;
+        const tone = getCategoryTone(cat.name);
+        return (
+          <a
+            href={cat.url}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border text-[13.5px] transition-colors',
+              active
+                ? 'bg-accent border-accent text-on-accent font-semibold'
+                : 'bg-surface border-line text-muted font-medium hover:border-accent-border hover:text-ink',
+            ]}
+          >
+            {!active && (
+              <span
+                class:list={['w-2 h-2 rounded-full shrink-0', tone.dotClass]}
+                aria-hidden="true"
+              />
+            )}
+            <span>{cat.name}</span>
+            <span class="font-mono text-[11.5px] opacity-85 tabular">{cat.count}</span>
+          </a>
+        );
+      })}
+    </nav>
+  )}
+
+  {isFiltered && (
+    <div class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13.5px]">
+      <span>
+        {category ? (
+          <>
+            当前分类筛选：<strong class="font-semibold">{category}</strong>
+          </>
+        ) : (
+          <>
+            当前标签筛选：<strong class="font-semibold">#{tag}</strong>
+          </>
+        )}
+      </span>
+      <a
+        href="/blog/"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-accent-border bg-canvas text-accent-ink text-xs font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+      >
+        清除筛选
+      </a>
+    </div>
+  )}
+
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_292px] gap-6 lg:gap-8 items-start">
+    <div class="min-w-0">
+      <PostList
+        posts={posts}
+        emptyTitle={isFiltered ? '当前筛选条件下暂无文章' : '暂无已发布文章'}
+        emptyDescription={
+          isFiltered ? '可以切换其他分类或标签继续浏览。' : '还没有公开发布的文章，内容正在整理中。'
+        }
+        showResetLink={isFiltered}
+      />
+    </div>
+
+    <aside class="flex flex-col gap-[18px] min-w-0" aria-label="标签索引与快捷入口">
+      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
+        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+          <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
+            <span class="section-index">TAG</span>
+            <span>标签索引</span>
+          </h2>
+          <span class="font-mono text-xs text-subtle tabular">{tags.length}</span>
+        </div>
+
+        {tags.length > 0 ? (
+          <div class="flex flex-wrap gap-1.5">
+            {tags.map((item) => (
+              <a
+                href={item.url}
+                aria-current={tag === item.name ? 'page' : undefined}
+                class:list={['tag-pill', tag === item.name && 'is-active']}
+              >
+                <span>#{item.name}</span>
+                <span class="font-mono text-[11px] opacity-75 tabular">{item.count}</span>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="m-0 text-[13px] text-subtle">暂无标签。</p>
+        )}
+      </div>
+
+      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface space-y-3">
+        <div class="flex items-center justify-between pb-2.5 border-b border-line">
+          <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
+            <span class="section-index">ARC</span>
+            <span>归档与订阅</span>
+          </h2>
+        </div>
+        <p class="m-0 text-[13px] leading-relaxed text-muted">
+          想按年份纵览全部文章更新轨迹？可以前往时间线归档页面，或通过 RSS 订阅最新内容。
+        </p>
+        <div class="flex flex-col gap-2 pt-1">
+          <a
+            href="/archive/"
+            class="flex items-center justify-between px-3 py-2 rounded-md border border-line bg-canvas text-[13px] font-medium text-ink hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+          >
+            <span class="inline-flex items-center gap-2">
+              <Icon name="calendar" size={14} />
+              <span>浏览时间线归档</span>
+            </span>
+            <Icon name="arrow" size={14} />
+          </a>
+          <a
+            href="/rss.xml"
+            class="flex items-center justify-center gap-2 h-9 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+          >
+            <Icon name="rss" size={14} />
+            <span>订阅 RSS Feed</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

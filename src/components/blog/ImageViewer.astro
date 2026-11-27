@@ -1,0 +1,304 @@
+---
+import Icon from '../ui/Icon.astro';
+---
+
+<dialog id="image-viewer" aria-label="图片大图预览" aria-describedby="image-viewer-caption">
+  <div class="viewer-shell">
+    <div class="viewer-bar">
+      <p id="image-viewer-caption" class="viewer-caption"></p>
+      <div class="viewer-controls">
+        <button type="button" class="viewer-btn" data-zoom-out aria-label="缩小">
+          −
+        </button>
+        <span class="viewer-btn viewer-zoom-val tabular" data-zoom-val>
+          100%
+        </span>
+        <button type="button" class="viewer-btn" data-zoom-in aria-label="放大">
+          +
+        </button>
+        <button type="button" class="viewer-btn" data-zoom-reset aria-label="重置缩放">
+          重置
+        </button>
+        <a
+          class="viewer-btn viewer-original"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="在新标签页打开原图"
+        >
+          <span>原图</span>
+          <Icon name="external" size={12} />
+        </a>
+        <button type="button" class="viewer-btn viewer-close" aria-label="关闭大图" autofocus>
+          <Icon name="close" size={14} />
+        </button>
+      </div>
+    </div>
+
+    <div class="viewer-stage" data-viewer-stage>
+      <img class="viewer-image" alt="" />
+      <p class="viewer-error" role="status" hidden>
+        图片暂时无法加载，可点击右上角「原图」尝试直接打开。
+      </p>
+    </div>
+  </div>
+</dialog>
+
+<template id="image-zoom-hint-template">
+  <span class="image-zoom-hint" aria-hidden="true">
+    <Icon name="expand" size={13} />
+    <span>放大</span>
+  </span>
+</template>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#image-viewer');
+  const preview = dialog?.querySelector<HTMLImageElement>('.viewer-image');
+  const caption = dialog?.querySelector<HTMLElement>('#image-viewer-caption');
+  const original = dialog?.querySelector<HTMLAnchorElement>('.viewer-original');
+  const error = dialog?.querySelector<HTMLElement>('.viewer-error');
+  const stage = dialog?.querySelector<HTMLElement>('[data-viewer-stage]');
+  const zoomOutBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-out]');
+  const zoomInBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-in]');
+  const zoomResetBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+  const zoomVal = dialog?.querySelector<HTMLElement>('[data-zoom-val]');
+  const closeBtn = dialog?.querySelector<HTMLButtonElement>('.viewer-close');
+
+  if (dialog && preview && caption && original && error && stage) {
+    let trigger: HTMLButtonElement | null = null;
+    let scale = 1;
+
+    const setScale = (next: number) => {
+      scale = Math.max(0.5, Math.min(2.5, Math.round(next * 100) / 100));
+      preview.style.transform = `scale(${scale})`;
+      if (zoomVal) zoomVal.textContent = `${Math.round(scale * 100)}%`;
+    };
+
+    document
+      .querySelectorAll<HTMLImageElement>('.prose img, .article-hero-image')
+      .forEach((image) => {
+        if (image.closest('a, button') || image.hasAttribute('data-no-zoom')) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'image-zoom-trigger';
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.setAttribute('aria-controls', 'image-viewer');
+        button.setAttribute('aria-label', `放大图片：${image.alt || '文章配图'}`);
+
+        const visual = image.closest('picture') || image;
+        visual.before(button);
+        button.append(visual);
+
+        const hint = document.querySelector<HTMLTemplateElement>('#image-zoom-hint-template');
+        if (hint) button.append(hint.content.cloneNode(true));
+
+        button.addEventListener('click', () => {
+          trigger = button;
+          const src = image.currentSrc || image.src;
+          preview.src = src;
+          preview.srcset = image.srcset;
+          preview.sizes = '100vw';
+          preview.alt = image.alt || '文章配图';
+          caption.textContent = image.alt || '图片预览';
+          original.href = src;
+          error.hidden = true;
+          setScale(1);
+          dialog.showModal();
+          document.body.classList.add('dialog-open');
+        });
+      });
+
+    preview.addEventListener('load', () => {
+      original.href = preview.currentSrc || preview.src;
+      error.hidden = true;
+    });
+
+    preview.addEventListener('error', () => {
+      error.hidden = false;
+    });
+
+    zoomOutBtn?.addEventListener('click', () => setScale(scale - 0.25));
+    zoomInBtn?.addEventListener('click', () => setScale(scale + 0.25));
+    zoomResetBtn?.addEventListener('click', () => setScale(1));
+    closeBtn?.addEventListener('click', () => dialog.close());
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || event.target === stage) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      document.body.classList.remove('dialog-open');
+      setScale(1);
+      trigger?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  :global(.image-zoom-trigger) {
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 0;
+    margin: 24px auto;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: zoom-in;
+  }
+
+  :global(.image-zoom-trigger > .article-hero-image) {
+    margin: 0;
+    display: block;
+    width: 100%;
+  }
+
+  :global(.image-zoom-trigger:has(> .article-hero-image)) {
+    width: 100%;
+    margin: 0;
+  }
+
+  #image-viewer {
+    width: min(980px, calc(100vw - 24px));
+    max-width: 980px;
+    max-height: calc(100dvh - 36px);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background-color: var(--surface-elevated);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  #image-viewer[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #image-viewer::backdrop {
+    background-color: var(--modal-backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .viewer-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 36px);
+    min-height: 0;
+  }
+
+  .viewer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+  }
+
+  .viewer-caption {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 200px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .viewer-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .viewer-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    min-width: 30px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background-color: var(--bg);
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+      border-color 0.15s ease,
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .viewer-btn:hover {
+    border-color: var(--accent-border);
+    color: var(--accent-ink);
+    background-color: var(--accent-soft);
+  }
+
+  .viewer-zoom-val {
+    pointer-events: none;
+    min-width: 52px;
+    color: var(--ink);
+  }
+
+  .viewer-stage {
+    flex: 1;
+    min-height: 260px;
+    overflow: auto;
+    padding: 20px;
+    background-color: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .viewer-image {
+    max-width: 100%;
+    max-height: calc(100dvh - 150px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transform-origin: center center;
+    transition: transform 0.15s ease;
+  }
+
+  .viewer-error {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    .viewer-bar {
+      padding: 10px 12px;
+    }
+
+    .viewer-stage {
+      padding: 12px;
+    }
+
+    .viewer-zoom-val {
+      display: none;
+    }
+  }
+</style>

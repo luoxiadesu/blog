@@ -1,0 +1,86 @@
+---
+import { site } from '../../config';
+import { friends } from '../../data/friends';
+import Icon from '../ui/Icon.astro';
+
+function friendInitials(name: string): string {
+  const cleaned = name.trim();
+  if (!cleaned) return 'FL';
+  const asciiWords = cleaned.match(/[A-Za-z0-9]+/g);
+  if (asciiWords && asciiWords.length >= 2) {
+    return `${asciiWords[0][0]}${asciiWords[1][0]}`.toUpperCase();
+  }
+  return [...cleaned].slice(0, 2).join('').toUpperCase();
+}
+
+function formatHost(url: string): string {
+  try {
+    const parsed = new URL(url);
+    return parsed.pathname && parsed.pathname !== '/'
+      ? `${parsed.host}${parsed.pathname.replace(/\/$/, '')}`
+      : parsed.host;
+  } catch {
+    return url.replace(/^https?:\/\//, '');
+  }
+}
+---
+
+<section aria-labelledby="friend-links-title">
+  <div class="section-bar">
+    <h2
+      id="friend-links-title"
+      class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
+    >
+      <span class="section-index">02</span>
+      <span>友情链接</span>
+    </h2>
+    <span class="text-[12.5px] text-subtle">欢迎通过邮件交换独立博客友链</span>
+  </div>
+
+  {friends.length > 0 ? (
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      {friends.map((friend) => (
+        <a
+          href={friend.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group flex items-start gap-3.5 p-4 md:px-[18px] rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors"
+        >
+          <span
+            class="inline-flex items-center justify-center w-[38px] h-[38px] rounded-md border border-line bg-surface font-mono text-[13px] font-bold text-accent-ink shrink-0 group-hover:bg-accent-soft group-hover:border-accent-border transition-colors"
+            aria-hidden="true"
+          >
+            {friendInitials(friend.name)}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2 text-[14.5px] font-bold text-ink group-hover:text-accent-ink transition-colors mb-1">
+              <span class="truncate">{friend.name}</span>
+              <Icon name="external" size={14} class="text-subtle group-hover:text-accent-ink" />
+            </div>
+            {friend.description && (
+              <p class="m-0 text-[13px] leading-[1.55] text-muted">{friend.description}</p>
+            )}
+            <span class="block mt-1.5 font-mono text-[11.5px] text-subtle truncate">
+              {formatHost(friend.url)}
+            </span>
+          </div>
+        </a>
+      ))}
+    </div>
+  ) : (
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-5 rounded-[10px] border border-dashed border-line-strong bg-surface/60">
+      <p class="m-0 text-[13.5px] text-muted">
+        暂无友链。如果你也在维护独立博客，欢迎发邮件联系交换链接。
+      </p>
+      {site.email && (
+        <a
+          href={`mailto:${site.email}?subject=${encodeURIComponent('友链交换')}`}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-canvas text-xs font-semibold text-muted whitespace-nowrap shrink-0 hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+        >
+          <Icon name="mail" size={13} />
+          <span>联系交换</span>
+        </a>
+      )}
+    </div>
+  )}
+</section>

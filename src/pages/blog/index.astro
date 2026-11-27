@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Archive from '../../components/blog/Archive.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<BaseLayout title="文章" description="浏览全部技术探索、思考随笔与兴趣记录文章。">
+  <Archive posts={posts} title="全部文章" />
+</BaseLayout>

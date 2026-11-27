@@ -1,0 +1,235 @@
+---
+import Icon from '../ui/Icon.astro';
+
+export interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+}
+
+const { headings } = Astro.props;
+---
+
+<div class="reading-progress" data-reading-progress hidden aria-hidden="true">
+  <span class="reading-progress__bar"></span>
+</div>
+
+<nav class="reading-tools lg:hidden" data-reading-tools hidden aria-label="移动端阅读工具">
+  {headings.length > 0 && (
+    <button
+      type="button"
+      data-reading-toc-open
+      aria-haspopup="dialog"
+      aria-controls="reading-toc"
+      class="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-full text-[12.5px] font-semibold text-ink hover:bg-surface hover:text-accent-ink transition-colors"
+    >
+      <Icon name="menu" size={15} />
+      <span>目录</span>
+    </button>
+  )}
+  <button
+    type="button"
+    data-reading-top
+    aria-label="返回文章顶部"
+    title="返回文章顶部"
+    class="inline-flex items-center justify-center w-10 h-10 rounded-full text-accent-ink hover:bg-accent-soft transition-colors"
+  >
+    <Icon name="arrow-up" size={17} />
+  </button>
+</nav>
+
+{headings.length > 0 && (
+  <dialog id="reading-toc" aria-labelledby="reading-toc-title">
+    <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-line bg-surface">
+      <div class="flex items-center gap-2">
+        <span class="section-index">TOC</span>
+        <h2 id="reading-toc-title" class="m-0 text-[15px] font-bold text-ink">
+          本文目录
+        </h2>
+      </div>
+      <button
+        type="button"
+        data-reading-toc-close
+        aria-label="关闭目录"
+        autofocus
+        class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-line bg-canvas text-muted hover:text-ink hover:border-line-strong transition-colors"
+      >
+        <Icon name="close" size={16} />
+      </button>
+    </div>
+
+    <nav class="p-3 overflow-y-auto max-h-[calc(70dvh-60px)]" aria-label="移动端文章目录">
+      <ul class="list-none m-0 p-0 flex flex-col gap-0.5">
+        {headings.map((heading) => (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              data-mobile-toc-link={heading.slug}
+              class:list={[
+                'block py-2.5 pr-3 rounded-md text-sm leading-snug transition-colors hover:bg-surface hover:text-accent-ink',
+                heading.depth === 3 ? 'pl-7 text-[13px] text-subtle' : 'pl-3 font-medium text-ink',
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </dialog>
+)}
+
+<script>
+  const body = document.querySelector<HTMLElement>('#article-body');
+  const start = document.querySelector<HTMLElement>('#article-start');
+  const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+  const bar = progress?.querySelector<HTMLElement>('.reading-progress__bar');
+  const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
+  const topBtn = document.querySelector<HTMLButtonElement>('[data-reading-top]');
+
+  if (body && start && progress && bar && tools) {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const rect = body.getBoundingClientRect();
+      const startY = rect.top - window.innerHeight * 0.2;
+      const distance = Math.max(1, rect.height - window.innerHeight * 0.65);
+      const fraction = Math.max(0, Math.min(1, -startY / distance));
+      const inArticle = start.getBoundingClientRect().top < window.innerHeight * 0.4;
+      progress.hidden = !inArticle && window.scrollY < 40;
+      bar.style.transform = `scaleX(${fraction})`;
+      const scrolledEnough = window.scrollY > 240;
+      const pastEnd = rect.bottom < -120;
+      tools.hidden = !scrolledEnough || pastEnd;
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    new ResizeObserver(schedule).observe(body);
+    document.fonts?.ready.then(schedule);
+    update();
+  }
+
+  topBtn?.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  const dialog = document.querySelector<HTMLDialogElement>('#reading-toc');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-reading-toc-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-reading-toc-close]');
+
+  openBtn?.addEventListener('click', () => {
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      document.body.classList.add('dialog-open');
+    }
+  });
+
+  closeBtn?.addEventListener('click', () => dialog?.close());
+
+  dialog?.addEventListener('close', () => {
+    document.body.classList.remove('dialog-open');
+    openBtn?.focus({ preventScroll: true });
+  });
+
+  dialog?.addEventListener('click', (event) => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    ) {
+      dialog.close();
+    }
+  });
+
+  dialog?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', () => {
+      dialog.close();
+      const targetId = decodeURIComponent(link.hash.slice(1));
+      const heading = document.getElementById(targetId);
+      heading?.setAttribute('tabindex', '-1');
+      heading?.focus({ preventScroll: true });
+    });
+  });
+
+  const desktopMedia = window.matchMedia('(min-width: 1024px)');
+  desktopMedia.addEventListener('change', () => {
+    if (desktopMedia.matches && dialog?.open) dialog.close();
+  });
+</script>
+
+<style>
+  .reading-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 2px;
+    z-index: 70;
+    pointer-events: none;
+  }
+
+  .reading-progress__bar {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .reading-tools {
+    position: fixed;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-md);
+  }
+
+  @media (min-width: 1024px) {
+    .reading-tools {
+      display: none !important;
+    }
+  }
+
+  #reading-toc {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    padding: 0;
+    width: min(100%, 520px);
+    max-width: 100%;
+    max-height: 70dvh;
+    border: 1px solid var(--border);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+    background-color: var(--surface-elevated);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  #reading-toc::backdrop {
+    background-color: var(--modal-backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  #reading-toc a.is-active {
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+</style>

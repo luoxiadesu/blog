@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" width="760" height="250" fill="none" role="img" aria-label="luoxiadesu 静态博客构建流水线示意图">
+  <defs>
+    <pattern id="skyGridPat" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#e2e8f0" stroke-width="0.7" opacity="0.75" />
+    </pattern>
+    <marker id="skyArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="760" height="250" rx="12" fill="#ffffff" />
+  <rect x="8" y="8" width="744" height="234" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2" />
+  <rect x="8" y="8" width="744" height="234" rx="10" fill="url(#skyGridPat)" />
+
+  <text x="28" y="34" fill="#0369a1" font-size="11.5" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+    SKY EDITORIAL PIPELINE · STATIC BUILD FLOW
+  </text>
+  <line x1="28" y1="44" x2="732" y2="44" stroke="#e2e8f0" stroke-width="1" />
+
+  <!-- Node 1 -->
+  <rect x="28" y="72" width="148" height="106" rx="8" fill="#f6f9fc" stroke="#bae6fd" stroke-width="1.5" />
+  <path d="M28 80a8 8 0 0 1 8-8h132a8 8 0 0 1 8 8v18H28V80z" fill="#e0f2fe" />
+  <text x="42" y="89" fill="#0369a1" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">01 · CONTENT</text>
+  <text x="42" y="122" fill="#0f172a" font-size="14" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">Markdown 源稿</text>
+  <text x="42" y="144" fill="#475569" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">Frontmatter 元信息</text>
+  <text x="42" y="162" fill="#475569" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">技术 / 随笔 / 兴趣</text>
+
+  <line x1="178" y1="125" x2="210" y2="125" stroke="#0284c7" stroke-width="1.8" marker-end="url(#skyArrow)" />
+
+  <!-- Node 2 -->
+  <rect x="214" y="72" width="154" height="106" rx="8" fill="#f6f9fc" stroke="#bae6fd" stroke-width="1.5" />
+  <path d="M214 80a8 8 0 0 1 8-8h138a8 8 0 0 1 8 8v18H214V80z" fill="#e0f2fe" />
+  <text x="228" y="89" fill="#0369a1" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">02 · TRANSFORM</text>
+  <text x="228" y="122" fill="#0f172a" font-size="14" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">排版与公式解析</text>
+  <text x="228" y="144" fill="#475569" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">目录树 &amp; 标注块插件</text>
+  <text x="228" y="162" fill="#475569" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">Shiki 高亮与 KaTeX</text>
+
+  <line x1="370" y1="125" x2="402" y2="125" stroke="#0284c7" stroke-width="1.8" marker-end="url(#skyArrow)" />
+
+  <!-- Node 3 -->
+  <rect x="406" y="72" width="154" height="106" rx="8" fill="#f6f9fc" stroke="#bae6fd" stroke-width="1.5" />
+  <path d="M406 80a8 8 0 0 1 8-8h138a8 8 0 0 1 8 8v18H406V80z" fill="#e0f2fe" />
+  <text x="420" y="89" fill="#0369a1" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">03 · GRID UI</text>
+  <text x="420" y="122" fill="#0f172a" font-size="14" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">静态页面生成</text>
+  <text x="420" y="144" fill="#475569" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">双主题语义令牌</text>
+  <text x="420" y="162" fill="#475569" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">Pagefind 索引 &amp; RSS</text>
+
+  <line x1="562" y1="125" x2="594" y2="125" stroke="#0284c7" stroke-width="1.8" marker-end="url(#skyArrow)" />
+
+  <!-- Node 4 -->
+  <rect x="598" y="72" width="134" height="106" rx="8" fill="#0284c7" stroke="#0284c7" stroke-width="1.5" />
+  <text x="612" y="96" fill="#e0f2fe" font-size="11" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">04 · DELIVER</text>
+  <text x="612" y="124" fill="#ffffff" font-size="14" font-weight="700" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">静态零依赖分发</text>
+  <text x="612" y="146" fill="#e0f2fe" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">秒开首屏渲染</text>
+  <text x="612" y="164" fill="#e0f2fe" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">深浅色清晰可读</text>
+
+  <!-- Legend -->
+  <line x1="28" y1="204" x2="732" y2="204" stroke="#e2e8f0" stroke-width="1" />
+  <circle cx="36" cy="222" r="4" fill="#0284c7" />
+  <text x="48" y="226" fill="#64748b" font-size="11.5" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif">
+    构建产物：Astro 7 静态 HTML / Tailwind v4 CSS / Pagefind 索引，支持快捷键检索与深浅色主题切换
+  </text>
+</svg>
