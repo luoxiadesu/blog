@@ -1,0 +1,149 @@
+# luoxiadesu
+
+luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用 V1「晴空网格 · Sky Editorial」编辑部风格，部署于 GitHub Pages。
+
+**网站地址：[blog.luoxiadesu.com](https://blog.luoxiadesu.com)**
+
+![网站预览](public/og.png)
+
+## 特性
+
+- **现代技术栈**：Astro 7 + Tailwind CSS v4，全站静态构建，零外部字体服务依赖。
+- **主题与响应式**：支持浅色、深色及跟随系统三种主题，无闪烁切换，适配桌面与移动端。
+- **本地全文搜索**：集成 Pagefind，支持中英文检索与 `Ctrl / ⌘ + K` 快捷呼出。
+- **多维内容浏览**：独立按年份分组的时间轴归档页（`/archive/`），以及分类与标签筛选。
+- **增强阅读与排版**：支持 Callout 提示框（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION`）、带语言标识与一键复制的代码块、KaTeX 数学公式、文章目录、阅读进度与图片灯箱。
+- **评论系统**：内置 Giscus（基于 GitHub Discussions），自动同步站点深浅主题，未配置时安全降级。
+- **网页 Markdown 编辑器**：内置隐藏式 `/editor/` 编辑器，通过 GitHub OAuth2 登录，支持实时分栏预览、图片上传与直接提交发布。
+- **SEO 与订阅**：自动生成 RSS（`/rss.xml`）、站点地图（`/sitemap-index.xml`）与 Open Graph 分享图。
+
+## 本地开发与校验
+
+环境要求：**Node.js 24**（见 `.node-version`）与 npm。
+
+```bash
+npm ci
+npm run dev
+```
+
+开发模式会包含草稿文章，便于实时预览。常用命令如下：
+
+| 命令                   | 说明                                                             |
+| ---------------------- | ---------------------------------------------------------------- |
+| `npm run dev`          | 启动本地开发服务器（含草稿）                                     |
+| `npm test`             | 运行搜索匹配、编辑器工具与 OAuth Worker 单元测试                 |
+| `npm run check`        | 执行 Astro 与 TypeScript 类型检查                                |
+| `npm run build`        | 执行类型检查、静态构建并生成 Pagefind 搜索索引                   |
+| `npm run verify`       | 校验 `dist/` 产物（HTML 结构、本地链接、RSS、编辑器隔离等）      |
+| `npm run preview`      | 本地预览 `dist/` 正式构建结果                                    |
+| `npm run build:deploy` | 执行完整部署流水线：`check-deploy` → `test` → `build` → `verify` |
+
+本地执行 `npm run build:deploy` 前，请先将 `.env.example` 复制为 `.env`（或直接传入 `SITE_URL=https://blog.luoxiadesu.com`）。
+
+## 写作与站点配置
+
+### 新建文章
+
+复制 [`templates/post.md`](templates/post.md) 到 `src/content/posts/<slug>.md`，按需修改 Frontmatter 与正文：
+
+- `draft: true` 仅在构建后的网站中隐藏文章；公开仓库中的源文件依然可被查看。
+- 完成后将 `draft` 设为 `false`，推送到 `main` 分支即可自动构建发布。
+- 支持扩展 Markdown 语法：
+  - **提示框**：`> [!NOTE]`、`> [!TIP]`、`> [!IMPORTANT]`、`> [!WARNING]`、`> [!CAUTION]`
+  - **代码块标题**：` ```ts title="src/config.ts" `
+  - **数学公式**：行内 `$E = mc^2$` 与块级 `$$...$$`
+
+### 常用文件位置
+
+| 内容                              | 文件路径                                        |
+| --------------------------------- | ----------------------------------------------- |
+| 文章源文件（Markdown / MDX）      | `src/content/posts/`                            |
+| 新文章模板                        | `templates/post.md`                             |
+| 站点信息、Giscus 评论与编辑器配置 | `src/config.ts`                                 |
+| 友情链接列表                      | `src/data/friends.ts`                           |
+| 关于页内容                        | `src/pages/about.astro`                         |
+| 全站主题变量与正文排版样式        | `src/styles/global.css`、`src/styles/prose.css` |
+| GitHub Pages 自定义域名           | `public/CNAME`                                  |
+
+## 启用 Giscus 评论
+
+1. 在 GitHub 仓库的 **Settings → Features** 中开启 **Discussions**，并安装 [Giscus App](https://github.com/apps/giscus)。
+2. 前往 [giscus.app/zh-CN](https://giscus.app/zh-CN) 输入仓库名 `luoxiadesu/blog` 并选择分类，获取 `repoId` 与 `categoryId`。
+3. 填写 `src/config.ts` 中的 `giscus` 配置项：
+
+```ts
+export const giscus: GiscusConfig = {
+  repo: 'luoxiadesu/blog',
+  repoId: '你的_REPO_ID',
+  category: 'Announcements',
+  categoryId: '你的_CATEGORY_ID',
+  mapping: 'pathname',
+  lang: 'zh-CN',
+};
+```
+
+当 `repoId` 或 `categoryId` 为空时，文章页会安全降级提示，不会发起无效的外部请求。
+
+## 启用 `/editor/` 网页编辑器
+
+`/editor/` 不出现在顶部导航中，且带有 `noindex` 与 `data-pagefind-ignore` 标记，不会被搜索引擎或站内搜索收录。
+
+### 1. 创建 GitHub OAuth App
+
+前往 GitHub **Settings → Developer settings → OAuth Apps → New OAuth App**：
+
+- **Homepage URL**：`https://blog.luoxiadesu.com`
+- **Authorization callback URL**：`https://blog.luoxiadesu.com/editor/`
+
+创建后记录 `Client ID` 并生成 `Client Secret`。
+
+### 2. 部署 Cloudflare Worker OAuth2 代理
+
+代理源码位于 `workers/oauth/`（详见 `workers/oauth/README.md`），用于在服务端安全换取 GitHub Token 并校验允许登录的账号白名单：
+
+1. 检查 `workers/oauth/wrangler.toml` 中的环境变量：
+   - `ALLOWED_ORIGINS`：允许调用的来源，例如 `https://blog.luoxiadesu.com`（本地调试可补充 `http://127.0.0.1:4321`）。
+   - `ALLOWED_USERS`：允许登录的 GitHub 用户名白名单（逗号分隔，例如 `luoxiadesu`）。
+2. 使用 Wrangler 写入密钥并部署：
+
+```bash
+cd workers/oauth
+npx wrangler secret put GITHUB_CLIENT_ID
+npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler deploy
+```
+
+### 3. 关联站点配置
+
+将部署得到的 Worker 地址与 GitHub OAuth App 的 `Client ID` 填入 `src/config.ts` 的 `editor` 对象：
+
+```ts
+export const editor: EditorConfig = {
+  owner: 'luoxiadesu',
+  repo: 'blog',
+  branch: 'main',
+  postsDir: 'src/content/posts',
+  uploadsDir: 'public/uploads',
+  oauthWorkerUrl: 'https://你的-worker-地址.workers.dev',
+  clientId: '你的_GITHUB_CLIENT_ID',
+};
+```
+
+提交推送后，即可直接访问 `https://blog.luoxiadesu.com/editor/` 登录写作。在部署 Worker 前，编辑器页面也提供离线排版试用与可选的本地 PAT 调试入口。
+
+## GitHub Pages 部署与自定义域名
+
+部署工作流位于 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)。推送到 `main` 分支或在 Actions 中手动触发时，会自动使用 Node.js 24、设置 `SITE_URL=https://blog.luoxiadesu.com`，依次执行 `npm ci`、`npm run build:deploy`，并将 `dist/` 发布到 GitHub Pages。
+
+首次配置步骤：
+
+1. 在仓库 **Settings → Pages → Build and deployment** 中将 Source 设为 **GitHub Actions**。
+2. 将 **Custom domain** 设为 `blog.luoxiadesu.com`（与 `public/CNAME` 保持一致）。
+3. 在域名服务商处添加 CNAME 记录：`blog` 指向 `luoxiadesu.github.io`。
+4. 等待域名校验与 TLS 证书签发完成后，开启 **Enforce HTTPS**。
+
+如需更换域名，请同步更新 `astro.config.mjs`、`src/config.ts`（`site.url`）、`.github/workflows/deploy.yml`（`SITE_URL`）、`.env.example`、`public/CNAME`、GitHub Pages 设置，以及 OAuth App 回调地址与 Worker 的 `ALLOWED_ORIGINS`。
+
+## 开源字体与许可说明
+
+本站中文字体采用本地打包的 **Noto Sans SC Variable**（`@fontsource-variable/noto-sans-sc`），开源字体授权协议详见 [`public/fonts/licenses/NotoSansSC-OFL.txt`](public/fonts/licenses/NotoSansSC-OFL.txt)。

@@ -1,0 +1,8 @@
+node_modules
+dist
+.astro
+test-results
+package-lock.json
+public/og.png
+workers/oauth/node_modules
+workers/oauth/.wrangler
