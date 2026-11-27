@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EditorApp from '../components/editor/EditorApp.astro';
+import '../styles/prose.css';
+---
+
+<BaseLayout
+  title="文章编辑器"
+  description="luoxiadesu 博客隐藏在线 Markdown 文章编辑器"
+  noindex
+  fullWidth
+  hideFooter
+>
+  <div data-pagefind-ignore>
+    <EditorApp />
+  </div>
+</BaseLayout>

@@ -1,0 +1,20 @@
+name = "luoxiadesu-blog-oauth"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+[vars]
+# Comma-separated list of allowed frontend origins (no trailing slash).
+# For local Astro dev, add http://127.0.0.1:4321,http://localhost:4321
+ALLOWED_ORIGINS = "https://blog.luoxiadesu.com"
+
+# Comma-separated GitHub usernames permitted to obtain an access token (case-insensitive).
+ALLOWED_USERS = "luoxiadesu"
+
+# Required secrets (set via `npx wrangler secret put`, NEVER commit values here):
+#   npx wrangler secret put GITHUB_CLIENT_ID
+#   npx wrangler secret put GITHUB_CLIENT_SECRET
+
+[env.dev.vars]
+ALLOWED_ORIGINS = "https://blog.luoxiadesu.com,http://127.0.0.1:4321,http://localhost:4321"
+ALLOWED_USERS = "luoxiadesu"

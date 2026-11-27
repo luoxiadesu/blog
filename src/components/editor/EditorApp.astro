@@ -1,0 +1,770 @@
+---
+import { editor as editorConfig } from '../../config';
+import Icon from '../ui/Icon.astro';
+
+const oauthReady = Boolean(editorConfig.oauthWorkerUrl.trim() && editorConfig.clientId.trim());
+const repoSlug = `${editorConfig.owner}/${editorConfig.repo}`;
+---
+
+<div id="editor-app-root" class="min-h-[calc(100vh-4rem)] bg-canvas text-ink">
+  <!-- Auth Screen (visible when signed out) -->
+  <section id="editor-auth-view" class="site-container py-10 md:py-16">
+    <div class="max-w-xl mx-auto rounded-2xl border border-line bg-elevated p-6 md:p-8 shadow-[var(--shadow-md)]">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-accent-border bg-accent-soft text-accent-ink font-mono text-[11px] font-semibold tracking-wide">
+          <Icon name="edit" size={13} />
+          <span>SKY EDITORIAL · WRITE</span>
+        </span>
+        <span class="font-mono text-xs text-subtle">
+          {repoSlug} · {editorConfig.branch}
+        </span>
+      </div>
+
+      <h1 class="text-2xl md:text-[28px] font-extrabold tracking-[-0.025em] text-ink leading-tight mb-2.5">
+        文章编辑器
+      </h1>
+      <p class="text-sm text-muted leading-relaxed mb-6">
+        通过 GitHub OAuth2 安全读写仓库中的 Markdown 文章与上传图片，提交到
+        <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-surface border border-line text-accent-ink">
+          {editorConfig.branch}
+        </code>
+        后自动触发 GitHub Actions 构建与发布。
+      </p>
+
+      <div
+        id="auth-error-box"
+        hidden
+        role="alert"
+        class="mb-5 rounded-lg border border-[var(--callout-caution-bd)] bg-[var(--callout-caution-bg)] px-4 py-3 text-xs leading-relaxed text-[var(--callout-caution-ink)]"
+      ></div>
+
+      <div class="space-y-3">
+        <button
+          type="button"
+          id="btn-oauth-login"
+          class:list={[
+            'w-full inline-flex items-center justify-center gap-2.5 h-11 px-4 rounded-lg text-sm font-semibold transition-colors',
+            oauthReady
+              ? 'bg-accent text-on-accent hover:bg-accent-hover shadow-[var(--shadow-sm)]'
+              : 'bg-surface text-muted border border-line hover:border-accent-border hover:text-ink',
+          ]}
+        >
+          <Icon name="github" size={17} />
+          <span>使用 GitHub OAuth2 登录</span>
+        </button>
+
+        <label class="flex items-center gap-2 text-xs text-muted select-none cursor-pointer">
+          <input
+            type="checkbox"
+            id="auth-remember"
+            class="rounded border-line accent-[var(--accent)]"
+          />
+          <span>在此设备上保持登录（使用 localStorage；默认关闭标签页即失效）</span>
+        </label>
+      </div>
+
+      {!oauthReady && (
+        <div class="mt-5 rounded-xl border border-accent-border bg-accent-soft/60 p-4 text-xs leading-relaxed text-muted">
+          <div class="flex items-center gap-2 font-semibold text-accent-ink mb-1.5">
+            <Icon name="info" size={15} />
+            <span>尚未配置 OAuth Worker（约 2 分钟完成部署）</span>
+          </div>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>
+              在 GitHub Developer Settings 创建 OAuth App，回调地址设为
+              <code class="font-mono text-[11px] text-ink">
+                https://blog.luoxiadesu.com/editor/
+              </code>
+            </li>
+            <li>
+              按仓库内 <code class="font-mono text-[11px] text-ink">workers/oauth/README.md</code>
+              部署 Cloudflare Worker 并配置{' '}
+              <code class="font-mono text-[11px] text-ink">GITHUB_CLIENT_ID</code> /
+              <code class="font-mono text-[11px] text-ink">GITHUB_CLIENT_SECRET</code>
+            </li>
+            <li>
+              在 <code class="font-mono text-[11px] text-ink">src/config.ts</code> 中填写
+              <code class="font-mono text-[11px] text-ink">editor.oauthWorkerUrl</code> 与
+              <code class="font-mono text-[11px] text-ink">editor.clientId</code>
+            </li>
+          </ol>
+        </div>
+      )}
+
+      <div class="mt-5 pt-5 border-t border-line flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <button
+          type="button"
+          id="btn-offline-trial"
+          class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold whitespace-nowrap shrink-0 hover:bg-surface-hover transition-colors"
+        >
+          <Icon name="eye" size={15} />
+          <span>离线排版试用模式</span>
+        </button>
+        <span class="text-xs text-subtle leading-relaxed">
+          无需部署 OAuth，立即体验分栏 Markdown / KaTeX / Callout 预览
+        </span>
+      </div>
+
+      <details class="mt-5 rounded-xl border border-line bg-surface">
+        <summary class="flex items-center justify-between gap-2 px-4 py-3 text-xs font-semibold text-muted cursor-pointer hover:text-ink select-none">
+          <span>本地调试 / Fine-grained PAT 登录（可选）</span>
+          <Icon name="chevron-down" size={14} />
+        </summary>
+        <form id="pat-login-form" class="px-4 pb-4 pt-1 space-y-3 border-t border-line">
+          <p class="text-xs text-subtle leading-relaxed">
+            仅建议在尚未部署 Cloudflare Worker 时用于本地调试。请使用仅授权
+            <code class="font-mono text-[11px] text-ink">{repoSlug}</code> 仓库
+            <code class="font-mono text-[11px] text-ink">Contents: Read and write</code> 权限的
+            Fine-grained PAT。
+          </p>
+          <div>
+            <label for="pat-token-input" class="block text-xs font-medium text-muted mb-1">
+              GitHub Personal Access Token
+            </label>
+            <input
+              id="pat-token-input"
+              type="password"
+              autocomplete="off"
+              placeholder="github_pat_..."
+              class="w-full h-9 px-3 rounded-lg border border-line bg-canvas text-ink font-mono text-xs focus:border-accent"
+            />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-2 text-xs text-muted select-none cursor-pointer">
+              <input
+                type="checkbox"
+                id="pat-remember"
+                class="rounded border-line accent-[var(--accent)]"
+              />
+              <span>记住到 localStorage</span>
+            </label>
+            <button
+              type="submit"
+              id="btn-pat-login"
+              class="inline-flex items-center justify-center h-9 px-4 rounded-lg border border-line-strong bg-canvas text-ink text-xs font-semibold hover:border-accent-border hover:text-accent-ink transition-colors"
+            >
+              使用 PAT 登录
+            </button>
+          </div>
+        </form>
+      </details>
+    </div>
+  </section>
+
+  <!-- Main Workspace (visible when signed in or in offline trial mode) -->
+  <section id="editor-workspace" hidden class="flex flex-col min-h-[calc(100vh-4rem)]">
+    <!-- Top Action Bar -->
+    <div class="sticky top-16 z-30 border-b border-line bg-elevated/95 backdrop-blur-md">
+      <div class="px-3 md:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left: Sidebar toggle + path + status -->
+        <div class="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            id="btn-toggle-sidebar"
+            aria-label="切换文章列表侧边栏"
+            aria-expanded="true"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-line bg-surface text-muted hover:text-ink hover:border-accent-border transition-colors shrink-0"
+          >
+            <Icon name="folder" size={15} />
+          </button>
+          <span
+            id="topbar-file-path"
+            class="font-mono text-xs text-muted truncate max-w-[160px] sm:max-w-[240px]"
+          >
+            {editorConfig.postsDir}/untitled.md
+          </span>
+          <span
+            id="topbar-status"
+            class="inline-flex items-center px-2 py-0.5 rounded-full border border-accent-border bg-accent-soft text-accent-ink text-[11px] font-semibold whitespace-nowrap shrink-0"
+          >
+            已同步
+          </span>
+        </div>
+
+        <!-- Center: View mode switcher -->
+        <div
+          id="view-mode-group"
+          role="group"
+          aria-label="编辑视图切换"
+          class="inline-flex items-center p-0.5 rounded-lg border border-line bg-surface shrink-0"
+        >
+          <button
+            type="button"
+            data-view-mode="edit"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium text-muted hover:text-ink transition-colors"
+          >
+            <Icon name="edit" size={13} />
+            <span>编辑</span>
+          </button>
+          <button
+            type="button"
+            data-view-mode="split"
+            aria-pressed="true"
+            class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium bg-canvas text-accent-ink shadow-[var(--shadow-sm)] transition-colors"
+          >
+            <Icon name="columns" size={13} />
+            <span>分栏</span>
+          </button>
+          <button
+            type="button"
+            data-view-mode="preview"
+            aria-pressed="false"
+            class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-md text-xs font-medium text-muted hover:text-ink transition-colors"
+          >
+            <Icon name="eye" size={13} />
+            <span>预览</span>
+          </button>
+        </div>
+
+        <!-- Right: Commit message + save/publish + user + logout -->
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <input
+            id="commit-message-input"
+            type="text"
+            placeholder="Commit 信息（留空自动生成）"
+            aria-label="Git Commit 信息"
+            class="hidden xl:block w-52 h-8 px-2.5 rounded-md border border-line bg-surface text-xs text-ink placeholder:text-subtle"
+          />
+          <button
+            type="button"
+            id="btn-save-draft"
+            class="inline-flex items-center justify-center h-8 px-3 rounded-md border border-line bg-surface text-ink text-xs font-semibold hover:border-accent-border hover:text-accent-ink transition-colors"
+          >
+            存为草稿
+          </button>
+          <button
+            type="button"
+            id="btn-publish-main"
+            class="inline-flex items-center justify-center h-8 px-3.5 rounded-md bg-accent text-on-accent text-xs font-semibold hover:bg-accent-hover transition-colors shadow-[var(--shadow-sm)]"
+          >
+            发布到 {editorConfig.branch}
+          </button>
+          <div id="topbar-user-badge" class="inline-flex items-center gap-1.5 pl-1"></div>
+          <button
+            type="button"
+            id="btn-logout"
+            title="退出登录"
+            aria-label="退出登录"
+            class="inline-flex items-center gap-1 h-8 px-2.5 rounded-md border border-line bg-canvas text-muted text-xs hover:text-ink hover:border-line-strong transition-colors"
+          >
+            <Icon name="logout" size={14} />
+            <span class="hidden sm:inline">退出</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Post-commit success banner -->
+    <div
+      id="commit-result-banner"
+      hidden
+      class="border-b border-[var(--cat-essay-bd)] bg-[var(--cat-essay-bg)] px-4 py-2 flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--cat-essay-ink)]"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 font-semibold">
+          <Icon name="check" size={14} />
+          <span id="commit-result-text">提交成功</span>
+        </span>
+        <a
+          id="commit-result-link"
+          href="https://github.com/luoxiadesu/blog"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 underline underline-offset-4 font-medium"
+        >
+          <span>查看 GitHub Commit</span>
+          <Icon name="external" size={12} />
+        </a>
+        <a
+          id="commit-actions-link"
+          href="https://github.com/luoxiadesu/blog/actions"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 underline underline-offset-4 font-medium"
+        >
+          <span>查看 Actions 部署进度</span>
+          <Icon name="external" size={12} />
+        </a>
+      </div>
+      <button
+        type="button"
+        id="btn-close-commit-banner"
+        aria-label="关闭提交提示"
+        class="p-1 rounded hover:bg-canvas/40"
+      >
+        <Icon name="close" size={14} />
+      </button>
+    </div>
+
+    <!-- Local auto-save recovery banner -->
+    <div
+      id="autosave-banner"
+      hidden
+      class="border-b border-[var(--callout-warning-bd)] bg-[var(--callout-warning-bg)] px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--callout-warning-ink)]"
+    >
+      <span id="autosave-banner-text" class="font-medium">
+        检测到未保存的本地草稿
+      </span>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          id="btn-restore-autosave"
+          class="px-2.5 py-1 rounded border border-[var(--callout-warning-bd)] bg-canvas text-ink font-semibold hover:bg-surface"
+        >
+          恢复草稿
+        </button>
+        <button
+          type="button"
+          id="btn-dismiss-autosave"
+          class="px-2 py-1 rounded text-[var(--callout-warning-ink)] hover:underline"
+        >
+          忽略
+        </button>
+      </div>
+    </div>
+
+    <!-- Body: Sidebar + Main Column -->
+    <div class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <!-- Collapsible Left Sidebar -->
+      <aside
+        id="editor-sidebar"
+        aria-label="文章列表侧边栏"
+        class="w-full lg:w-72 shrink-0 border-b lg:border-b-0 lg:border-r border-line bg-surface flex flex-col max-h-72 lg:max-h-none"
+      >
+        <div class="p-3 border-b border-line flex items-center justify-between gap-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-subtle">文章列表</h2>
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              id="btn-new-post"
+              class="inline-flex items-center gap-1 h-7 px-2.5 rounded-md bg-accent text-on-accent text-xs font-semibold hover:bg-accent-hover transition-colors"
+            >
+              <Icon name="plus" size={13} />
+              <span>新建文章</span>
+            </button>
+            <button
+              type="button"
+              id="btn-refresh-posts"
+              title="刷新列表"
+              aria-label="刷新文章列表"
+              class="inline-flex items-center justify-center w-7 h-7 rounded-md border border-line bg-canvas text-muted hover:text-ink hover:border-accent-border transition-colors"
+            >
+              <Icon name="refresh" size={13} />
+            </button>
+          </div>
+        </div>
+
+        <div class="p-2.5 border-b border-line">
+          <input
+            id="sidebar-search-input"
+            type="search"
+            placeholder="筛选标题、分类或文件名..."
+            aria-label="筛选文章列表"
+            class="w-full h-8 px-2.5 rounded-md border border-line bg-canvas text-xs text-ink placeholder:text-subtle"
+          />
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+          <div id="sidebar-post-list" class="space-y-1.5"></div>
+          <p id="sidebar-empty-state" hidden class="py-8 text-center text-xs text-subtle">
+            没有匹配的文章
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Editor Column -->
+      <div class="flex-1 min-w-0 flex flex-col">
+        <!-- Collapsible Frontmatter Panel -->
+        <details id="frontmatter-details" open class="border-b border-line bg-surface/60">
+          <summary class="px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer select-none text-xs font-semibold text-muted hover:text-ink">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="section-index">YAML</span>
+              <span>文章元信息（Frontmatter）</span>
+              <span id="fm-summary-title" class="text-ink truncate font-medium"></span>
+            </div>
+            <Icon name="chevron-down" size={14} />
+          </summary>
+
+          <div class="px-4 pb-4 pt-2 border-t border-line/70 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
+            <div class="md:col-span-2">
+              <label for="fm-title" class="block font-medium text-muted mb-1">
+                标题 *
+              </label>
+              <input
+                id="fm-title"
+                type="text"
+                placeholder="输入文章标题"
+                class="w-full h-9 px-3 rounded-md border border-line bg-canvas text-ink text-xs"
+              />
+            </div>
+
+            <div>
+              <label for="fm-slug" class="block font-medium text-muted mb-1">
+                Slug（文件名）*
+              </label>
+              <input
+                id="fm-slug"
+                type="text"
+                placeholder="如 astro-v7-notes"
+                class="w-full h-9 px-3 rounded-md border border-line bg-canvas text-ink font-mono text-xs"
+              />
+              <p
+                id="fm-slug-error"
+                hidden
+                class="mt-1 text-[11px] text-[var(--callout-caution-ink)]"
+              ></p>
+            </div>
+
+            <div>
+              <label for="fm-category" class="block font-medium text-muted mb-1">
+                分类 *
+              </label>
+              <input
+                id="fm-category"
+                type="text"
+                list="fm-category-options"
+                placeholder="技术 / 随笔 / 兴趣"
+                class="w-full h-9 px-3 rounded-md border border-line bg-canvas text-ink text-xs"
+              />
+              <datalist id="fm-category-options">
+                <option value="技术"></option>
+                <option value="随笔"></option>
+                <option value="兴趣"></option>
+              </datalist>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="fm-description" class="block font-medium text-muted mb-1">
+                摘要 *
+              </label>
+              <input
+                id="fm-description"
+                type="text"
+                placeholder="一句话概述文章内容，用于卡片列表和 SEO"
+                class="w-full h-9 px-3 rounded-md border border-line bg-canvas text-ink text-xs"
+              />
+            </div>
+
+            <div>
+              <label for="fm-pubDate" class="block font-medium text-muted mb-1">
+                发布日期 *
+              </label>
+              <input
+                id="fm-pubDate"
+                type="date"
+                class="w-full h-9 px-3 rounded-md border border-line bg-canvas text-ink font-mono text-xs"
+              />
+            </div>
+
+            <div>
+              <label for="fm-updatedDate" class="block font-medium text-muted mb-1">
+                更新日期（可选）
+              </label>
+              <input
+                id="fm-updatedDate"
+                type="date"
+                class="w-full h-9 px-3 rounded-md border border-line bg-canvas text-ink font-mono text-xs"
+              />
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="fm-tags-input" class="block font-medium text-muted mb-1">
+                标签（回车或逗号添加）
+              </label>
+              <div class="min-h-9 px-2 py-1.5 rounded-md border border-line bg-canvas flex flex-wrap items-center gap-1.5">
+                <div id="fm-tags-chips" class="flex flex-wrap items-center gap-1.5"></div>
+                <input
+                  id="fm-tags-input"
+                  type="text"
+                  placeholder="输入标签后按回车..."
+                  class="flex-1 min-w-[110px] bg-transparent text-xs text-ink placeholder:text-subtle outline-none"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="fm-heroImage" class="block font-medium text-muted mb-1">
+                封面图（可选）
+              </label>
+              <div class="flex items-center gap-1.5">
+                <input
+                  id="fm-heroImage"
+                  type="text"
+                  placeholder="/uploads/2026/..."
+                  class="flex-1 min-w-0 h-9 px-2.5 rounded-md border border-line bg-canvas text-ink font-mono text-xs"
+                />
+                <button
+                  type="button"
+                  id="btn-upload-hero"
+                  title="上传封面图片"
+                  class="inline-flex items-center gap-1 h-9 px-2.5 rounded-md border border-line bg-canvas text-muted hover:text-accent-ink hover:border-accent-border transition-colors shrink-0"
+                >
+                  <Icon name="upload" size={14} />
+                  <span>上传</span>
+                </button>
+                <input id="hero-file-input" type="file" accept="image/*" hidden />
+              </div>
+            </div>
+
+            <div class="flex items-end gap-5 pb-1.5">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  id="fm-draft"
+                  type="checkbox"
+                  class="w-4 h-4 rounded border-line accent-[var(--accent)]"
+                />
+                <span class="font-medium text-ink">存为草稿 (draft)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input
+                  id="fm-featured"
+                  type="checkbox"
+                  class="w-4 h-4 rounded border-line accent-[var(--accent)]"
+                />
+                <span class="font-medium text-muted">精选</span>
+              </label>
+            </div>
+          </div>
+        </details>
+
+        <!-- Markdown Toolbar -->
+        <div
+          id="editor-toolbar"
+          role="toolbar"
+          aria-label="Markdown 格式工具栏"
+          class="px-3 py-1.5 border-b border-line bg-canvas flex flex-wrap items-center justify-between gap-2"
+        >
+          <div class="flex flex-wrap items-center gap-1">
+            <button type="button" data-md-action="h2" class="editor-tool-btn">
+              H2
+            </button>
+            <button type="button" data-md-action="h3" class="editor-tool-btn">
+              H3
+            </button>
+            <span class="editor-tool-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              data-md-action="bold"
+              title="加粗 (Ctrl+B)"
+              class="editor-tool-btn font-bold"
+            >
+              B
+            </button>
+            <button
+              type="button"
+              data-md-action="italic"
+              title="斜体 (Ctrl+I)"
+              class="editor-tool-btn italic"
+            >
+              I
+            </button>
+            <button
+              type="button"
+              data-md-action="strike"
+              title="删除线"
+              class="editor-tool-btn line-through"
+            >
+              S
+            </button>
+            <span class="editor-tool-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              data-md-action="inline-code"
+              title="行内代码"
+              class="editor-tool-btn font-mono"
+            >
+              `code`
+            </button>
+            <button
+              type="button"
+              data-md-action="code-block"
+              title="代码块"
+              class="editor-tool-btn"
+            >
+              代码块
+            </button>
+            <button type="button" data-md-action="link" title="插入链接" class="editor-tool-btn">
+              链接
+            </button>
+            <button type="button" data-md-action="quote" title="引用" class="editor-tool-btn">
+              引用
+            </button>
+            <button type="button" data-md-action="ul" title="无序列表" class="editor-tool-btn">
+              列表
+            </button>
+            <button type="button" data-md-action="task" title="任务列表" class="editor-tool-btn">
+              任务
+            </button>
+            <button type="button" data-md-action="table" title="表格" class="editor-tool-btn">
+              表格
+            </button>
+            <span class="editor-tool-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              data-md-action="callout-note"
+              title="插入 NOTE 提示块"
+              class="editor-tool-btn text-[var(--callout-note-ink)]"
+            >
+              NOTE
+            </button>
+            <button
+              type="button"
+              data-md-action="callout-tip"
+              title="插入 TIP 提示块"
+              class="editor-tool-btn text-[var(--callout-tip-ink)]"
+            >
+              TIP
+            </button>
+            <button
+              type="button"
+              data-md-action="callout-warning"
+              title="插入 WARNING 提示块"
+              class="editor-tool-btn text-[var(--callout-warning-ink)]"
+            >
+              WARN
+            </button>
+            <button
+              type="button"
+              data-md-action="math"
+              title="插入数学公式"
+              class="editor-tool-btn font-mono"
+            >
+              $$
+            </button>
+            <span class="editor-tool-sep" aria-hidden="true"></span>
+            <button
+              type="button"
+              data-md-action="upload-image"
+              title="上传并插入图片"
+              class="editor-tool-btn inline-flex items-center gap-1 text-accent-ink"
+            >
+              <Icon name="image" size={13} />
+              <span>插图</span>
+            </button>
+            <input id="body-image-input" type="file" accept="image/*" hidden />
+          </div>
+
+          <div id="editor-word-stats" class="font-mono text-[11px] text-subtle tabular shrink-0">
+            0 字 · 1 分钟
+          </div>
+        </div>
+
+        <!-- Split Pane Editor + Live Prose Preview -->
+        <div
+          id="editor-panes"
+          class="flex-1 grid grid-cols-1 lg:grid-cols-2 min-h-[60vh] divide-y lg:divide-y-0 lg:divide-x divide-line"
+        >
+          <!-- Markdown Input Pane -->
+          <div id="editor-input-pane" class="relative flex flex-col min-h-[55vh] bg-canvas">
+            <textarea
+              id="editor-markdown"
+              spellcheck="false"
+              aria-label="Markdown 正文编辑区"
+              placeholder="在这里撰写 Markdown 正文…… 支持拖拽或粘贴图片直接上传"
+              class="flex-1 w-full min-h-[55vh] lg:min-h-[calc(100vh-18rem)] p-4 md:p-5 resize-none bg-transparent text-ink font-mono text-[13.5px] leading-7 outline-none"
+            ></textarea>
+
+            <div
+              id="editor-drop-overlay"
+              hidden
+              class="pointer-events-none absolute inset-3 rounded-xl border-2 border-dashed border-accent bg-accent-soft/85 backdrop-blur-xs flex flex-col items-center justify-center gap-2 text-accent-ink"
+            >
+              <Icon name="upload" size={26} />
+              <span class="text-sm font-semibold">松开即可上传图片并插入 Markdown</span>
+            </div>
+          </div>
+
+          <!-- Live Prose Preview Pane -->
+          <div
+            id="editor-preview-pane"
+            class="overflow-y-auto bg-canvas p-5 md:p-7 max-h-[calc(100vh-14rem)] lg:max-h-[calc(100vh-13rem)]"
+          >
+            <div class="max-w-[740px] mx-auto">
+              <div id="preview-meta-header" class="pb-5 mb-6 border-b border-line"></div>
+              <div id="editor-preview-prose" class="prose"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Delete Confirmation Dialog -->
+  <dialog
+    id="delete-post-dialog"
+    aria-labelledby="delete-dialog-title"
+    class="w-[min(440px,calc(100vw-24px))] m-auto p-0 rounded-2xl border border-line bg-elevated text-ink shadow-[var(--shadow-lg)] backdrop:bg-[var(--modal-backdrop)] backdrop:backdrop-blur-xs"
+  >
+    <div class="p-5 md:p-6">
+      <div class="flex items-center gap-2 text-[var(--callout-caution-ink)] mb-2">
+        <Icon name="warning" size={18} />
+        <h3 id="delete-dialog-title" class="text-base font-bold">
+          确认删除文章？
+        </h3>
+      </div>
+      <p class="text-xs text-muted leading-relaxed mb-3">
+        此操作将在仓库中创建一个删除提交，移除以下文件：
+      </p>
+      <p
+        id="delete-target-path"
+        class="px-3 py-2 rounded-lg border border-line bg-surface font-mono text-xs text-ink break-all mb-5"
+      ></p>
+      <div class="flex items-center justify-end gap-2">
+        <button
+          type="button"
+          id="btn-cancel-delete"
+          class="h-9 px-3.5 rounded-lg border border-line bg-surface text-xs font-semibold text-muted hover:text-ink"
+        >
+          取消
+        </button>
+        <button
+          type="button"
+          id="btn-confirm-delete"
+          class="h-9 px-4 rounded-lg bg-[var(--callout-caution-bd)] text-white text-xs font-semibold hover:opacity-90"
+        >
+          确认删除
+        </button>
+      </div>
+    </div>
+  </dialog>
+</div>
+
+<style>
+  .editor-tool-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    transition:
+      background-color 0.12s ease,
+      color 0.12s ease,
+      border-color 0.12s ease;
+  }
+
+  .editor-tool-btn:hover {
+    background-color: var(--surface);
+    border-color: var(--border);
+    color: var(--ink);
+  }
+
+  .editor-tool-sep {
+    width: 1px;
+    height: 16px;
+    background-color: var(--border);
+    margin: 0 2px;
+  }
+</style>
+
+<script>
+  import { initEditorApp } from '../../lib/editor/controller';
+
+  initEditorApp();
+</script>
