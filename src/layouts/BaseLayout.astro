@@ -1,0 +1,153 @@
+---
+import type { ImageMetadata } from 'astro';
+import Header from '../components/ui/Header.astro';
+import Footer from '../components/ui/Footer.astro';
+import Search from '../components/ui/Search.astro';
+import SEO from '../components/seo/SEO.astro';
+import { site } from '../config';
+import '../styles/global.css';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  image?: string | ImageMetadata;
+  article?: { pubDate: Date; updatedDate?: Date; tags: string[] };
+  noindex?: boolean;
+  fullWidth?: boolean;
+  hideFooter?: boolean;
+}
+
+const {
+  title,
+  description,
+  image,
+  article,
+  noindex,
+  fullWidth = false,
+  hideFooter = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      (() => {
+        let mode = 'system';
+        try {
+          const saved = localStorage.getItem('theme');
+          if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved;
+        } catch {}
+        const isDark =
+          mode === 'dark' ||
+          (mode === 'system' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      })();
+    </script>
+    <SEO
+      title={title}
+      description={description}
+      image={image}
+      article={article}
+      noindex={noindex}
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name} 的文章`}
+      href="/rss.xml"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">
+      跳转到正文
+    </a>
+    <Header />
+    <main id="main" class:list={['flex-1', !fullWidth && 'site-container py-7 md:py-8 pb-16']}>
+      <slot />
+    </main>
+    {!hideFooter && <Footer />}
+    <Search />
+    <div
+      id="site-toast-region"
+      class="site-toast-region"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+  </body>
+</html>
+
+<script>
+  declare global {
+    interface Window {
+      showSiteToast?: (message: string) => void;
+    }
+  }
+
+  function showSiteToast(message: string) {
+    const region = document.querySelector<HTMLElement>('#site-toast-region');
+    if (!region) return;
+    const item = document.createElement('div');
+    item.className = 'site-toast';
+    item.textContent = message;
+    region.append(item);
+    window.setTimeout(() => item.remove(), 2400);
+  }
+
+  window.showSiteToast = showSiteToast;
+
+  async function copyText(value: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        return true;
+      } catch {}
+    }
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = value;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.append(textarea);
+      textarea.select();
+      const ok = document.execCommand('copy');
+      textarea.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  document.addEventListener('click', async (event) => {
+    const target = (event.target as Element | null)?.closest<HTMLElement>('[data-copy-qq]');
+    if (!target) return;
+    const qq = target.dataset.copyQq || '27198599';
+    const label = target.querySelector<HTMLElement>('[data-copy-qq-label]');
+    const original = label?.dataset.originalText || label?.textContent || '';
+    if (label && !label.dataset.originalText) label.dataset.originalText = original;
+
+    const ok = await copyText(qq);
+    if (ok) {
+      if (label) label.textContent = '已复制';
+      showSiteToast(`已复制 QQ 号：${qq}`);
+    } else {
+      showSiteToast(`QQ 号：${qq}（请手动复制）`);
+    }
+
+    if (label) {
+      window.setTimeout(() => {
+        label.textContent = label.dataset.originalText || original;
+      }, 1800);
+    }
+  });
+</script>

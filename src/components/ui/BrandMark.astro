@@ -1,0 +1,52 @@
+---
+export interface Props {
+  size?: number;
+  variant?: 'framed' | 'solid';
+  class?: string;
+}
+
+const { size = 28, variant = 'framed', class: className } = Astro.props;
+---
+
+{variant === 'solid' ? (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+    class:list={['shrink-0 block', className]}
+  >
+    <rect width="32" height="32" rx="7" fill="var(--accent)" />
+    <path d="M9 8h4v12h10v4H9V8Z" fill="var(--on-accent)" />
+    <rect x="17" y="8" width="6" height="6" rx="1.5" fill="var(--accent-border)" />
+  </svg>
+) : (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 32 32"
+    fill="none"
+    aria-hidden="true"
+    class:list={['shrink-0 block', className]}
+  >
+    <rect
+      x="1"
+      y="1"
+      width="30"
+      height="30"
+      rx="7"
+      fill="var(--accent-soft)"
+      stroke="var(--accent)"
+      stroke-width="1.6"
+    />
+    <path
+      d="M9.5 8.5V22.5H22.5"
+      stroke="var(--accent)"
+      stroke-width="2.6"
+      stroke-linecap="square"
+      stroke-linejoin="miter"
+    />
+    <rect x="16" y="8.5" width="6.5" height="6.5" rx="1.4" fill="var(--accent)" />
+  </svg>
+)}

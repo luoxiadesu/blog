@@ -1,0 +1,270 @@
+---
+import { site } from '../../config';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname;
+
+const navLinks = [
+  { href: '/', label: '首页', num: '01', active: path === '/' },
+  { href: '/blog/', label: '文章', num: '02', active: path.startsWith('/blog/') },
+  { href: '/archive/', label: '归档', num: '03', active: path.startsWith('/archive/') },
+  { href: '/about/', label: '关于', num: '04', active: path.startsWith('/about/') },
+];
+---
+
+<header class="sticky top-0 z-50 h-16 border-b border-line bg-[var(--header-bg)] backdrop-blur-md">
+  <div class="site-container h-full flex items-center justify-between gap-4">
+    <div class="flex items-center gap-7 min-w-0">
+      <a
+        href="/"
+        aria-label={`返回 ${site.name} 首页`}
+        class="inline-flex items-center gap-2.5 py-1 pr-1.5 text-ink text-base font-bold tracking-[-0.02em] whitespace-nowrap hover:text-accent-ink transition-colors"
+      >
+        <BrandMark size={28} />
+        <span>{site.name}</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
+        {navLinks.map((item) => (
+          <a
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            class:list={[
+              'inline-flex items-center h-9 px-3 rounded-md border text-sm whitespace-nowrap transition-colors',
+              item.active
+                ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold'
+                : 'text-muted border-transparent font-medium hover:text-ink hover:bg-surface',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        data-search-open
+        aria-label="搜索文章（Ctrl 或 Command + K）"
+        class="inline-flex items-center justify-center md:justify-start gap-2 h-9 w-9 md:w-auto md:px-2.5 rounded-md border border-line bg-surface text-muted text-[13px] hover:border-accent-border hover:text-ink hover:bg-surface-hover transition-colors"
+      >
+        <Icon name="search" size={15} />
+        <span class="hidden md:inline">搜索</span>
+        <kbd
+          id="search-kbd-hint"
+          class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded border border-line bg-canvas text-subtle font-mono text-[11px] leading-tight"
+        >
+          ⌘K
+        </kbd>
+      </button>
+
+      <div
+        class="hidden md:inline-flex items-center p-0.5 gap-0.5 rounded-md border border-line bg-surface"
+        role="group"
+        aria-label="主题模式切换"
+      >
+        <button
+          type="button"
+          data-theme-set="system"
+          title="跟随系统"
+          aria-label="跟随系统主题"
+          aria-pressed="false"
+          class="theme-opt inline-flex items-center justify-center w-[30px] h-[30px] rounded text-subtle hover:text-ink transition-colors"
+        >
+          <Icon name="monitor" size={15} />
+        </button>
+        <button
+          type="button"
+          data-theme-set="light"
+          title="浅色模式"
+          aria-label="浅色主题"
+          aria-pressed="false"
+          class="theme-opt inline-flex items-center justify-center w-[30px] h-[30px] rounded text-subtle hover:text-ink transition-colors"
+        >
+          <Icon name="sun" size={15} />
+        </button>
+        <button
+          type="button"
+          data-theme-set="dark"
+          title="深色模式"
+          aria-label="深色主题"
+          aria-pressed="false"
+          class="theme-opt inline-flex items-center justify-center w-[30px] h-[30px] rounded text-subtle hover:text-ink transition-colors"
+        >
+          <Icon name="moon" size={15} />
+        </button>
+      </div>
+
+      <button
+        type="button"
+        id="mobile-menu-btn"
+        aria-label="展开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        class="inline-flex md:hidden items-center justify-center w-9 h-9 rounded-md border border-line bg-surface text-ink hover:border-accent-border transition-colors"
+      >
+        <Icon name="menu" size={18} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  id="mobile-drawer"
+  hidden
+  class="md:hidden sticky top-16 z-40 bg-canvas border-b border-line shadow-[var(--shadow-md)]"
+>
+  <nav class="site-container py-3 pb-4 flex flex-col gap-1.5" aria-label="移动端导航">
+    {navLinks.map((item) => (
+      <a
+        href={item.href}
+        aria-current={item.active ? 'page' : undefined}
+        class:list={[
+          'flex items-center justify-between px-3 py-2.5 rounded-md border text-sm transition-colors',
+          item.active
+            ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold'
+            : 'text-muted border-transparent font-medium hover:bg-surface hover:text-ink',
+        ]}
+      >
+        <span>{item.label}</span>
+        <span class="font-mono text-xs opacity-75">{item.num}</span>
+      </a>
+    ))}
+
+    <div class="mt-2 pt-3 border-t border-line flex items-center justify-between gap-3 text-[13px] text-subtle">
+      <span>
+        外观主题：
+        <strong id="mobile-theme-label" class="text-ink font-semibold">
+          跟随系统
+        </strong>
+      </span>
+      <div
+        class="inline-flex items-center p-0.5 gap-0.5 rounded-md border border-line bg-surface"
+        role="group"
+        aria-label="移动端主题切换"
+      >
+        <button
+          type="button"
+          data-theme-set="system"
+          title="跟随系统"
+          aria-label="跟随系统主题"
+          aria-pressed="false"
+          class="theme-opt inline-flex items-center justify-center w-7 h-7 rounded text-subtle hover:text-ink transition-colors"
+        >
+          <Icon name="monitor" size={14} />
+        </button>
+        <button
+          type="button"
+          data-theme-set="light"
+          title="浅色模式"
+          aria-label="浅色主题"
+          aria-pressed="false"
+          class="theme-opt inline-flex items-center justify-center w-7 h-7 rounded text-subtle hover:text-ink transition-colors"
+        >
+          <Icon name="sun" size={14} />
+        </button>
+        <button
+          type="button"
+          data-theme-set="dark"
+          title="深色模式"
+          aria-label="深色主题"
+          aria-pressed="false"
+          class="theme-opt inline-flex items-center justify-center w-7 h-7 rounded text-subtle hover:text-ink transition-colors"
+        >
+          <Icon name="moon" size={14} />
+        </button>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .theme-opt.is-active {
+    background-color: var(--bg);
+    color: var(--accent-ink);
+    box-shadow: var(--shadow-sm);
+  }
+</style>
+
+<script>
+  const kbdHint = document.querySelector<HTMLElement>('#search-kbd-hint');
+  if (kbdHint) {
+    const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+    kbdHint.textContent = isApple ? '⌘K' : 'Ctrl K';
+  }
+
+  const menuBtn = document.querySelector<HTMLButtonElement>('#mobile-menu-btn');
+  const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
+  const closeDrawer = () => {
+    if (!drawer || !menuBtn) return;
+    drawer.hidden = true;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', '展开导航菜单');
+  };
+
+  menuBtn?.addEventListener('click', () => {
+    if (!drawer) return;
+    const nextOpen = drawer.hidden;
+    drawer.hidden = !nextOpen;
+    menuBtn.setAttribute('aria-expanded', String(nextOpen));
+    menuBtn.setAttribute('aria-label', nextOpen ? '收起导航菜单' : '展开导航菜单');
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && drawer && !drawer.hidden) {
+      closeDrawer();
+      menuBtn?.focus();
+    }
+  });
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  const modeLabels: Record<string, string> = {
+    system: '跟随系统',
+    light: '浅色模式',
+    dark: '深色模式',
+  };
+  const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
+  const mobileThemeLabel = document.querySelector<HTMLElement>('#mobile-theme-label');
+
+  function applyTheme(mode: string, emit = false) {
+    const valid = mode === 'light' || mode === 'dark' || mode === 'system' ? mode : 'system';
+    const resolved = valid === 'system' ? (media.matches ? 'dark' : 'light') : valid;
+    document.documentElement.dataset.themeMode = valid;
+    document.documentElement.dataset.theme = resolved;
+
+    themeButtons.forEach((btn) => {
+      const active = btn.dataset.themeSet === valid;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    if (mobileThemeLabel) {
+      mobileThemeLabel.textContent = modeLabels[valid] ?? '跟随系统';
+    }
+
+    if (emit) {
+      window.dispatchEvent(
+        new CustomEvent('theme-change', { detail: { mode: valid, theme: resolved } }),
+      );
+    }
+  }
+
+  themeButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.themeSet || 'system';
+      try {
+        localStorage.setItem('theme', mode);
+      } catch {}
+      applyTheme(mode, true);
+    });
+  });
+
+  media.addEventListener('change', () => {
+    const mode = document.documentElement.dataset.themeMode || 'system';
+    if (mode === 'system') applyTheme('system', true);
+  });
+
+  applyTheme(document.documentElement.dataset.themeMode || 'system', false);
+</script>

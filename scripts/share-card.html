@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>luoxiadesu · 分享卡片</title>
+    <link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-sc/index.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        background: #ffffff;
+        color: #0f172a;
+        font-family:
+          'Noto Sans SC Variable',
+          -apple-system,
+          BlinkMacSystemFont,
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 44px;
+      }
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+      .glow {
+        position: absolute;
+        top: -120px;
+        right: -80px;
+        width: 560px;
+        height: 560px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(224, 242, 254, 0.9) 0%,
+          rgba(224, 242, 254, 0) 70%
+        );
+      }
+      .card {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        border: 1.5px solid #e2e8f0;
+        background: #f6f9fc;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 52px 60px 44px;
+        box-shadow: 0 24px 56px -16px rgba(15, 23, 42, 0.08);
+      }
+      .card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        background: linear-gradient(90deg, #0284c7 0%, #38bdf8 55%, #bae6fd 100%);
+      }
+      .top-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .brand-label {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: #0369a1;
+        background: #e0f2fe;
+        border: 1px solid #bae6fd;
+        padding: 6px 14px;
+        border-radius: 8px;
+      }
+      .main-copy {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-width: 820px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 76px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.03em;
+        color: #0f172a;
+      }
+      p {
+        margin: 0;
+        font-size: 28px;
+        line-height: 1.6;
+        color: #475569;
+        font-weight: 450;
+      }
+      .bottom-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 28px;
+        border-top: 1px solid #e2e8f0;
+      }
+      .badges {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-size: 18px;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+      .badge-tech {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #bae6fd;
+      }
+      .badge-essay {
+        background: #ecfdf5;
+        color: #047857;
+        border-color: #a7f3d0;
+      }
+      .badge-hobby {
+        background: #fff7ed;
+        color: #c2410c;
+        border-color: #fed7aa;
+      }
+      .domain {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 20px;
+        font-weight: 600;
+        color: #64748b;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="grid-bg"></div>
+    <div class="glow"></div>
+    <main class="card">
+      <div class="top-row">
+        <div class="brand">
+          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect
+              x="2"
+              y="2"
+              width="60"
+              height="60"
+              rx="14"
+              fill="#ffffff"
+              stroke="#0284c7"
+              stroke-width="2.5"
+            />
+            <line x1="22" y1="2" x2="22" y2="62" stroke="#e2e8f0" stroke-width="1.2" />
+            <line x1="2" y1="42" x2="62" y2="42" stroke="#e2e8f0" stroke-width="1.2" />
+            <path
+              d="M18 17V45H46"
+              stroke="#0284c7"
+              stroke-width="5.2"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+            />
+            <rect x="33" y="17" width="13" height="13" rx="2.5" fill="#0284c7" />
+          </svg>
+        </div>
+        <span class="brand-label">SKY EDITORIAL · BLOG</span>
+      </div>
+      <div class="main-copy">
+        <h1>luoxiadesu</h1>
+        <p>luoxiadesu的个人空间，分享技术探索、思考随笔与兴趣记录。</p>
+      </div>
+      <div class="bottom-row">
+        <div class="badges">
+          <span class="badge badge-tech">技术探索</span>
+          <span class="badge badge-essay">思考随笔</span>
+          <span class="badge badge-hobby">兴趣记录</span>
+        </div>
+        <span class="domain">blog.luoxiadesu.com</span>
+      </div>
+    </main>
+  </body>
+</html>

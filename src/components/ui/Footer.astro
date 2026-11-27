@@ -1,0 +1,72 @@
+---
+import { site } from '../../config';
+import BrandMark from './BrandMark.astro';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-surface py-6 text-[13px] text-subtle">
+  <div class="site-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <div class="inline-flex items-center gap-2.5 text-muted">
+      <BrandMark size={22} />
+      <span>
+        © <span class="tabular">{year}</span>{' '}
+        <strong class="text-ink font-semibold">{site.name}</strong>
+      </span>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4 text-muted">
+      <a
+        href="/rss.xml"
+        class="inline-flex items-center gap-1.5 hover:text-accent-ink transition-colors"
+      >
+        <Icon name="rss" size={14} />
+        <span>RSS</span>
+      </a>
+      {site.github && (
+        <a
+          href={site.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 hover:text-accent-ink transition-colors"
+        >
+          <Icon name="github" size={14} />
+          <span>GitHub</span>
+        </a>
+      )}
+      {site.bilibili && (
+        <a
+          href={site.bilibili}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 hover:text-accent-ink transition-colors"
+        >
+          <Icon name="bilibili" size={14} />
+          <span>Bilibili</span>
+        </a>
+      )}
+      {site.email && (
+        <a
+          href={`mailto:${site.email}`}
+          class="inline-flex items-center gap-1.5 hover:text-accent-ink transition-colors"
+        >
+          <Icon name="mail" size={14} />
+          <span>Email</span>
+        </a>
+      )}
+      {site.qq && (
+        <button
+          type="button"
+          data-copy-qq={site.qq}
+          title={`点击复制 QQ：${site.qq}`}
+          aria-label={`复制 QQ 号 ${site.qq}`}
+          class="inline-flex items-center gap-1.5 hover:text-accent-ink transition-colors"
+        >
+          <Icon name="qq" size={14} />
+          <span data-copy-qq-label>QQ</span>
+        </button>
+      )}
+    </div>
+  </div>
+</footer>

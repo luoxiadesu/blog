@@ -1,0 +1,154 @@
+---
+import { site } from '../../config';
+import Icon from './Icon.astro';
+
+export interface Props {
+  variant?: 'pills' | 'cards';
+  class?: string;
+}
+
+const { variant = 'pills', class: className } = Astro.props;
+
+const githubHandle = site.github.replace(/^https?:\/\//, '');
+const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
+---
+
+{variant === 'cards' ? (
+  <div class:list={['grid grid-cols-1 sm:grid-cols-2 gap-3.5', className]}>
+    {site.github && (
+      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+            <Icon name="github" size={19} />
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-subtle mb-0.5">GitHub</div>
+            <div class="text-sm font-semibold text-ink font-mono truncate">{githubHandle}</div>
+          </div>
+        </div>
+        <a
+          href={site.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+        >
+          <span>访问主页</span>
+          <Icon name="external" size={12} />
+        </a>
+      </div>
+    )}
+
+    {site.bilibili && (
+      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+            <Icon name="bilibili" size={19} />
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-subtle mb-0.5">Bilibili</div>
+            <div class="text-sm font-semibold text-ink font-mono truncate">UID {bilibiliUid}</div>
+          </div>
+        </div>
+        <a
+          href={site.bilibili}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+        >
+          <span>前往空间</span>
+          <Icon name="external" size={12} />
+        </a>
+      </div>
+    )}
+
+    {site.email && (
+      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+            <Icon name="mail" size={19} />
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-subtle mb-0.5">Email</div>
+            <div class="text-sm font-semibold text-ink font-mono truncate">{site.email}</div>
+          </div>
+        </div>
+        <a
+          href={`mailto:${site.email}`}
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+        >
+          <span>发送邮件</span>
+          <Icon name="external" size={12} />
+        </a>
+      </div>
+    )}
+
+    {site.qq && (
+      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+        <div class="flex items-center gap-3.5 min-w-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+            <Icon name="qq" size={19} />
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-subtle mb-0.5">QQ</div>
+            <div class="text-sm font-semibold text-ink font-mono tabular truncate">{site.qq}</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          data-copy-qq={site.qq}
+          aria-label={`复制 QQ 号 ${site.qq}`}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+        >
+          <Icon name="copy" size={13} />
+          <span data-copy-qq-label>复制 QQ</span>
+        </button>
+      </div>
+    )}
+  </div>
+) : (
+  <nav aria-label="快捷社交入口" class:list={['flex flex-wrap items-center gap-2', className]}>
+    {site.github && (
+      <a
+        href={site.github}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <Icon name="github" size={14} />
+        <span>GitHub</span>
+      </a>
+    )}
+    {site.bilibili && (
+      <a
+        href={site.bilibili}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <Icon name="bilibili" size={14} />
+        <span>Bilibili</span>
+      </a>
+    )}
+    {site.email && (
+      <a
+        href={`mailto:${site.email}`}
+        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <Icon name="mail" size={14} />
+        <span>Email</span>
+      </a>
+    )}
+    {site.qq && (
+      <button
+        type="button"
+        data-copy-qq={site.qq}
+        title={`点击复制 QQ：${site.qq}`}
+        aria-label={`复制 QQ 号 ${site.qq}`}
+        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+      >
+        <Icon name="copy" size={14} />
+        <span data-copy-qq-label>QQ</span>
+      </button>
+    )}
+  </nav>
+)}

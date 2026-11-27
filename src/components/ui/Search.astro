@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog id="search-dialog" aria-labelledby="search-title">
+  <div class="flex items-center gap-2.5 px-4 py-3.5 border-b border-line bg-surface">
+    <span class="text-accent-ink">
+      <Icon name="search" size={16} />
+    </span>
+    <label id="search-title" class="sr-only" for="search-input">
+      搜索文章、分类或标签
+    </label>
+    <input
+      id="search-input"
+      type="search"
+      placeholder="搜索文章、分类或标签…"
+      autocomplete="off"
+      class="flex-1 min-w-0 bg-transparent border-0 text-[15px] text-ink placeholder:text-subtle focus:outline-none"
+    />
+    <button
+      type="button"
+      data-search-close
+      aria-label="关闭搜索"
+      class="inline-flex items-center justify-center px-2 py-1 rounded border border-line bg-canvas text-subtle font-mono text-[11px] hover:text-ink hover:border-line-strong transition-colors"
+    >
+      ESC
+    </button>
+  </div>
+
+  <div class="px-4 py-2 border-b border-line/60 bg-canvas">
+    <p id="search-status" class="text-xs text-subtle tabular" role="status" aria-live="polite">
+      输入关键词搜索。
+    </p>
+  </div>
+
+  <div
+    id="search-results"
+    class="flex-1 overflow-y-auto p-2 flex flex-col gap-1 min-h-[120px]"
+  ></div>
+
+  <div id="search-empty" hidden class="px-6 py-10 text-center text-muted">
+    <p class="text-sm font-medium text-ink">没有找到相关文章</p>
+    <p class="mt-1 text-xs text-subtle">换一个关键词试试，或浏览全部文章归档。</p>
+  </div>
+
+  <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-line bg-surface text-xs text-subtle">
+    <span>↑↓ 选择 · Enter 打开 · 支持中英文搜索</span>
+    <a
+      href="/blog/"
+      class="inline-flex items-center gap-1 text-accent-ink font-medium hover:text-accent-hover transition-colors"
+    >
+      <span>全部文章</span>
+      <Icon name="arrow" size={13} />
+    </a>
+  </div>
+</dialog>
+
+<script is:inline type="module" src="/scripts/search.js"></script>
