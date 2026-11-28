@@ -3,6 +3,11 @@ import { site } from '../../config';
 import BrandMark from './BrandMark.astro';
 import Icon from './Icon.astro';
 
+export interface Props {
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 const path = Astro.url.pathname;
 
 const navLinks = [
@@ -16,8 +21,9 @@ const navLinks = [
 <header
   id="site-header"
   data-scrolled="false"
+  data-header-overlay={overlay ? 'true' : undefined}
   transition:name="site-header"
-  class="site-header sticky top-0 z-50 h-16"
+  class:list={['site-header z-50 h-16', overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0']}
 >
   <div class="site-container h-full flex items-center justify-between gap-4">
     <div class="flex items-center gap-7 min-w-0">
@@ -125,7 +131,10 @@ const navLinks = [
 <div
   id="mobile-drawer"
   hidden
-  class="mobile-drawer md:hidden sticky top-16 z-40 border-b border-line shadow-[var(--shadow-popover)]"
+  class:list={[
+    'mobile-drawer md:hidden z-40 border-b border-line shadow-[var(--shadow-popover)]',
+    overlay ? 'fixed inset-x-0 top-16' : 'sticky top-16',
+  ]}
 >
   <nav class="site-container py-3 pb-4 flex flex-col gap-1.5" aria-label="移动端导航">
     {navLinks.map((item) => (
@@ -204,6 +213,13 @@ const navLinks = [
       background-color 200ms ease,
       border-color 200ms ease,
       box-shadow 200ms ease;
+  }
+
+  .site-header[data-header-overlay='true']:not([data-scrolled='true']) {
+    background-color: color-mix(in srgb, var(--header-bg) 42%, transparent);
+    -webkit-backdrop-filter: blur(8px) saturate(140%);
+    backdrop-filter: blur(8px) saturate(140%);
+    border-bottom-color: color-mix(in srgb, var(--border) 32%, transparent);
   }
 
   .site-header[data-scrolled='true'] {
