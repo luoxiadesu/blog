@@ -38,16 +38,16 @@ function formatHost(url: string): string {
   </div>
 
   {friends.length > 0 ? (
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 stagger-enter">
       {friends.map((friend) => (
         <a
           href={friend.url}
           target="_blank"
           rel="noopener noreferrer"
-          class="group flex items-start gap-3.5 p-4 md:px-[18px] rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors"
+          class="group surface-card-interactive flex items-start gap-3.5 p-4 md:px-[18px]"
         >
           <span
-            class="inline-flex items-center justify-center w-[38px] h-[38px] rounded-md border border-line bg-surface font-mono text-[13px] font-bold text-accent-ink shrink-0 group-hover:bg-accent-soft group-hover:border-accent-border transition-colors"
+            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-accent-border bg-accent-soft font-mono text-[13px] font-bold text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50"
             aria-hidden="true"
           >
             {friendInitials(friend.name)}
@@ -55,10 +55,14 @@ function formatHost(url: string): string {
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-2 text-[14.5px] font-bold text-ink group-hover:text-accent-ink transition-colors mb-1">
               <span class="truncate">{friend.name}</span>
-              <Icon name="external" size={14} class="text-subtle group-hover:text-accent-ink" />
+              <Icon
+                name="external"
+                size={14}
+                class="text-subtle group-hover:text-accent-ink transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
             </div>
             {friend.description && (
-              <p class="m-0 text-[13px] leading-[1.55] text-muted">{friend.description}</p>
+              <p class="m-0 text-[13px] leading-[1.58] text-muted">{friend.description}</p>
             )}
             <span class="block mt-1.5 font-mono text-[11.5px] text-subtle truncate">
               {formatHost(friend.url)}
@@ -68,19 +72,21 @@ function formatHost(url: string): string {
       ))}
     </div>
   ) : (
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-5 rounded-[10px] border border-dashed border-line-strong bg-surface/60">
-      <p class="m-0 text-[13.5px] text-muted">
-        暂无友链。如果你也在维护独立博客，欢迎发邮件联系交换链接。
-      </p>
-      {site.email && (
-        <a
-          href={`mailto:${site.email}?subject=${encodeURIComponent('友链交换')}`}
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-canvas text-xs font-semibold text-muted whitespace-nowrap shrink-0 hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
-        >
-          <Icon name="mail" size={13} />
-          <span>联系交换</span>
-        </a>
-      )}
+    <div class="surface-card p-3.5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-4 rounded-lg border border-dashed border-line-strong bg-surface/65">
+        <p class="m-0 text-[13.5px] leading-relaxed text-muted">
+          暂无友链。如果你也在维护独立博客，欢迎发邮件联系交换链接。
+        </p>
+        {site.email && (
+          <a
+            href={`mailto:${site.email}?subject=${encodeURIComponent('友链交换')}`}
+            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
+          >
+            <Icon name="mail" size={13} />
+            <span>联系交换</span>
+          </a>
+        )}
+      </div>
     </div>
   )}
 </section>

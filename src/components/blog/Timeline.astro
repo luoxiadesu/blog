@@ -24,39 +24,51 @@ const tags = getTags(posts);
 ---
 
 <section class="space-y-6" data-timeline-root>
-  <header class="flex flex-wrap items-end justify-between gap-4 pb-[18px] border-b border-line">
-    <div class="min-w-0">
-      <h1 class="m-0 mb-1 text-[24px] md:text-[26px] font-extrabold tracking-[-0.025em] text-ink">
-        归档与时间线
-      </h1>
-      <p class="m-0 text-sm text-muted">按年份与分类梳理全部文章，支持即时分类筛选与视图切换。</p>
-    </div>
-    <div class="flex flex-wrap items-center gap-3 shrink-0">
-      <span
-        class="font-mono tabular text-[13px] text-subtle"
-        data-timeline-total
-        data-total-all={posts.length}
-      >
-        共 {posts.length} 篇文章
-      </span>
-      <a
-        href="/blog/"
-        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md border border-line bg-surface text-[13px] font-medium text-muted hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
-      >
-        <Icon name="book" size={14} />
-        <span>文章列表</span>
-      </a>
+  <header class="timeline-header surface-card reveal-item relative overflow-hidden p-5 md:px-7 md:py-6">
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative z-[1] flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <span class="inline-flex items-center gap-1.5 mb-2 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase text-accent-ink">
+          TIMELINE · 时间脉络
+        </span>
+        <h1 class="m-0 mb-1.5 text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] leading-[1.25] text-ink">
+          归档与时间线
+        </h1>
+        <p class="m-0 text-sm leading-relaxed text-muted max-w-[62ch]">
+          按年份与分类梳理全部文章，支持即时分类筛选与视图切换。
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <span
+          class="inline-flex items-center h-[34px] px-3 rounded-lg border border-line bg-surface font-mono tabular text-[12.5px] font-medium text-muted shadow-[var(--card-highlight)]"
+          data-timeline-total
+          data-total-all={posts.length}
+        >
+          共 {posts.length} 篇文章
+        </span>
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-[13px] font-medium text-muted shadow-[var(--card-highlight)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
+        >
+          <Icon name="book" size={14} />
+          <span>文章列表</span>
+        </a>
+      </div>
     </div>
   </header>
 
   {posts.length > 0 && (
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <nav class="flex flex-wrap items-center gap-1.5" aria-label="按分类筛选时间线">
+      <nav class="flex flex-wrap items-center gap-2" aria-label="按分类筛选时间线">
         <a
           href="/archive/"
           data-timeline-filter="all"
           aria-current="page"
-          class="timeline-filter-pill is-active inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border border-line bg-surface text-muted text-[13.5px] font-medium hover:border-accent-border hover:text-ink transition-colors"
+          class="timeline-filter-pill is-active inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-lg border border-line bg-elevated text-muted text-[13.5px] font-medium shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-surface hover:text-ink transition-all duration-150"
         >
           <span>全部</span>
           <span class="font-mono text-[11.5px] opacity-85 tabular">{posts.length}</span>
@@ -67,7 +79,7 @@ const tags = getTags(posts);
             <a
               href={cat.url}
               data-timeline-filter={cat.name}
-              class="timeline-filter-pill inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border border-line bg-surface text-muted text-[13.5px] font-medium hover:border-accent-border hover:text-ink transition-colors"
+              class="timeline-filter-pill inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-lg border border-line bg-elevated text-muted text-[13.5px] font-medium shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-surface hover:text-ink transition-all duration-150"
             >
               <span
                 class:list={['timeline-filter-dot w-2 h-2 rounded-full shrink-0', tone.dotClass]}
@@ -81,7 +93,7 @@ const tags = getTags(posts);
       </nav>
 
       <div
-        class="inline-flex items-center p-0.5 gap-0.5 rounded-md border border-line bg-surface"
+        class="inline-flex items-center p-[3px] gap-0.5 rounded-lg border border-line bg-surface shadow-[var(--card-highlight)]"
         role="group"
         aria-label="归档显示模式"
       >
@@ -89,7 +101,7 @@ const tags = getTags(posts);
           type="button"
           data-timeline-mode="timeline"
           aria-pressed="true"
-          class="timeline-mode-btn is-active px-2.5 py-1 rounded text-[12.5px] font-medium text-subtle hover:text-ink transition-colors"
+          class="timeline-mode-btn is-active px-3 py-1 rounded-md text-[12.5px] font-medium text-subtle hover:text-ink transition-all duration-150"
         >
           时间线
         </button>
@@ -97,7 +109,7 @@ const tags = getTags(posts);
           type="button"
           data-timeline-mode="compact"
           aria-pressed="false"
-          class="timeline-mode-btn px-2.5 py-1 rounded text-[12.5px] font-medium text-subtle hover:text-ink transition-colors"
+          class="timeline-mode-btn px-3 py-1 rounded-md text-[12.5px] font-medium text-subtle hover:text-ink transition-all duration-150"
         >
           紧凑列表
         </button>
@@ -108,7 +120,7 @@ const tags = getTags(posts);
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 lg:gap-8 items-start">
     <div class="min-w-0">
       {yearGroups.length > 0 ? (
-        <div class="space-y-7" data-timeline-years>
+        <div class="space-y-8" data-timeline-years>
           {yearGroups.map((group) => (
             <section
               id={`year-${group.year}`}
@@ -116,32 +128,36 @@ const tags = getTags(posts);
               data-year-group={group.year}
               aria-labelledby={`year-heading-${group.year}`}
             >
-              <div class="flex items-baseline justify-between pb-2.5 mb-3.5 border-b border-line">
+              <div class="flex items-center justify-between pb-3 mb-4 border-b border-line">
                 <h2
                   id={`year-heading-${group.year}`}
-                  class="m-0 font-mono text-[22px] font-bold tracking-[-0.02em] text-ink tabular"
+                  class="m-0 inline-flex items-center gap-2.5 font-mono text-[22px] font-extrabold tracking-[-0.02em] text-ink tabular"
                 >
+                  <span
+                    class="inline-block w-2.5 h-2.5 rounded-full bg-accent ring-4 ring-accent-soft shrink-0"
+                    aria-hidden="true"
+                  ></span>
                   <a href={`#year-${group.year}`} class="hover:text-accent-ink transition-colors">
                     {group.year}
                   </a>
                 </h2>
-                <span class="font-mono text-[12.5px] text-subtle tabular">
+                <span class="px-2.5 py-0.5 rounded-full border border-line bg-surface font-mono text-[12px] font-medium text-subtle tabular shadow-[var(--card-highlight)]">
                   <span data-year-count>{group.posts.length}</span> 篇
                 </span>
               </div>
 
-              <ol class="timeline-list list-none m-0" data-timeline-list>
+              <ol class="timeline-list list-none m-0 stagger-enter" data-timeline-list>
                 {group.posts.map((post) => {
                   const tone = getCategoryTone(post.data.category);
                   const minutes = readMinutes(post);
                   return (
                     <li
-                      class="timeline-item group relative grid grid-cols-1 md:grid-cols-[58px_minmax(0,1fr)_auto] gap-1.5 md:gap-4 items-start md:items-center px-3.5 py-3 md:px-4 md:py-3.5 rounded-md border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors"
+                      class="timeline-item group surface-card-interactive relative grid grid-cols-1 md:grid-cols-[62px_minmax(0,1fr)_auto] gap-1.5 md:gap-4 items-start md:items-center px-4 py-3.5 md:px-5 md:py-4"
                       data-timeline-item
                       data-post-cat={post.data.category}
                     >
                       <time
-                        class="font-mono text-[13px] text-subtle whitespace-nowrap tabular"
+                        class="font-mono text-[13px] font-medium text-subtle group-hover:text-accent-ink whitespace-nowrap tabular transition-colors"
                         datetime={post.data.pubDate.toISOString()}
                       >
                         {formatMonthDay(post.data.pubDate)}
@@ -150,12 +166,12 @@ const tags = getTags(posts);
                       <div class="min-w-0">
                         <a
                           href={postUrl(post.id)}
-                          class="timeline-item-title block text-[15px] font-semibold leading-[1.45] text-ink group-hover:text-accent-ink transition-colors after:content-[''] after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
+                          class="timeline-item-title block text-[15.5px] font-semibold leading-[1.45] text-ink group-hover:text-accent-ink transition-colors after:content-[''] after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
                         >
                           {post.data.title}
                         </a>
                         {post.data.tags.length > 0 && (
-                          <div class="timeline-item-tags mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-subtle relative z-10">
+                          <div class="timeline-item-tags mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-subtle relative z-10">
                             {post.data.tags.map((tag) => (
                               <a href={tagUrl(tag)} class="hover:text-accent-ink transition-colors">
                                 #{tag}
@@ -168,14 +184,11 @@ const tags = getTags(posts);
                       <div class="flex items-center justify-between md:justify-end gap-2.5 shrink-0 pt-1 md:pt-0 relative z-10">
                         <a
                           href={categoryUrl(post.data.category)}
-                          class:list={[
-                            'cat-badge hover:opacity-85 transition-opacity',
-                            tone.badgeClass,
-                          ]}
+                          class:list={['cat-badge', tone.badgeClass]}
                         >
                           {post.data.category}
                         </a>
-                        <span class="text-xs text-subtle whitespace-nowrap tabular">
+                        <span class="font-mono text-xs text-subtle whitespace-nowrap tabular">
                           {minutes} 分钟
                         </span>
                       </div>
@@ -186,24 +199,20 @@ const tags = getTags(posts);
             </section>
           ))}
 
-          <div
-            hidden
-            data-timeline-empty
-            class="py-10 px-6 text-center rounded-[10px] border border-dashed border-line-strong bg-surface/60"
-          >
+          <div hidden data-timeline-empty class="surface-card py-10 px-6 text-center">
             <p class="m-0 text-sm font-medium text-ink">该分类下暂无归档文章</p>
             <button
               type="button"
               data-timeline-reset
-              class="mt-3 inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold hover:bg-accent hover:text-on-accent transition-colors"
+              class="mt-3 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
             >
               显示全部分类
             </button>
           </div>
         </div>
       ) : (
-        <div class="py-12 px-6 text-center rounded-[10px] border border-dashed border-line-strong bg-surface/60">
-          <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-canvas text-subtle">
+        <div class="surface-card py-12 px-6 text-center">
+          <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-surface text-subtle shadow-[var(--card-highlight)]">
             <Icon name="calendar" size={20} />
           </div>
           <p class="m-0 text-[15px] font-semibold text-ink">归档时间线还是空的</p>
@@ -214,10 +223,10 @@ const tags = getTags(posts);
       )}
     </div>
 
-    <aside class="flex flex-col gap-[18px] min-w-0" aria-label="年份与标签索引">
+    <aside class="flex flex-col gap-[18px] min-w-0 stagger-enter" aria-label="年份与标签索引">
       {yearGroups.length > 0 && (
-        <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
-          <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+        <div class="surface-card p-5">
+          <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
             <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
               <span class="section-index">YEAR</span>
               <span>年份跳转</span>
@@ -228,10 +237,10 @@ const tags = getTags(posts);
               <li data-year-anchor={group.year}>
                 <a
                   href={`#year-${group.year}`}
-                  class="flex items-center justify-between px-2.5 py-2 rounded-md border border-transparent bg-canvas text-[13.5px] font-medium text-ink hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-colors"
+                  class="group flex items-center justify-between px-3 py-2 rounded-lg border border-line/70 bg-surface/65 text-[13.5px] font-medium text-ink shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-all duration-150"
                 >
                   <span class="font-mono tabular">{group.year} 年</span>
-                  <span class="px-2 py-0.5 rounded-full border border-line bg-surface font-mono text-xs text-subtle tabular">
+                  <span class="px-2 py-0.5 rounded-full border border-line bg-elevated font-mono text-xs text-subtle tabular group-hover:border-accent-border group-hover:text-accent-ink transition-colors">
                     <span data-year-anchor-count>{group.posts.length}</span>
                   </span>
                 </a>
@@ -241,8 +250,8 @@ const tags = getTags(posts);
         </div>
       )}
 
-      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
-        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
           <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
             <span class="section-index">TAG</span>
             <span>标签索引</span>
@@ -267,11 +276,23 @@ const tags = getTags(posts);
 </section>
 
 <style>
+  .timeline-header {
+    background:
+      radial-gradient(
+        ellipse 58% 92% at 92% 14%,
+        var(--sky-glow-primary) 0%,
+        var(--sky-glow-secondary) 52%,
+        transparent 80%
+      ),
+      var(--surface-elevated);
+  }
+
   .timeline-filter-pill.is-active {
     background-color: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
     font-weight: 600;
+    box-shadow: 0 2px 10px -2px rgba(2, 132, 199, 0.4);
   }
 
   .timeline-filter-pill.is-active .timeline-filter-dot {
@@ -279,50 +300,98 @@ const tags = getTags(posts);
   }
 
   .timeline-mode-btn.is-active {
-    background-color: var(--bg);
+    background-color: var(--surface-elevated);
     color: var(--accent-ink);
     font-weight: 600;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--card-highlight), var(--shadow-sm);
   }
 
   .timeline-list {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding-left: 20px;
+    gap: 12px;
+    padding-left: 26px;
     margin-left: 6px;
-    border-left: 1px solid var(--border);
   }
 
+  /* Sky gradient vertical axis rail */
+  .timeline-list::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    border-radius: 999px;
+    background: linear-gradient(
+      180deg,
+      var(--accent) 0%,
+      var(--accent-border) 34%,
+      var(--border-strong) 78%,
+      color-mix(in srgb, var(--border) 35%, transparent) 100%
+    );
+  }
+
+  /* Luminous circular node ring aligned to vertical rail */
   .timeline-item::before {
     content: '';
     position: absolute;
-    left: -25px;
+    left: -31.5px;
     top: 50%;
     transform: translateY(-50%);
-    width: 9px;
-    height: 9px;
+    width: 11px;
+    height: 11px;
     border-radius: 999px;
     background-color: var(--bg);
     border: 2px solid var(--accent);
+    box-shadow: 0 0 0 3px var(--bg);
+    transition:
+      background-color var(--dur-fast) ease,
+      border-color var(--dur-fast) ease,
+      box-shadow var(--dur-base) var(--ease-out-expo),
+      transform var(--dur-base) var(--ease-out-expo);
+    pointer-events: none;
   }
 
+  .timeline-item:hover::before,
+  .timeline-item:focus-within::before {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 4px var(--accent-soft),
+      0 0 12px color-mix(in srgb, var(--accent) 42%, transparent);
+    transform: translateY(-50%) scale(1.12);
+  }
+
+  /* Compact table-like list mode */
   .timeline-list.is-compact {
     padding-left: 0;
     margin-left: 0;
-    border-left: 0;
     gap: 0;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
+    background-color: var(--surface-elevated);
+    box-shadow: var(--card-highlight), var(--shadow-card);
     overflow: hidden;
+  }
+
+  .timeline-list.is-compact::before {
+    display: none;
   }
 
   .timeline-list.is-compact .timeline-item {
     border: 0;
     border-bottom: 1px solid var(--border);
     border-radius: 0;
-    padding-block: 11px;
+    box-shadow: none;
+    padding-block: 12px;
+  }
+
+  .timeline-list.is-compact .timeline-item:hover {
+    transform: none;
+    background-color: var(--surface);
+    box-shadow: none;
   }
 
   .timeline-list.is-compact .timeline-item:last-child {
@@ -337,11 +406,38 @@ const tags = getTags(posts);
   .timeline-list.is-compact .timeline-item-title {
     font-size: 14.5px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .timeline-item:hover::before,
+    .timeline-item:focus-within::before {
+      transform: translateY(-50%);
+    }
+  }
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-timeline-root]');
-  if (root) {
+  declare global {
+    interface Window {
+      __skyTimelineBound?: boolean;
+    }
+  }
+
+  let timelineAbort: AbortController | null = null;
+
+  function cleanupTimeline() {
+    timelineAbort?.abort();
+    timelineAbort = null;
+  }
+
+  function initTimeline() {
+    cleanupTimeline();
+    const root = document.querySelector<HTMLElement>('[data-timeline-root]');
+    if (!root) return;
+
+    const controller = new AbortController();
+    timelineAbort = controller;
+    const { signal } = controller;
+
     const filterLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-timeline-filter]')];
     const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-timeline-mode]')];
     const yearGroups = [...root.querySelectorAll<HTMLElement>('[data-year-group]')];
@@ -417,28 +513,40 @@ const tags = getTags(posts);
     }
 
     filterLinks.forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (
-          event.metaKey ||
-          event.ctrlKey ||
-          event.shiftKey ||
-          event.altKey ||
-          event.button !== 0
-        ) {
-          return;
-        }
-        event.preventDefault();
-        applyFilter(link.dataset.timelineFilter || 'all', true);
-      });
+      link.addEventListener(
+        'click',
+        (event) => {
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          ) {
+            return;
+          }
+          event.preventDefault();
+          applyFilter(link.dataset.timelineFilter || 'all', true);
+        },
+        { signal },
+      );
     });
 
-    resetBtn?.addEventListener('click', () => applyFilter('all', true));
+    resetBtn?.addEventListener('click', () => applyFilter('all', true), { signal });
 
     modeButtons.forEach((btn) => {
-      btn.addEventListener('click', () => applyMode(btn.dataset.timelineMode || 'timeline'));
+      btn.addEventListener('click', () => applyMode(btn.dataset.timelineMode || 'timeline'), {
+        signal,
+      });
     });
 
     const initialCategory = new URLSearchParams(window.location.search).get('category');
     if (initialCategory) applyFilter(initialCategory, false);
+  }
+
+  if (!window.__skyTimelineBound) {
+    window.__skyTimelineBound = true;
+    document.addEventListener('astro:before-swap', cleanupTimeline);
+    document.addEventListener('astro:page-load', initTimeline);
   }
 </script>

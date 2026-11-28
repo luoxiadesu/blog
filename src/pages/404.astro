@@ -4,47 +4,102 @@ import Icon from '../components/ui/Icon.astro';
 ---
 
 <BaseLayout title="页面不存在" description="你访问的页面不存在或已被移动。" noindex>
-  <section class="max-w-[560px] mx-auto my-8 md:my-14 p-7 md:p-10 rounded-[14px] border border-line bg-surface text-center relative overflow-hidden">
+  <section class="not-found-card surface-card reveal-item max-w-[580px] mx-auto my-8 md:my-16 p-7 md:p-10 text-center relative overflow-hidden">
     <div
-      class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent-border to-transparent"
+      class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
       aria-hidden="true"
     ></div>
 
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-accent-border bg-accent-soft font-mono text-xs font-semibold text-accent-ink mb-4">
-      404 · NOT FOUND
-    </span>
+    <div class="relative z-[1]">
+      <div class="flex justify-center mb-4" aria-hidden="true">
+        <svg
+          width="116"
+          height="52"
+          viewBox="0 0 116 52"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <line
+            x1="8"
+            y1="38"
+            x2="108"
+            y2="38"
+            stroke="var(--border-strong)"
+            stroke-width="1.2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M28 38A30 30 0 0 1 88 38"
+            stroke="var(--accent-border)"
+            stroke-width="1.2"
+            stroke-dasharray="3 3"
+          />
+          <path d="M40 38A18 18 0 0 1 76 38" stroke="var(--accent)" stroke-width="1.6" />
+          <circle cx="58" cy="38" r="3.5" fill="var(--accent)" />
+          <circle
+            cx="71"
+            cy="24"
+            r="3.2"
+            fill="var(--surface-elevated)"
+            stroke="var(--accent)"
+            stroke-width="1.5"
+          />
+        </svg>
+      </div>
 
-    <h1 class="m-0 mb-2.5 text-2xl md:text-[28px] font-extrabold tracking-[-0.025em] text-ink">
-      页面不存在
-    </h1>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-accent-border bg-accent-soft font-mono text-xs font-semibold text-accent-ink shadow-[var(--card-highlight)] mb-4">
+        404 · NOT FOUND
+      </span>
 
-    <p class="m-0 mb-6 text-[14.5px] leading-relaxed text-muted">
-      你访问的地址可能有误，或该文章已被归档移动。可以返回首页、浏览全部文章，或使用站内搜索定位内容。
-    </p>
+      <h1 class="m-0 mb-2.5 text-2xl md:text-[28px] font-extrabold tracking-[-0.025em] text-ink">
+        页面不存在
+      </h1>
 
-    <div class="flex flex-wrap items-center justify-center gap-2.5">
-      <a
-        href="/"
-        class="inline-flex items-center gap-1.5 h-10 px-4 rounded-md bg-accent text-on-accent text-sm font-semibold hover:bg-accent-hover transition-colors"
-      >
-        <span>返回首页</span>
-        <Icon name="arrow" size={15} />
-      </a>
-      <a
-        href="/blog/"
-        class="inline-flex items-center gap-1.5 h-10 px-4 rounded-md border border-line bg-canvas text-ink text-sm font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
-      >
-        <Icon name="book" size={15} />
-        <span>浏览文章</span>
-      </a>
-      <button
-        type="button"
-        data-search-open
-        class="inline-flex items-center gap-1.5 h-10 px-4 rounded-md border border-line bg-canvas text-muted text-sm font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
-      >
-        <Icon name="search" size={15} />
-        <span>站内搜索</span>
-      </button>
+      <p class="m-0 mb-7 text-[14.5px] leading-[1.75] text-muted max-w-[46ch] mx-auto">
+        你访问的地址可能有误，或该文章已被归档移动。可以返回首页、浏览全部文章，或使用站内搜索定位内容。
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-2.5">
+        <a
+          href="/"
+          class="group inline-flex items-center gap-1.5 h-10 px-4 rounded-lg bg-accent text-on-accent text-sm font-semibold shadow-[0_2px_10px_-2px_rgba(2,132,199,0.4)] hover:bg-accent-hover transition-all duration-150"
+        >
+          <span>返回首页</span>
+          <Icon
+            name="arrow"
+            size={15}
+            class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+          />
+        </a>
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-line bg-elevated text-ink text-sm font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
+        >
+          <Icon name="book" size={15} />
+          <span>浏览文章</span>
+        </a>
+        <button
+          type="button"
+          data-search-open
+          class="inline-flex items-center gap-1.5 h-10 px-4 rounded-lg border border-line bg-elevated text-muted text-sm font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
+        >
+          <Icon name="search" size={15} />
+          <span>站内搜索</span>
+        </button>
+      </div>
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .not-found-card {
+    background:
+      radial-gradient(
+        ellipse 72% 72% at 50% 0%,
+        var(--sky-glow-primary) 0%,
+        var(--sky-glow-secondary) 52%,
+        transparent 80%
+      ),
+      var(--surface-elevated);
+  }
+</style>

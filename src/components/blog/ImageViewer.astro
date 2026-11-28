@@ -51,19 +51,43 @@ import Icon from '../ui/Icon.astro';
 </template>
 
 <script>
-  const dialog = document.querySelector<HTMLDialogElement>('#image-viewer');
-  const preview = dialog?.querySelector<HTMLImageElement>('.viewer-image');
-  const caption = dialog?.querySelector<HTMLElement>('#image-viewer-caption');
-  const original = dialog?.querySelector<HTMLAnchorElement>('.viewer-original');
-  const error = dialog?.querySelector<HTMLElement>('.viewer-error');
-  const stage = dialog?.querySelector<HTMLElement>('[data-viewer-stage]');
-  const zoomOutBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-out]');
-  const zoomInBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-in]');
-  const zoomResetBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-reset]');
-  const zoomVal = dialog?.querySelector<HTMLElement>('[data-zoom-val]');
-  const closeBtn = dialog?.querySelector<HTMLButtonElement>('.viewer-close');
+  declare global {
+    interface Window {
+      __skyImageViewerBound?: boolean;
+    }
+  }
 
-  if (dialog && preview && caption && original && error && stage) {
+  let imageViewerAbort: AbortController | null = null;
+
+  function cleanupImageViewer() {
+    imageViewerAbort?.abort();
+    imageViewerAbort = null;
+    const dialog = document.querySelector<HTMLDialogElement>('#image-viewer');
+    if (dialog?.open) dialog.close();
+    document.body.classList.remove('dialog-open');
+  }
+
+  function initImageViewer() {
+    cleanupImageViewer();
+
+    const dialog = document.querySelector<HTMLDialogElement>('#image-viewer');
+    const preview = dialog?.querySelector<HTMLImageElement>('.viewer-image');
+    const caption = dialog?.querySelector<HTMLElement>('#image-viewer-caption');
+    const original = dialog?.querySelector<HTMLAnchorElement>('.viewer-original');
+    const error = dialog?.querySelector<HTMLElement>('.viewer-error');
+    const stage = dialog?.querySelector<HTMLElement>('[data-viewer-stage]');
+    const zoomOutBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-out]');
+    const zoomInBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-in]');
+    const zoomResetBtn = dialog?.querySelector<HTMLButtonElement>('[data-zoom-reset]');
+    const zoomVal = dialog?.querySelector<HTMLElement>('[data-zoom-val]');
+    const closeBtn = dialog?.querySelector<HTMLButtonElement>('.viewer-close');
+
+    if (!dialog || !preview || !caption || !original || !error || !stage) return;
+
+    const controller = new AbortController();
+    imageViewerAbort = controller;
+    const { signal } = controller;
+
     let trigger: HTMLButtonElement | null = null;
     let scale = 1;
 
@@ -73,66 +97,99 @@ import Icon from '../ui/Icon.astro';
       if (zoomVal) zoomVal.textContent = `${Math.round(scale * 100)}%`;
     };
 
+    const openForImage = (button: HTMLButtonElement, image: HTMLImageElement) => {
+      trigger = button;
+      const src = image.currentSrc || image.src;
+      preview.src = src;
+      preview.srcset = image.srcset;
+      preview.sizes = '100vw';
+      preview.alt = image.alt || '文章配图';
+      caption.textContent = image.alt || '图片预览';
+      original.href = src;
+      error.hidden = true;
+      setScale(1);
+      if (!dialog.open) {
+        dialog.showModal();
+        document.body.classList.add('dialog-open');
+      }
+    };
+
+    const hintTemplate = document.querySelector<HTMLTemplateElement>('#image-zoom-hint-template');
+
     document
       .querySelectorAll<HTMLImageElement>('.prose img, .article-hero-image')
       .forEach((image) => {
-        if (image.closest('a, button') || image.hasAttribute('data-no-zoom')) return;
+        if (image.hasAttribute('data-no-zoom')) return;
 
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'image-zoom-trigger';
-        button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-controls', 'image-viewer');
-        button.setAttribute('aria-label', `放大图片：${image.alt || '文章配图'}`);
+        let button = image.closest<HTMLButtonElement>('button.image-zoom-trigger');
+        if (!button) {
+          if (image.closest('a, button')) return;
 
-        const visual = image.closest('picture') || image;
-        visual.before(button);
-        button.append(visual);
+          button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'image-zoom-trigger';
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.setAttribute('aria-controls', 'image-viewer');
+          button.setAttribute('aria-label', `放大图片：${image.alt || '文章配图'}`);
 
-        const hint = document.querySelector<HTMLTemplateElement>('#image-zoom-hint-template');
-        if (hint) button.append(hint.content.cloneNode(true));
+          const visual = image.closest('picture') || image;
+          visual.before(button);
+          button.append(visual);
 
-        button.addEventListener('click', () => {
-          trigger = button;
-          const src = image.currentSrc || image.src;
-          preview.src = src;
-          preview.srcset = image.srcset;
-          preview.sizes = '100vw';
-          preview.alt = image.alt || '文章配图';
-          caption.textContent = image.alt || '图片预览';
-          original.href = src;
-          error.hidden = true;
-          setScale(1);
-          dialog.showModal();
-          document.body.classList.add('dialog-open');
-        });
+          if (hintTemplate) button.append(hintTemplate.content.cloneNode(true));
+        }
+
+        const boundBtn = button;
+        boundBtn.addEventListener('click', () => openForImage(boundBtn, image), { signal });
       });
 
-    preview.addEventListener('load', () => {
-      original.href = preview.currentSrc || preview.src;
-      error.hidden = true;
-    });
+    preview.addEventListener(
+      'load',
+      () => {
+        original.href = preview.currentSrc || preview.src;
+        error.hidden = true;
+      },
+      { signal },
+    );
 
-    preview.addEventListener('error', () => {
-      error.hidden = false;
-    });
+    preview.addEventListener(
+      'error',
+      () => {
+        error.hidden = false;
+      },
+      { signal },
+    );
 
-    zoomOutBtn?.addEventListener('click', () => setScale(scale - 0.25));
-    zoomInBtn?.addEventListener('click', () => setScale(scale + 0.25));
-    zoomResetBtn?.addEventListener('click', () => setScale(1));
-    closeBtn?.addEventListener('click', () => dialog.close());
+    zoomOutBtn?.addEventListener('click', () => setScale(scale - 0.25), { signal });
+    zoomInBtn?.addEventListener('click', () => setScale(scale + 0.25), { signal });
+    zoomResetBtn?.addEventListener('click', () => setScale(1), { signal });
+    closeBtn?.addEventListener('click', () => dialog.close(), { signal });
 
-    dialog.addEventListener('click', (event) => {
-      if (event.target === dialog || event.target === stage) {
-        dialog.close();
-      }
-    });
+    dialog.addEventListener(
+      'click',
+      (event) => {
+        if (event.target === dialog || event.target === stage) {
+          dialog.close();
+        }
+      },
+      { signal },
+    );
 
-    dialog.addEventListener('close', () => {
-      document.body.classList.remove('dialog-open');
-      setScale(1);
-      trigger?.focus({ preventScroll: true });
-    });
+    dialog.addEventListener(
+      'close',
+      () => {
+        document.body.classList.remove('dialog-open');
+        setScale(1);
+        trigger?.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  }
+
+  if (!window.__skyImageViewerBound) {
+    window.__skyImageViewerBound = true;
+    document.addEventListener('astro:before-swap', cleanupImageViewer);
+    document.addEventListener('astro:page-load', initImageViewer);
   }
 </script>
 
@@ -145,7 +202,7 @@ import Icon from '../ui/Icon.astro';
     padding: 0;
     margin: 24px auto;
     border: 0;
-    border-radius: 10px;
+    border-radius: 12px;
     background: transparent;
     cursor: zoom-in;
   }
@@ -161,29 +218,41 @@ import Icon from '../ui/Icon.astro';
     margin: 0;
   }
 
+  @keyframes sky-viewer-in {
+    from {
+      opacity: 0;
+      transform: scale(0.975);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
   #image-viewer {
     width: min(980px, calc(100vw - 24px));
     max-width: 980px;
     max-height: calc(100dvh - 36px);
     margin: auto;
     padding: 0;
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
     background-color: var(--surface-elevated);
     color: var(--ink);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--card-highlight), var(--shadow-lg);
     overflow: hidden;
   }
 
   #image-viewer[open] {
     display: flex;
     flex-direction: column;
+    animation: sky-viewer-in 190ms var(--ease-out-expo) both;
   }
 
   #image-viewer::backdrop {
     background-color: var(--modal-backdrop);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   .viewer-shell {
@@ -202,6 +271,7 @@ import Icon from '../ui/Icon.astro';
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
     background-color: var(--surface);
+    box-shadow: var(--card-highlight);
   }
 
   .viewer-caption {
@@ -230,15 +300,16 @@ import Icon from '../ui/Icon.astro';
     gap: 4px;
     height: 30px;
     min-width: 30px;
-    padding: 0 8px;
+    padding: 0 9px;
     border: 1px solid var(--border);
-    border-radius: 6px;
-    background-color: var(--bg);
+    border-radius: 7px;
+    background-color: var(--surface-elevated);
     color: var(--muted);
     font-family: var(--font-mono);
     font-size: 12px;
     font-weight: 600;
     text-decoration: none;
+    box-shadow: var(--card-highlight), var(--shadow-sm);
     transition:
       border-color 0.15s ease,
       color 0.15s ease,
@@ -276,10 +347,11 @@ import Icon from '../ui/Icon.astro';
     width: auto;
     height: auto;
     object-fit: contain;
-    border-radius: 8px;
+    border-radius: 10px;
     border: 1px solid var(--border);
+    box-shadow: var(--shadow-card);
     transform-origin: center center;
-    transition: transform 0.15s ease;
+    transition: transform 0.18s var(--ease-out-expo);
   }
 
   .viewer-error {
@@ -299,6 +371,12 @@ import Icon from '../ui/Icon.astro';
 
     .viewer-zoom-val {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #image-viewer[open] {
+      animation: none;
     }
   }
 </style>

@@ -24,39 +24,52 @@ const allPosts = await getPosts();
 const categories = getCategories(allPosts);
 const tags = getTags(allPosts);
 const isFiltered = Boolean(category || tag);
+const eyebrow = category ? 'CATEGORY · 分类专栏' : tag ? 'TAG · 标签索引' : 'ARCHIVE · 文章索引';
 ---
 
 <section class="space-y-6">
-  <header class="flex flex-wrap items-end justify-between gap-4 pb-[18px] border-b border-line">
-    <div class="min-w-0">
-      <h1 class="m-0 mb-1 text-[24px] md:text-[26px] font-extrabold tracking-[-0.025em] text-ink">
-        {title}
-      </h1>
-      <p class="m-0 text-sm text-muted">{description}</p>
-    </div>
+  <header class="archive-header surface-card reveal-item relative overflow-hidden p-5 md:px-7 md:py-6">
+    <div
+      class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
+      aria-hidden="true"
+    ></div>
 
-    <div class="flex flex-wrap items-center gap-3 shrink-0">
-      <span class="font-mono tabular text-[13px] text-subtle">共 {posts.length} 篇文章</span>
-      <a
-        href="/archive/"
-        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md border border-line bg-surface text-[13px] font-medium text-muted hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
-      >
-        <Icon name="calendar" size={14} />
-        <span>时间线归档</span>
-      </a>
+    <div class="relative z-[1] flex flex-wrap items-end justify-between gap-4">
+      <div class="min-w-0">
+        <span class="inline-flex items-center gap-1.5 mb-2 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase text-accent-ink">
+          {eyebrow}
+        </span>
+        <h1 class="m-0 mb-1.5 text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] leading-[1.25] text-ink">
+          {title}
+        </h1>
+        <p class="m-0 text-sm leading-relaxed text-muted max-w-[62ch]">{description}</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <span class="inline-flex items-center h-[34px] px-3 rounded-lg border border-line bg-surface font-mono tabular text-[12.5px] font-medium text-muted shadow-[var(--card-highlight)]">
+          共 {posts.length} 篇文章
+        </span>
+        <a
+          href="/archive/"
+          class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-[13px] font-medium text-muted shadow-[var(--card-highlight)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
+        >
+          <Icon name="calendar" size={14} />
+          <span>时间线归档</span>
+        </a>
+      </div>
     </div>
   </header>
 
   {categories.length > 0 && (
-    <nav class="flex flex-wrap items-center gap-1.5" aria-label="按分类筛选文章">
+    <nav class="flex flex-wrap items-center gap-2" aria-label="按分类筛选文章">
       <a
         href="/blog/"
         aria-current={!isFiltered ? 'page' : undefined}
         class:list={[
-          'inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border text-[13.5px] transition-colors',
+          'inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-lg border text-[13.5px] transition-all duration-150',
           !isFiltered
-            ? 'bg-accent border-accent text-on-accent font-semibold'
-            : 'bg-surface border-line text-muted font-medium hover:border-accent-border hover:text-ink',
+            ? 'bg-accent border-accent text-on-accent font-semibold shadow-[0_2px_10px_-2px_rgba(2,132,199,0.4)]'
+            : 'bg-elevated border-line text-muted font-medium shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-surface hover:text-ink',
         ]}
       >
         <span>全部</span>
@@ -71,10 +84,10 @@ const isFiltered = Boolean(category || tag);
             href={cat.url}
             aria-current={active ? 'page' : undefined}
             class:list={[
-              'inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-md border text-[13.5px] transition-colors',
+              'inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-lg border text-[13.5px] transition-all duration-150',
               active
-                ? 'bg-accent border-accent text-on-accent font-semibold'
-                : 'bg-surface border-line text-muted font-medium hover:border-accent-border hover:text-ink',
+                ? 'bg-accent border-accent text-on-accent font-semibold shadow-[0_2px_10px_-2px_rgba(2,132,199,0.4)]'
+                : 'bg-elevated border-line text-muted font-medium shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-surface hover:text-ink',
             ]}
           >
             {!active && (
@@ -92,7 +105,7 @@ const isFiltered = Boolean(category || tag);
   )}
 
   {isFiltered && (
-    <div class="flex flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13.5px]">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-[10px] border border-accent-border bg-accent-soft/85 text-accent-ink text-[13.5px] shadow-[var(--card-highlight)]">
       <span>
         {category ? (
           <>
@@ -106,7 +119,7 @@ const isFiltered = Boolean(category || tag);
       </span>
       <a
         href="/blog/"
-        class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-accent-border bg-canvas text-accent-ink text-xs font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-accent-border bg-elevated text-accent-ink text-xs font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
       >
         清除筛选
       </a>
@@ -125,9 +138,9 @@ const isFiltered = Boolean(category || tag);
       />
     </div>
 
-    <aside class="flex flex-col gap-[18px] min-w-0" aria-label="标签索引与快捷入口">
-      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
-        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+    <aside class="flex flex-col gap-[18px] min-w-0 stagger-enter" aria-label="标签索引与快捷入口">
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
           <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
             <span class="section-index">TAG</span>
             <span>标签索引</span>
@@ -153,8 +166,8 @@ const isFiltered = Boolean(category || tag);
         )}
       </div>
 
-      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface space-y-3">
-        <div class="flex items-center justify-between pb-2.5 border-b border-line">
+      <div class="surface-card p-5 space-y-3">
+        <div class="flex items-center justify-between pb-3 border-b border-line">
           <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
             <span class="section-index">ARC</span>
             <span>归档与订阅</span>
@@ -166,17 +179,21 @@ const isFiltered = Boolean(category || tag);
         <div class="flex flex-col gap-2 pt-1">
           <a
             href="/archive/"
-            class="flex items-center justify-between px-3 py-2 rounded-md border border-line bg-canvas text-[13px] font-medium text-ink hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+            class="group flex items-center justify-between px-3 py-2 rounded-lg border border-line bg-surface/80 text-[13px] font-medium text-ink shadow-[var(--card-highlight)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
           >
             <span class="inline-flex items-center gap-2">
               <Icon name="calendar" size={14} />
               <span>浏览时间线归档</span>
             </span>
-            <Icon name="arrow" size={14} />
+            <Icon
+              name="arrow"
+              size={14}
+              class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+            />
           </a>
           <a
             href="/rss.xml"
-            class="flex items-center justify-center gap-2 h-9 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+            class="flex items-center justify-center gap-2 h-9 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
           >
             <Icon name="rss" size={14} />
             <span>订阅 RSS Feed</span>
@@ -186,3 +203,16 @@ const isFiltered = Boolean(category || tag);
     </aside>
   </div>
 </section>
+
+<style>
+  .archive-header {
+    background:
+      radial-gradient(
+        ellipse 58% 92% at 92% 14%,
+        var(--sky-glow-primary) 0%,
+        var(--sky-glow-secondary) 52%,
+        transparent 80%
+      ),
+      var(--surface-elevated);
+  }
+</style>

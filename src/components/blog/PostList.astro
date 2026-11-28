@@ -28,24 +28,26 @@ const {
 ---
 
 {posts.length > 0 ? (
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-4 stagger-enter">
     {posts.map((post) => {
       const tone = getCategoryTone(post.data.category);
       const href = postUrl(post.id);
       const minutes = readMinutes(post);
       return (
-        <article class="group relative flex flex-col gap-3 p-[18px] md:px-6 md:py-[22px] rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface hover:shadow-[var(--shadow-sm)] focus-within:border-accent-border transition-colors">
+        <article class="post-card group surface-card-interactive relative overflow-hidden flex flex-col gap-3 p-5 md:px-6 md:py-6">
+          <span
+            class="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-accent via-accent-border to-transparent opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-200"
+            aria-hidden="true"
+          ></span>
+
           <div class="flex flex-wrap items-center gap-2.5 text-[13px] text-subtle tabular">
             <a
               href={categoryUrl(post.data.category)}
-              class:list={[
-                'cat-badge relative z-10 hover:opacity-85 transition-opacity',
-                tone.badgeClass,
-              ]}
+              class:list={['cat-badge relative z-10', tone.badgeClass]}
             >
               {post.data.category}
             </a>
-            <time class="font-mono" datetime={post.data.pubDate.toISOString()}>
+            <time class="font-mono text-muted" datetime={post.data.pubDate.toISOString()}>
               {formatDate(post.data.pubDate)}
             </time>
             <span class="text-line-strong select-none" aria-hidden="true">
@@ -57,14 +59,14 @@ const {
                 <span class="text-line-strong select-none" aria-hidden="true">
                   ·
                 </span>
-                <span class="font-mono text-[11px] font-semibold uppercase tracking-wide text-accent-ink">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-accent-border bg-accent-soft font-mono text-[11px] font-semibold tracking-wide text-accent-ink">
                   置顶推荐
                 </span>
               </>
             )}
           </div>
 
-          <h2 class="m-0 text-[17.5px] md:text-[19px] font-bold leading-[1.4] tracking-[-0.015em] text-ink group-hover:text-accent-ink transition-colors">
+          <h2 class="m-0 text-[18px] md:text-[20px] font-bold leading-[1.38] tracking-[-0.018em] text-ink group-hover:text-accent-ink transition-colors">
             <a
               href={href}
               class="after:content-[''] after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
@@ -74,10 +76,10 @@ const {
           </h2>
 
           {!compact && (
-            <p class="m-0 text-[14.5px] leading-[1.7] text-muted">{post.data.description}</p>
+            <p class="m-0 text-[14.5px] leading-[1.75] text-muted">{post.data.description}</p>
           )}
 
-          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1.5 border-t border-line/60">
             {post.data.tags.length > 0 && (
               <div class="flex flex-wrap gap-1.5 relative z-10">
                 {post.data.tags.map((tag) => (
@@ -95,7 +97,7 @@ const {
               <Icon
                 name="arrow"
                 size={14}
-                class="transition-transform duration-150 group-hover:translate-x-0.5"
+                class="transition-transform duration-200 ease-out group-hover:translate-x-1"
               />
             </span>
           </div>
@@ -104,8 +106,8 @@ const {
     })}
   </div>
 ) : (
-  <div class="py-12 px-6 text-center rounded-[10px] border border-dashed border-line-strong bg-surface/60">
-    <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-canvas text-subtle">
+  <div class="surface-card py-12 px-6 text-center">
+    <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-surface text-subtle shadow-[var(--card-highlight)]">
       <Icon name="book" size={20} />
     </div>
     <p class="m-0 text-[15px] font-semibold text-ink">{emptyTitle}</p>
@@ -114,10 +116,14 @@ const {
       <div class="mt-4">
         <a
           href="/blog/"
-          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+          class="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
         >
           <span>查看全部文章</span>
-          <Icon name="arrow" size={14} />
+          <Icon
+            name="arrow"
+            size={14}
+            class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+          />
         </a>
       </div>
     )}

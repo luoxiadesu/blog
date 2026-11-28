@@ -14,59 +14,363 @@ const tags = getTags(allPosts).slice(0, 20);
 const latestUpdated = allPosts[0]
   ? formatDate(allPosts[0].data.updatedDate ?? allPosts[0].data.pubDate)
   : '—';
+
+const categoryMap = new Map(categories.map((cat) => [cat.name, cat]));
+
+const editorialPillars = [
+  {
+    key: '技术',
+    title: '技术探索',
+    summary: '前端架构、工程实践、效率工具与静态站点构建笔记。',
+    dotClass: 'bg-accent',
+  },
+  {
+    key: '随笔',
+    title: '思考随笔',
+    summary: '阅读摘录、排版秩序与日常工作中的片刻沉淀。',
+    dotClass: 'bg-emerald-500',
+  },
+  {
+    key: '兴趣',
+    title: '兴趣记录',
+    summary: '音乐、影像与生活中的细碎观察与个人收藏。',
+    dotClass: 'bg-orange-500',
+  },
+];
 ---
 
 <BaseLayout>
   <section
-    class="relative overflow-hidden grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-5 md:gap-8 items-center p-5 md:px-7 md:py-6 mb-7 rounded-[14px] border border-line bg-surface"
+    class="hero-sky-card surface-card reveal-item relative overflow-hidden p-6 md:px-8 md:py-7 mb-7"
     aria-label="个人简介"
   >
     <div
-      class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-accent via-accent-border to-transparent"
+      class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
       aria-hidden="true"
     ></div>
 
-    <div class="min-w-0">
-      <h1 class="m-0 mb-2 text-[22px] md:text-[26px] font-bold tracking-[-0.025em] leading-[1.25] text-ink">
-        {site.name}
-      </h1>
-      <p class="m-0 text-[15px] text-muted max-w-[60ch]">{site.description}</p>
-    </div>
+    <div class="relative z-[1] grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_268px] lg:grid-cols-[minmax(0,1fr)_316px] gap-6 md:gap-8 items-center">
+      <div class="min-w-0">
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 mb-3.5 rounded-full border border-accent-border bg-accent-soft/80 text-accent-ink text-[11.5px] font-semibold tracking-[0.02em] shadow-[var(--card-highlight)]">
+          <span class="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true"></span>
+          <span>技术探索 · 思考随笔 · 兴趣记录</span>
+        </div>
 
-    <SocialLinks variant="pills" />
+        <h1 class="m-0 mb-2.5 text-[28px] md:text-[34px] font-extrabold tracking-[-0.03em] leading-[1.18] text-ink">
+          {site.name}
+        </h1>
+
+        <p class="m-0 text-[15px] leading-[1.75] text-muted max-w-[54ch]">{site.description}</p>
+
+        <SocialLinks variant="pills" class="mt-4" />
+      </div>
+
+      <div class="hidden md:flex items-center justify-end min-w-0 select-none" aria-hidden="true">
+        <svg
+          viewBox="0 0 320 192"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          class="hero-sky-svg w-full max-w-[316px] h-auto block"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <radialGradient id="sky-horizon-glow" cx="64%" cy="76%" r="58%">
+              <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.2" />
+              <stop offset="52%" style="stop-color: var(--accent); stop-opacity: 0.06" />
+              <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0" />
+            </radialGradient>
+            <linearGradient
+              id="sky-horizon-line"
+              x1="16"
+              y1="146"
+              x2="304"
+              y2="146"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" style="stop-color: var(--border); stop-opacity: 0" />
+              <stop offset="22%" style="stop-color: var(--accent-border); stop-opacity: 0.9" />
+              <stop offset="68%" style="stop-color: var(--accent); stop-opacity: 0.95" />
+              <stop offset="100%" style="stop-color: var(--border); stop-opacity: 0" />
+            </linearGradient>
+            <linearGradient
+              id="sky-arc-primary"
+              x1="108"
+              y1="42"
+              x2="294"
+              y2="146"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" style="stop-color: var(--accent); stop-opacity: 0.15" />
+              <stop offset="48%" style="stop-color: var(--accent); stop-opacity: 0.78" />
+              <stop offset="100%" style="stop-color: var(--accent-border); stop-opacity: 0.25" />
+            </linearGradient>
+            <linearGradient
+              id="sky-ray"
+              x1="48"
+              y1="146"
+              x2="262"
+              y2="34"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" style="stop-color: var(--accent-border); stop-opacity: 0" />
+              <stop offset="50%" style="stop-color: var(--accent); stop-opacity: 0.5" />
+              <stop offset="100%" style="stop-color: var(--accent); stop-opacity: 0.08" />
+            </linearGradient>
+          </defs>
+
+          <!-- Atmospheric dome glow -->
+          <ellipse cx="204" cy="146" rx="116" ry="96" fill="url(#sky-horizon-glow)" />
+
+          <!-- Subtle Swiss drafting grid -->
+          <g stroke="var(--border)" stroke-width="0.75" opacity="0.78">
+            <line x1="28" y1="26" x2="292" y2="26" />
+            <line x1="28" y1="66" x2="292" y2="66" />
+            <line x1="28" y1="106" x2="292" y2="106" />
+            <line x1="28" y1="172" x2="292" y2="172" opacity="0.55" />
+
+            <line x1="56" y1="14" x2="56" y2="178" />
+            <line x1="116" y1="14" x2="116" y2="178" />
+            <line x1="176" y1="14" x2="176" y2="178" />
+            <line x1="236" y1="14" x2="236" y2="178" />
+            <line x1="284" y1="14" x2="284" y2="178" opacity="0.6" />
+          </g>
+
+          <!-- Fine coordinate reticles -->
+          <g stroke="var(--border-strong)" stroke-width="1" stroke-linecap="round" opacity="0.85">
+            <path d="M53 26h6M56 23v6" />
+            <path d="M113 66h6M116 63v6" />
+            <path d="M233 26h6M236 23v6" />
+            <path d="M281 106h6M284 103v6" />
+          </g>
+
+          <!-- Concentric Sky Horizon arcs -->
+          <path
+            d="M90 146A114 114 0 0 1 304 92"
+            stroke="var(--border-strong)"
+            stroke-width="1"
+            stroke-linecap="round"
+            opacity="0.7"
+          />
+          <path
+            d="M126 146A78 78 0 0 1 282 146"
+            stroke="var(--accent-border)"
+            stroke-width="1.2"
+            stroke-dasharray="3 4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M158 146A46 46 0 0 1 250 146"
+            stroke="url(#sky-arc-primary)"
+            stroke-width="1.75"
+            stroke-linecap="round"
+          />
+
+          <!-- Diagonal sightline tangent -->
+          <line
+            x1="56"
+            y1="146"
+            x2="258"
+            y2="38"
+            stroke="url(#sky-ray)"
+            stroke-width="1.15"
+            stroke-linecap="round"
+          />
+
+          <!-- Crisp horizon baseline & scale ticks -->
+          <line
+            x1="16"
+            y1="146"
+            x2="304"
+            y2="146"
+            stroke="url(#sky-horizon-line)"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+          <g stroke="var(--border-strong)" stroke-width="1" stroke-linecap="round" opacity="0.75">
+            <line x1="56" y1="146" x2="56" y2="152" />
+            <line x1="116" y1="146" x2="116" y2="151" />
+            <line x1="176" y1="146" x2="176" y2="151" />
+            <line x1="204" y1="142" x2="204" y2="154" stroke="var(--accent)" stroke-width="1.35" />
+            <line x1="236" y1="146" x2="236" y2="151" />
+            <line x1="284" y1="146" x2="284" y2="152" />
+          </g>
+
+          <!-- Luminous geometric nodes -->
+          <g>
+            <!-- Primary orbital node -->
+            <circle cx="176" cy="109" r="10.5" fill="var(--accent-soft)" opacity="0.85" />
+            <circle
+              cx="176"
+              cy="109"
+              r="5.5"
+              fill="var(--surface-elevated)"
+              stroke="var(--accent)"
+              stroke-width="1.75"
+            />
+            <circle cx="176" cy="109" r="2.2" fill="var(--accent)" />
+
+            <!-- Secondary sky node -->
+            <circle cx="236" cy="76" r="7.5" fill="var(--accent-soft)" opacity="0.7" />
+            <circle
+              cx="236"
+              cy="76"
+              r="3.8"
+              fill="var(--surface-elevated)"
+              stroke="var(--accent)"
+              stroke-width="1.4"
+            />
+
+            <!-- Horizon origin node -->
+            <circle
+              cx="204"
+              cy="146"
+              r="4.2"
+              fill="var(--accent)"
+              stroke="var(--surface-elevated)"
+              stroke-width="1.75"
+            />
+
+            <!-- Minimal satellite dot -->
+            <circle cx="132" cy="121" r="2.5" fill="var(--accent-border)" />
+            <circle cx="261" cy="109" r="2.5" fill="var(--accent)" opacity="0.65" />
+          </g>
+
+          <!-- Subtle drafting corner ticks -->
+          <g stroke="var(--accent-border)" stroke-width="1.2" stroke-linecap="round" opacity="0.9">
+            <path d="M24 22v-6h6" />
+            <path d="M296 170v6h-6" />
+          </g>
+        </svg>
+      </div>
+    </div>
   </section>
 
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_308px] gap-6 lg:gap-8 items-start">
-    <section class="min-w-0" aria-labelledby="home-latest-heading">
-      <div class="section-bar">
-        <h2
-          id="home-latest-heading"
-          class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
-        >
-          <span class="section-index">01</span>
-          <span>最新文章</span>
-        </h2>
-        <div class="flex items-center gap-4">
-          <a
-            href="/blog/"
-            class="inline-flex items-center gap-1 text-[13px] font-medium text-accent-ink hover:text-accent-hover hover:underline underline-offset-4 transition-colors"
+    <div class="min-w-0 space-y-7">
+      <section aria-labelledby="home-latest-heading">
+        <div class="section-bar">
+          <h2
+            id="home-latest-heading"
+            class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
           >
-            <span>全部文章</span>
-            <Icon name="arrow" size={14} />
-          </a>
+            <span class="section-index">01</span>
+            <span>最新文章</span>
+          </h2>
+          <div class="flex items-center gap-4">
+            <a
+              href="/blog/"
+              class="group inline-flex items-center gap-1 text-[13px] font-medium text-accent-ink hover:text-accent-hover transition-colors"
+            >
+              <span>全部文章</span>
+              <Icon
+                name="arrow"
+                size={14}
+                class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+              />
+            </a>
+          </div>
         </div>
-      </div>
 
-      <PostList
-        posts={latestPosts}
-        emptyTitle="还没有已发布的文章"
-        emptyDescription="站点刚刚启程，很快会在这里分享技术探索、思考随笔与兴趣记录。"
-      />
-    </section>
+        <PostList
+          posts={latestPosts}
+          emptyTitle="还没有已发布的文章"
+          emptyDescription="站点刚刚启程，很快会在这里分享技术探索、思考随笔与兴趣记录。"
+        />
+      </section>
 
-    <aside class="flex flex-col gap-[18px] min-w-0" aria-label="侧边栏导航与站点概况">
-      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
-        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+      {latestPosts.length > 0 && latestPosts.length <= 2 && (
+        <section aria-labelledby="home-pillars-heading">
+          <div class="section-bar">
+            <h2
+              id="home-pillars-heading"
+              class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
+            >
+              <span class="section-index">MAP</span>
+              <span>内容导览</span>
+            </h2>
+            <a
+              href="/archive/"
+              class="group inline-flex items-center gap-1 text-[13px] font-medium text-muted hover:text-accent-ink transition-colors"
+            >
+              <span>时间线归档</span>
+              <Icon
+                name="arrow"
+                size={14}
+                class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+              />
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 stagger-enter">
+            {editorialPillars.map((pillar) => {
+              const matched = categoryMap.get(pillar.key);
+              if (matched) {
+                return (
+                  <a
+                    href={matched.url}
+                    class="group surface-card-interactive flex flex-col justify-between gap-3 p-4 md:p-[18px]"
+                  >
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center gap-2 text-[14px] font-bold text-ink group-hover:text-accent-ink transition-colors">
+                          <span
+                            class:list={['w-2 h-2 rounded-full shrink-0', pillar.dotClass]}
+                            aria-hidden="true"
+                          />
+                          <span>{pillar.title}</span>
+                        </span>
+                        <span class="px-2 py-0.5 rounded-full border border-accent-border bg-accent-soft font-mono text-[11px] font-semibold text-accent-ink tabular">
+                          {matched.count} 篇
+                        </span>
+                      </div>
+                      <p class="m-0 text-[13px] leading-[1.65] text-muted">{pillar.summary}</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-accent-ink">
+                      <span>浏览专栏</span>
+                      <Icon
+                        name="arrow"
+                        size={13}
+                        class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+                      />
+                    </span>
+                  </a>
+                );
+              }
+              return (
+                <div class="surface-card flex flex-col justify-between gap-3 p-4 md:p-[18px]">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="inline-flex items-center gap-2 text-[14px] font-bold text-ink">
+                        <span
+                          class:list={['w-2 h-2 rounded-full shrink-0', pillar.dotClass]}
+                          aria-hidden="true"
+                        />
+                        <span>{pillar.title}</span>
+                      </span>
+                      <span class="px-2 py-0.5 rounded-full border border-line bg-surface font-mono text-[11px] text-subtle">
+                        持续更新
+                      </span>
+                    </div>
+                    <p class="m-0 text-[13px] leading-[1.65] text-muted">{pillar.summary}</p>
+                  </div>
+                  <a
+                    href="/about/"
+                    class="inline-flex items-center gap-1 text-xs font-medium text-subtle hover:text-accent-ink transition-colors"
+                  >
+                    <span>了解站点方向</span>
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+    </div>
+
+    <aside class="flex flex-col gap-[18px] min-w-0 stagger-enter" aria-label="侧边栏导航与站点概况">
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
           <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
             <span class="section-index">02</span>
             <span>文章分类</span>
@@ -89,16 +393,16 @@ const latestUpdated = allPosts[0]
                 <li>
                   <a
                     href={cat.url}
-                    class="flex items-center justify-between px-2.5 py-2 rounded-md border border-transparent bg-canvas text-[13.5px] font-medium text-ink hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-colors"
+                    class="group flex items-center justify-between px-3 py-2 rounded-lg border border-line/70 bg-surface/65 text-[13.5px] font-medium text-ink shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-all duration-150"
                   >
-                    <span class="inline-flex items-center gap-2 min-w-0">
+                    <span class="inline-flex items-center gap-2.5 min-w-0">
                       <span
                         class:list={['w-2 h-2 rounded-full shrink-0', tone.dotClass]}
                         aria-hidden="true"
                       />
                       <span class="truncate">{cat.name}</span>
                     </span>
-                    <span class="px-2 py-0.5 rounded-full border border-line bg-surface font-mono text-xs text-subtle tabular">
+                    <span class="px-2 py-0.5 rounded-full border border-line bg-elevated font-mono text-xs text-subtle tabular group-hover:border-accent-border group-hover:text-accent-ink transition-colors">
                       {cat.count}
                     </span>
                   </a>
@@ -111,12 +415,15 @@ const latestUpdated = allPosts[0]
         )}
       </div>
 
-      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
-        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
           <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
             <span class="section-index">03</span>
             <span>常用标签</span>
           </h2>
+          {tags.length > 0 && (
+            <span class="font-mono text-xs text-subtle tabular">{tags.length}</span>
+          )}
         </div>
 
         {tags.length > 0 ? (
@@ -132,8 +439,8 @@ const latestUpdated = allPosts[0]
         )}
       </div>
 
-      <div class="p-[18px_20px] rounded-[10px] border border-line bg-surface">
-        <div class="flex items-center justify-between pb-2.5 mb-3.5 border-b border-line">
+      <div class="surface-card p-5">
+        <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
           <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
             <span class="section-index">04</span>
             <span>站点概况</span>
@@ -143,27 +450,27 @@ const latestUpdated = allPosts[0]
         <div class="grid grid-cols-3 gap-2 mb-3.5">
           <a
             href="/blog/"
-            class="block py-2.5 px-2 rounded-md border border-line bg-canvas text-center hover:border-accent-border transition-colors"
+            class="group block py-2.5 px-2 rounded-lg border border-line bg-surface/75 text-center shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft/60 transition-all duration-150"
           >
-            <span class="block font-mono text-lg font-bold leading-tight text-ink tabular">
+            <span class="block font-mono text-[19px] font-bold leading-tight text-ink group-hover:text-accent-ink tabular transition-colors">
               {allPosts.length}
             </span>
             <span class="block mt-0.5 text-[11.5px] text-subtle">篇文章</span>
           </a>
           <a
             href="/archive/"
-            class="block py-2.5 px-2 rounded-md border border-line bg-canvas text-center hover:border-accent-border transition-colors"
+            class="group block py-2.5 px-2 rounded-lg border border-line bg-surface/75 text-center shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft/60 transition-all duration-150"
           >
-            <span class="block font-mono text-lg font-bold leading-tight text-ink tabular">
+            <span class="block font-mono text-[19px] font-bold leading-tight text-ink group-hover:text-accent-ink tabular transition-colors">
               {categories.length}
             </span>
             <span class="block mt-0.5 text-[11.5px] text-subtle">个分类</span>
           </a>
           <a
             href="/blog/"
-            class="block py-2.5 px-2 rounded-md border border-line bg-canvas text-center hover:border-accent-border transition-colors"
+            class="group block py-2.5 px-2 rounded-lg border border-line bg-surface/75 text-center shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft/60 transition-all duration-150"
           >
-            <span class="block font-mono text-lg font-bold leading-tight text-ink tabular">
+            <span class="block font-mono text-[19px] font-bold leading-tight text-ink group-hover:text-accent-ink tabular transition-colors">
               {tags.length}
             </span>
             <span class="block mt-0.5 text-[11.5px] text-subtle">个标签</span>
@@ -172,17 +479,30 @@ const latestUpdated = allPosts[0]
 
         <a
           href="/rss.xml"
-          class="flex items-center justify-center gap-2 w-full h-9 rounded-md border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold hover:bg-accent hover:text-on-accent hover:border-accent transition-colors"
+          class="flex items-center justify-center gap-2 w-full h-9 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-[13px] font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
         >
           <Icon name="rss" size={15} />
           <span>订阅 RSS Feed</span>
         </a>
 
-        <p class="mt-2.5 mb-0 flex items-center justify-between text-xs text-subtle">
+        <p class="mt-3 mb-0 pt-2.5 border-t border-line/80 flex items-center justify-between text-xs text-subtle">
           <span>最近更新</span>
-          <span class="font-mono tabular">{latestUpdated}</span>
+          <span class="font-mono tabular text-muted">{latestUpdated}</span>
         </p>
       </div>
     </aside>
   </div>
 </BaseLayout>
+
+<style>
+  .hero-sky-card {
+    background:
+      radial-gradient(
+        ellipse 66% 96% at 88% 16%,
+        var(--sky-glow-primary) 0%,
+        var(--sky-glow-secondary) 52%,
+        transparent 80%
+      ),
+      var(--surface-elevated);
+  }
+</style>

@@ -72,17 +72,24 @@ const words = wordCount(post);
     aria-label="面包屑导航"
     data-pagefind-ignore
   >
-    <a href="/" class="text-muted hover:text-accent-ink hover:underline underline-offset-4">
+    <a
+      href="/"
+      class="text-muted hover:text-accent-ink hover:underline underline-offset-4 transition-colors"
+    >
       首页
     </a>
-    <span aria-hidden="true">/</span>
+    <span class="text-line-strong select-none" aria-hidden="true">
+      /
+    </span>
     <a
       href={categoryUrl(post.data.category)}
-      class="text-muted hover:text-accent-ink hover:underline underline-offset-4"
+      class="text-muted hover:text-accent-ink hover:underline underline-offset-4 transition-colors"
     >
       {post.data.category}
     </a>
-    <span aria-hidden="true">/</span>
+    <span class="text-line-strong select-none" aria-hidden="true">
+      /
+    </span>
     <span class="text-ink font-medium truncate max-w-[42ch]" aria-current="page">
       {post.data.title}
     </span>
@@ -92,97 +99,104 @@ const words = wordCount(post);
     <header
       id="article-start"
       tabindex="-1"
-      class="p-5 md:p-7 mb-7 rounded-[14px] border border-line bg-surface"
+      class="article-header surface-card reveal-item relative overflow-hidden p-5 md:px-7 md:py-7 mb-7"
     >
-      <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5" data-pagefind-ignore>
-        <a
-          href={categoryUrl(post.data.category)}
-          class:list={['cat-badge hover:opacity-85 transition-opacity', tone.badgeClass]}
-        >
-          {post.data.category}
-        </a>
-        {post.data.draft && (
-          <span class="px-2 py-0.5 rounded border border-amber-400/40 bg-amber-500/10 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-            草稿预览
-          </span>
-        )}
-      </div>
-
-      <h1
-        data-pagefind-meta="title"
-        class="m-0 mb-3 text-[23px] md:text-[30px] font-extrabold leading-[1.3] tracking-[-0.025em] text-ink"
-      >
-        {post.data.title}
-      </h1>
-
-      <p
-        data-pagefind-meta="description"
-        class="m-0 mb-[18px] text-[15.5px] leading-[1.75] text-muted max-w-[72ch]"
-      >
-        {post.data.description}
-      </p>
-
       <div
-        class="flex flex-wrap items-center gap-x-5 gap-y-2.5 py-3 mb-3.5 border-y border-line text-[13px] text-muted tabular"
-        data-pagefind-ignore
-      >
-        <span class="inline-flex items-center gap-1.5">
-          <Icon name="calendar" size={14} class="text-subtle" />
-          <span>
-            发布：
-            <time
-              class="font-semibold text-ink font-mono"
-              datetime={post.data.pubDate.toISOString()}
-            >
-              {formatDate(post.data.pubDate)}
-            </time>
-          </span>
-        </span>
+        class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
+        aria-hidden="true"
+      ></div>
 
-        {post.data.updatedDate && (
+      <div class="relative z-[1]">
+        <div
+          class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5"
+          data-pagefind-ignore
+        >
+          <a href={categoryUrl(post.data.category)} class:list={['cat-badge', tone.badgeClass]}>
+            {post.data.category}
+          </a>
+          {post.data.draft && (
+            <span class="px-2.5 py-0.5 rounded-full border border-amber-400/40 bg-amber-500/10 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              草稿预览
+            </span>
+          )}
+        </div>
+
+        <h1
+          data-pagefind-meta="title"
+          class="m-0 mb-3 text-[24px] md:text-[31px] font-extrabold leading-[1.28] tracking-[-0.025em] text-ink"
+        >
+          {post.data.title}
+        </h1>
+
+        <p
+          data-pagefind-meta="description"
+          class="m-0 mb-5 text-[15.5px] leading-[1.78] text-muted max-w-[70ch]"
+        >
+          {post.data.description}
+        </p>
+
+        <div
+          class="flex flex-wrap items-center gap-x-5 gap-y-2.5 py-3 mb-3.5 border-y border-line/85 text-[13px] text-muted tabular"
+          data-pagefind-ignore
+        >
           <span class="inline-flex items-center gap-1.5">
-            <Icon name="refresh" size={14} class="text-subtle" />
+            <Icon name="calendar" size={14} class="text-accent-ink/80" />
             <span>
-              更新：
+              发布：
               <time
                 class="font-semibold text-ink font-mono"
-                datetime={post.data.updatedDate.toISOString()}
+                datetime={post.data.pubDate.toISOString()}
               >
-                {formatDate(post.data.updatedDate)}
+                {formatDate(post.data.pubDate)}
               </time>
             </span>
           </span>
-        )}
 
-        <span class="inline-flex items-center gap-1.5">
-          <Icon name="clock" size={14} class="text-subtle" />
-          <span>
-            预计阅读：<strong class="font-semibold text-ink">{minutes} 分钟</strong>
+          {post.data.updatedDate && (
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="refresh" size={14} class="text-accent-ink/80" />
+              <span>
+                更新：
+                <time
+                  class="font-semibold text-ink font-mono"
+                  datetime={post.data.updatedDate.toISOString()}
+                >
+                  {formatDate(post.data.updatedDate)}
+                </time>
+              </span>
+            </span>
+          )}
+
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="clock" size={14} class="text-accent-ink/80" />
+            <span>
+              预计阅读：<strong class="font-semibold text-ink">{minutes} 分钟</strong>
+            </span>
           </span>
-        </span>
 
-        <span class="inline-flex items-center gap-1.5">
-          <Icon name="book" size={14} class="text-subtle" />
-          <span>
-            字数：
-            <strong class="font-semibold text-ink">约 {words.toLocaleString('zh-CN')} 字</strong>
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="book" size={14} class="text-accent-ink/80" />
+            <span>
+              字数：
+              <strong class="font-semibold text-ink">约 {words.toLocaleString('zh-CN')} 字</strong>
+            </span>
           </span>
-        </span>
-      </div>
-
-      {post.data.tags.length > 0 && (
-        <div class="flex flex-wrap gap-1.5" data-pagefind-ignore>
-          {post.data.tags.map((tag) => (
-            <a href={tagUrl(tag)} class="tag-pill">
-              #{tag}
-            </a>
-          ))}
         </div>
-      )}
+
+        {post.data.tags.length > 0 && (
+          <div class="flex flex-wrap gap-1.5" data-pagefind-ignore>
+            {post.data.tags.map((tag) => (
+              <a href={tagUrl(tag)} class="tag-pill">
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     </header>
 
     {post.data.heroImage && (
-      <figure class="mb-7 rounded-[12px] overflow-hidden border border-line bg-surface">
+      <figure class="surface-card mb-7 overflow-hidden">
         {typeof post.data.heroImage === 'string' ? (
           <img
             class="article-hero-image block w-full max-h-[480px] object-cover"
@@ -207,7 +221,7 @@ const words = wordCount(post);
     {toc.length > 0 && (
       <details
         id="inline-mobile-toc"
-        class="lg:hidden mb-6 rounded-[10px] border border-line bg-surface overflow-hidden"
+        class="surface-card lg:hidden mb-6 overflow-hidden"
         data-pagefind-ignore
       >
         <summary class="list-none flex items-center justify-between px-4 py-3 text-[13.5px] font-semibold text-ink cursor-pointer select-none">
@@ -218,10 +232,10 @@ const words = wordCount(post);
           <Icon
             name="chevron-down"
             size={16}
-            class="mobile-toc-chevron text-subtle transition-transform"
+            class="mobile-toc-chevron text-subtle transition-transform duration-200"
           />
         </summary>
-        <nav class="px-4 pb-3.5 pt-1 border-t border-line" aria-label="文章目录">
+        <nav class="px-4 pb-3.5 pt-2 border-t border-line" aria-label="文章目录">
           <ul class="list-none m-0 p-0 border-l border-line">
             {toc.map((heading) => (
               <li>
@@ -229,7 +243,7 @@ const words = wordCount(post);
                   href={`#${heading.slug}`}
                   data-toc-link={heading.slug}
                   class:list={[
-                    'toc-link block py-1.5 pr-2 -ml-px border-l-2 border-transparent rounded-r transition-colors',
+                    'toc-link block py-1.5 pr-2 -ml-px border-l-2 border-transparent rounded-r-md transition-colors',
                     heading.depth === 3
                       ? 'pl-[22px] text-[12.5px] text-subtle'
                       : 'pl-3 text-[13px] text-muted',
@@ -244,7 +258,7 @@ const words = wordCount(post);
       </details>
     )}
 
-    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_252px] gap-8 lg:gap-10 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-8 lg:gap-10 items-start">
       <div class="min-w-0">
         <div class="prose" id="article-body">
           <Content />
@@ -265,9 +279,10 @@ const words = wordCount(post);
           <button
             type="button"
             data-copy-link
-            class="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-line bg-surface text-xs font-semibold text-muted hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+            class="copy-link-btn inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-line bg-elevated text-xs font-semibold text-muted shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
           >
-            <Icon name="copy" size={13} />
+            <Icon name="copy" size={13} class="copy-link-icon-default" />
+            <Icon name="check" size={13} class="copy-link-icon-done" />
             <span data-copy-link-label>复制文章链接</span>
           </button>
         </footer>
@@ -281,10 +296,14 @@ const words = wordCount(post);
             {prevPost ? (
               <a
                 href={postUrl(prevPost.id)}
-                class="group flex flex-col gap-1.5 p-4 md:px-[18px] rounded-[10px] border border-line bg-surface hover:border-accent-border hover:bg-surface-hover transition-colors text-left"
+                class="group surface-card-interactive flex flex-col gap-1.5 p-4 md:px-5 text-left"
               >
-                <span class="inline-flex items-center gap-1 text-xs font-semibold text-subtle">
-                  <Icon name="arrow-left" size={13} />
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle">
+                  <Icon
+                    name="arrow-left"
+                    size={13}
+                    class="transition-transform duration-200 ease-out group-hover:-translate-x-1"
+                  />
                   <span>上一篇 · {prevPost.data.category}</span>
                 </span>
                 <span class="text-[14.5px] font-semibold text-ink leading-[1.45] group-hover:text-accent-ink transition-colors">
@@ -298,11 +317,15 @@ const words = wordCount(post);
             {nextPost && (
               <a
                 href={postUrl(nextPost.id)}
-                class="group flex flex-col gap-1.5 p-4 md:px-[18px] rounded-[10px] border border-line bg-surface hover:border-accent-border hover:bg-surface-hover transition-colors text-left sm:text-right sm:items-end"
+                class="group surface-card-interactive flex flex-col gap-1.5 p-4 md:px-5 text-left sm:text-right sm:items-end"
               >
-                <span class="inline-flex items-center gap-1 text-xs font-semibold text-subtle">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle">
                   <span>{nextPost.data.category} · 下一篇</span>
-                  <Icon name="arrow" size={13} />
+                  <Icon
+                    name="arrow"
+                    size={13}
+                    class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+                  />
                 </span>
                 <span class="text-[14.5px] font-semibold text-ink leading-[1.45] group-hover:text-accent-ink transition-colors">
                   {nextPost.data.title}
@@ -328,20 +351,24 @@ const words = wordCount(post);
               </h2>
               <a
                 href="/blog/"
-                class="inline-flex items-center gap-1 text-xs font-medium text-accent-ink hover:text-accent-hover transition-colors"
+                class="group inline-flex items-center gap-1 text-xs font-medium text-accent-ink hover:text-accent-hover transition-colors"
               >
                 <span>更多文章</span>
-                <Icon name="arrow" size={13} />
+                <Icon
+                  name="arrow"
+                  size={13}
+                  class="transition-transform duration-200 ease-out group-hover:translate-x-1"
+                />
               </a>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 stagger-enter">
               {relatedPosts.map((rel) => {
                 const relTone = getCategoryTone(rel.data.category);
                 return (
                   <a
                     href={postUrl(rel.id)}
-                    class="group flex flex-col justify-between gap-2.5 p-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors"
+                    class="group surface-card-interactive flex flex-col justify-between gap-2.5 p-4"
                   >
                     <div class="space-y-2">
                       <span class:list={['cat-badge', relTone.badgeClass]}>
@@ -372,40 +399,61 @@ const words = wordCount(post);
         aria-label="文章目录"
         data-pagefind-ignore
       >
-        <div class="p-4 pb-3.5 rounded-[10px] border border-line bg-surface">
-          <div class="flex items-center justify-between pb-2 mb-3 border-b border-line text-[12.5px] font-bold text-ink">
-            <span>本文目录</span>
+        <div class="desktop-toc surface-card p-4 pb-3.5" data-toc-ready="false">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-ink">
+              <span class="section-index">TOC</span>
+              <span>本文目录</span>
+            </span>
             <span
               id="toc-progress-pct"
-              class="font-mono text-[11.5px] font-semibold text-accent-ink tabular"
+              class="inline-flex items-center px-2 py-0.5 rounded-full border border-accent-border bg-accent-soft font-mono text-[11px] font-semibold text-accent-ink tabular shadow-[var(--card-highlight)]"
             >
               0%
             </span>
           </div>
 
+          <div
+            class="h-[3px] w-full rounded-full bg-surface overflow-hidden mb-3.5 border border-line/60"
+            aria-hidden="true"
+          >
+            <div
+              id="toc-progress-bar"
+              class="h-full w-full rounded-full bg-gradient-to-r from-accent to-accent-hover origin-left scale-x-0 transition-transform duration-150 ease-out"
+            ></div>
+          </div>
+
           {toc.length > 0 ? (
-            <nav aria-label="本文目录导航">
-              <ul
-                id="desktop-toc-list"
-                class="list-none m-0 p-0 border-l border-line max-h-[calc(100vh-240px)] overflow-y-auto"
-              >
-                {toc.map((heading) => (
-                  <li>
-                    <a
-                      href={`#${heading.slug}`}
-                      data-toc-link={heading.slug}
-                      class:list={[
-                        'toc-link block py-1.5 pr-2 -ml-px border-l-2 border-transparent rounded-r leading-[1.45] transition-colors hover:text-ink hover:bg-surface-hover',
-                        heading.depth === 3
-                          ? 'pl-[22px] text-[12.5px] text-subtle'
-                          : 'pl-3 text-[13px] text-muted',
-                      ]}
-                    >
-                      {heading.text}
-                    </a>
-                  </li>
-                ))}
-              </ul>
+            <nav
+              id="desktop-toc-nav"
+              class="max-h-[calc(100vh-268px)] overflow-y-auto pr-0.5"
+              aria-label="本文目录导航"
+            >
+              <div class="relative">
+                <span
+                  id="toc-active-indicator"
+                  class="toc-active-indicator"
+                  aria-hidden="true"
+                ></span>
+                <ul id="desktop-toc-list" class="list-none m-0 p-0 border-l border-line">
+                  {toc.map((heading) => (
+                    <li>
+                      <a
+                        href={`#${heading.slug}`}
+                        data-toc-link={heading.slug}
+                        class:list={[
+                          'toc-link block py-1.5 pr-2.5 rounded-r-md leading-[1.45] transition-colors hover:text-ink hover:bg-surface',
+                          heading.depth === 3
+                            ? 'pl-[22px] text-[12.5px] text-subtle'
+                            : 'pl-3 text-[13px] text-muted',
+                        ]}
+                      >
+                        {heading.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </nav>
           ) : (
             <p class="m-0 py-2 text-xs text-subtle">本文无章节目录。</p>
@@ -414,7 +462,7 @@ const words = wordCount(post);
           <button
             type="button"
             id="toc-back-to-top"
-            class="mt-3 w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-md border border-line bg-canvas text-xs font-medium text-muted hover:border-accent-border hover:text-accent-ink transition-colors"
+            class="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-line bg-surface/80 text-xs font-medium text-muted shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-all duration-150"
           >
             <Icon name="arrow-up" size={13} />
             <span>返回顶部</span>
@@ -429,6 +477,17 @@ const words = wordCount(post);
 </BaseLayout>
 
 <style>
+  .article-header {
+    background:
+      radial-gradient(
+        ellipse 60% 88% at 92% 12%,
+        var(--sky-glow-primary) 0%,
+        var(--sky-glow-secondary) 52%,
+        transparent 80%
+      ),
+      var(--surface-elevated);
+  }
+
   #inline-mobile-toc summary::-webkit-details-marker {
     display: none;
   }
@@ -437,15 +496,85 @@ const words = wordCount(post);
     transform: rotate(180deg);
   }
 
-  .toc-link.is-active {
+  #inline-mobile-toc .toc-link.is-active {
     color: var(--accent-ink);
     border-left-color: var(--accent);
     background-color: var(--accent-soft);
     font-weight: 600;
   }
+
+  #desktop-toc-list .toc-link.is-active {
+    color: var(--accent-ink);
+    background-color: var(--accent-soft);
+    font-weight: 600;
+  }
+
+  .toc-active-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2.5px;
+    height: 18px;
+    border-radius: 999px;
+    background-color: var(--accent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(0);
+    z-index: 1;
+  }
+
+  .desktop-toc[data-toc-ready='true'] .toc-active-indicator {
+    transition:
+      transform 220ms var(--ease-out-expo),
+      height 220ms var(--ease-out-expo),
+      opacity 160ms ease;
+  }
+
+  .copy-link-btn .copy-link-icon-done {
+    display: none;
+  }
+
+  .copy-link-btn.is-copied {
+    border-color: var(--cat-essay-bd);
+    background-color: var(--cat-essay-bg);
+    color: var(--cat-essay-ink);
+  }
+
+  .copy-link-btn.is-copied .copy-link-icon-default {
+    display: none;
+  }
+
+  .copy-link-btn.is-copied .copy-link-icon-done {
+    display: inline-block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .desktop-toc[data-toc-ready='true'] .toc-active-indicator {
+      transition: none;
+    }
+  }
 </style>
 
 <script>
+  declare global {
+    interface Window {
+      __skyArticleBound?: boolean;
+    }
+  }
+
+  const COPY_ICON_SVG =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>';
+  const CHECK_ICON_SVG =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  const HASH_ICON_SVG =
+    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21m8-18-2 18"/></svg>';
+
+  let articleAbort: AbortController | null = null;
+  let articleResizeObserver: ResizeObserver | null = null;
+  let articleRafId = 0;
+  const activeTimers = new Set<number>();
+
   async function copyPlainText(value: string): Promise<boolean> {
     if (navigator.clipboard?.writeText) {
       try {
@@ -469,69 +598,113 @@ const words = wordCount(post);
     }
   }
 
-  const COPY_ICON_SVG =
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2ZM15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h1"/></svg>';
-  const CHECK_ICON_SVG =
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  function scheduleTimer(callback: () => void, ms: number): number {
+    const id = window.setTimeout(() => {
+      activeTimers.delete(id);
+      callback();
+    }, ms);
+    activeTimers.add(id);
+    return id;
+  }
 
-  const prose = document.querySelector<HTMLElement>('#article-body');
+  function cancelTimer(id: number) {
+    if (!id) return;
+    window.clearTimeout(id);
+    activeTimers.delete(id);
+  }
 
-  if (prose) {
-    // 1. Enhance Shiki code blocks into .code-block with header bar & copy button
+  function cleanupArticle() {
+    articleAbort?.abort();
+    articleAbort = null;
+    articleResizeObserver?.disconnect();
+    articleResizeObserver = null;
+    if (articleRafId) {
+      cancelAnimationFrame(articleRafId);
+      articleRafId = 0;
+    }
+    for (const timerId of activeTimers) {
+      window.clearTimeout(timerId);
+    }
+    activeTimers.clear();
+  }
+
+  function initArticle() {
+    cleanupArticle();
+
+    const prose = document.querySelector<HTMLElement>('#article-body');
+    if (!prose) return;
+
+    const controller = new AbortController();
+    articleAbort = controller;
+    const { signal } = controller;
+
+    // 1. Enhance Shiki code blocks into .code-block with header bar & copy button (idempotent)
     prose.querySelectorAll<HTMLPreElement>('pre[data-lang], pre.astro-code').forEach((pre) => {
-      if (pre.closest('.code-block')) return;
+      let wrapper = pre.closest<HTMLElement>('.code-block');
+      let copyBtn: HTMLButtonElement | null = null;
 
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-block';
+      if (!wrapper) {
+        wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
 
-      const header = document.createElement('div');
-      header.className = 'code-block-header';
+        const header = document.createElement('div');
+        header.className = 'code-block-header';
 
-      const meta = document.createElement('div');
-      meta.className = 'code-block-meta';
+        const meta = document.createElement('div');
+        meta.className = 'code-block-meta';
 
-      const langBadge = document.createElement('span');
-      langBadge.className = 'code-lang-badge';
-      langBadge.textContent = (pre.dataset.lang || 'TEXT').toUpperCase();
-      meta.append(langBadge);
+        const langBadge = document.createElement('span');
+        langBadge.className = 'code-lang-badge';
+        langBadge.textContent = (pre.dataset.lang || 'TEXT').toUpperCase();
+        meta.append(langBadge);
 
-      if (pre.dataset.title) {
-        const filename = document.createElement('span');
-        filename.className = 'code-filename';
-        filename.textContent = pre.dataset.title;
-        meta.append(filename);
+        if (pre.dataset.title) {
+          const filename = document.createElement('span');
+          filename.className = 'code-filename';
+          filename.textContent = pre.dataset.title;
+          meta.append(filename);
+        }
+
+        copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'code-copy-btn';
+        copyBtn.setAttribute('aria-label', '复制代码块');
+        copyBtn.innerHTML = `${COPY_ICON_SVG}<span>复制代码</span>`;
+
+        header.append(meta, copyBtn);
+        pre.before(wrapper);
+        wrapper.append(header, pre);
+      } else {
+        copyBtn = wrapper.querySelector<HTMLButtonElement>('.code-copy-btn');
       }
 
-      const copyBtn = document.createElement('button');
-      copyBtn.type = 'button';
-      copyBtn.className = 'code-copy-btn';
-      copyBtn.setAttribute('aria-label', '复制代码块');
-      copyBtn.innerHTML = `${COPY_ICON_SVG}<span>复制代码</span>`;
-
-      let resetTimer = 0;
-      copyBtn.addEventListener('click', async () => {
-        const codeText = pre.querySelector('code')?.innerText ?? pre.innerText;
-        const ok = await copyPlainText(codeText.replace(/\n$/, ''));
-        if (ok) {
-          copyBtn.classList.add('is-copied');
-          copyBtn.innerHTML = `${CHECK_ICON_SVG}<span>已复制</span>`;
-          window.showSiteToast?.('代码已复制到剪贴板');
-          window.clearTimeout(resetTimer);
-          resetTimer = window.setTimeout(() => {
-            copyBtn.classList.remove('is-copied');
-            copyBtn.innerHTML = `${COPY_ICON_SVG}<span>复制代码</span>`;
-          }, 1800);
-        } else {
-          window.showSiteToast?.('复制失败，请手动选择复制');
-        }
-      });
-
-      header.append(meta, copyBtn);
-      pre.before(wrapper);
-      wrapper.append(header, pre);
+      if (copyBtn) {
+        let resetTimer = 0;
+        const button = copyBtn;
+        button.addEventListener(
+          'click',
+          async () => {
+            const codeText = pre.querySelector('code')?.innerText ?? pre.innerText;
+            const ok = await copyPlainText(codeText.replace(/\n$/, ''));
+            if (ok) {
+              button.classList.add('is-copied');
+              button.innerHTML = `${CHECK_ICON_SVG}<span>已复制</span>`;
+              window.showSiteToast?.('代码已复制到剪贴板');
+              cancelTimer(resetTimer);
+              resetTimer = scheduleTimer(() => {
+                button.classList.remove('is-copied');
+                button.innerHTML = `${COPY_ICON_SVG}<span>复制代码</span>`;
+              }, 1800);
+            } else {
+              window.showSiteToast?.('复制失败，请手动选择复制');
+            }
+          },
+          { signal },
+        );
+      }
     });
 
-    // 2. Wrap bare Markdown tables in .table-wrap for crisp horizontal scroll
+    // 2. Wrap bare Markdown tables in .table-wrap for crisp horizontal scroll (idempotent)
     prose.querySelectorAll<HTMLTableElement>('table').forEach((table) => {
       if (table.closest('.table-wrap')) return;
       const wrap = document.createElement('div');
@@ -539,67 +712,163 @@ const words = wordCount(post);
       table.before(wrap);
       wrap.append(table);
     });
-  }
 
-  // 3. Copy article URL button
-  const copyLinkBtn = document.querySelector<HTMLButtonElement>('[data-copy-link]');
-  const copyLinkLabel = copyLinkBtn?.querySelector<HTMLElement>('[data-copy-link-label]');
-  copyLinkBtn?.addEventListener('click', async () => {
-    const ok = await copyPlainText(window.location.href);
-    if (ok) {
-      if (copyLinkLabel) copyLinkLabel.textContent = '已复制链接';
-      window.showSiteToast?.('已复制文章链接');
-      window.setTimeout(() => {
-        if (copyLinkLabel) copyLinkLabel.textContent = '复制文章链接';
-      }, 1800);
-    } else {
-      window.showSiteToast?.('复制失败，请从地址栏复制链接');
-    }
-  });
-
-  // 4. Desktop TOC scroll-spy, live progress %, back-to-top, inline mobile TOC auto-close
-  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
-  const mobileDrawerLinks = [
-    ...document.querySelectorAll<HTMLAnchorElement>('[data-mobile-toc-link]'),
-  ];
-  const progressPct = document.querySelector<HTMLElement>('#toc-progress-pct');
-  const backToTopBtn = document.querySelector<HTMLButtonElement>('#toc-back-to-top');
-  const inlineMobileToc = document.querySelector<HTMLDetailsElement>('#inline-mobile-toc');
-
-  inlineMobileToc?.querySelectorAll('a[href^="#"]').forEach((link) => {
-    link.addEventListener('click', () => {
-      inlineMobileToc.open = false;
-    });
-  });
-
-  backToTopBtn?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-
-  if (prose) {
+    // 3. Enhance H2 / H3 headings with hover '#' anchor copy button (idempotent)
     const headingEls = [...prose.querySelectorAll<HTMLElement>('h2[id], h3[id]')];
-    let currentActiveId = '';
-    let rafId = 0;
+    headingEls.forEach((heading) => {
+      heading.classList.add('prose-heading');
 
-    const setActiveHeading = (id: string) => {
-      if (!id || id === currentActiveId) return;
-      currentActiveId = id;
-      tocLinks.forEach((link) => {
-        const active = link.dataset.tocLink === id;
-        link.classList.toggle('is-active', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
-      mobileDrawerLinks.forEach((link) => {
-        const active = link.dataset.mobileTocLink === id;
-        link.classList.toggle('is-active', active);
-        if (active) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      });
+      let anchorBtn = heading.querySelector<HTMLButtonElement>('.heading-anchor-btn');
+      if (!anchorBtn) {
+        anchorBtn = document.createElement('button');
+        anchorBtn.type = 'button';
+        anchorBtn.className = 'heading-anchor-btn';
+        anchorBtn.setAttribute('aria-label', '复制章节链接');
+        anchorBtn.title = '复制章节链接';
+        anchorBtn.innerHTML = HASH_ICON_SVG;
+        heading.append(anchorBtn);
+      }
+
+      let anchorTimer = 0;
+      const button = anchorBtn;
+      button.addEventListener(
+        'click',
+        async () => {
+          const anchorUrl = `${window.location.origin}${window.location.pathname}#${heading.id}`;
+          const ok = await copyPlainText(anchorUrl);
+          if (ok) {
+            button.classList.add('is-copied');
+            button.innerHTML = CHECK_ICON_SVG;
+            window.showSiteToast?.('章节链接已复制');
+            cancelTimer(anchorTimer);
+            anchorTimer = scheduleTimer(() => {
+              button.classList.remove('is-copied');
+              button.innerHTML = HASH_ICON_SVG;
+            }, 1800);
+          } else {
+            window.showSiteToast?.('复制失败，请从地址栏复制链接');
+          }
+        },
+        { signal },
+      );
+    });
+
+    // 4. Copy article URL button
+    const copyLinkBtn = document.querySelector<HTMLButtonElement>('[data-copy-link]');
+    const copyLinkLabel = copyLinkBtn?.querySelector<HTMLElement>('[data-copy-link-label]');
+    let copyLinkTimer = 0;
+    copyLinkBtn?.addEventListener(
+      'click',
+      async () => {
+        const ok = await copyPlainText(window.location.href);
+        if (ok) {
+          copyLinkBtn.classList.add('is-copied');
+          if (copyLinkLabel) copyLinkLabel.textContent = '已复制链接';
+          window.showSiteToast?.('已复制文章链接');
+          cancelTimer(copyLinkTimer);
+          copyLinkTimer = scheduleTimer(() => {
+            copyLinkBtn.classList.remove('is-copied');
+            if (copyLinkLabel) copyLinkLabel.textContent = '复制文章链接';
+          }, 1800);
+        } else {
+          window.showSiteToast?.('复制失败，请从地址栏复制链接');
+        }
+      },
+      { signal },
+    );
+
+    // 5. Desktop sticky TOC scroll-spy, sliding active bar, live progress bar/%, back-to-top
+    const desktopTocCard = document.querySelector<HTMLElement>('.desktop-toc');
+    const desktopTocNav = document.querySelector<HTMLElement>('#desktop-toc-nav');
+    const desktopTocList = document.querySelector<HTMLElement>('#desktop-toc-list');
+    const activeIndicator = document.querySelector<HTMLElement>('#toc-active-indicator');
+    const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const desktopLinks = desktopTocList
+      ? [...desktopTocList.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')]
+      : [];
+    const mobileDrawerLinks = [
+      ...document.querySelectorAll<HTMLAnchorElement>('[data-mobile-toc-link]'),
+    ];
+    const progressPct = document.querySelector<HTMLElement>('#toc-progress-pct');
+    const progressBar = document.querySelector<HTMLElement>('#toc-progress-bar');
+    const backToTopBtn = document.querySelector<HTMLButtonElement>('#toc-back-to-top');
+    const inlineMobileToc = document.querySelector<HTMLDetailsElement>('#inline-mobile-toc');
+
+    inlineMobileToc?.querySelectorAll('a[href^="#"]').forEach((link) => {
+      link.addEventListener(
+        'click',
+        () => {
+          inlineMobileToc.open = false;
+        },
+        { signal },
+      );
+    });
+
+    backToTopBtn?.addEventListener(
+      'click',
+      () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      { signal },
+    );
+
+    let currentActiveId = '';
+
+    const positionIndicator = (id: string) => {
+      if (!activeIndicator || !desktopTocList) return;
+      const activeLink = desktopLinks.find((link) => link.dataset.tocLink === id);
+      if (!activeLink || activeLink.offsetHeight === 0) {
+        activeIndicator.style.opacity = '0';
+        return;
+      }
+
+      const inset = 4;
+      const top = activeLink.offsetTop + inset;
+      const height = Math.max(12, activeLink.offsetHeight - inset * 2);
+      activeIndicator.style.transform = `translateY(${top}px)`;
+      activeIndicator.style.height = `${height}px`;
+      activeIndicator.style.opacity = '1';
+
+      if (desktopTocNav && desktopTocNav.scrollHeight > desktopTocNav.clientHeight) {
+        const linkTop = activeLink.offsetTop;
+        const linkBottom = linkTop + activeLink.offsetHeight;
+        const viewTop = desktopTocNav.scrollTop;
+        const viewBottom = viewTop + desktopTocNav.clientHeight;
+        if (linkTop < viewTop + 12) {
+          desktopTocNav.scrollTop = Math.max(0, linkTop - 12);
+        } else if (linkBottom > viewBottom - 12) {
+          desktopTocNav.scrollTop = linkBottom - desktopTocNav.clientHeight + 12;
+        }
+      }
     };
 
-    const syncReadingState = () => {
-      rafId = 0;
+    const setActiveHeading = (id: string, forceIndicator = false) => {
+      if (!id) return;
+      const changed = id !== currentActiveId;
+      currentActiveId = id;
+
+      if (changed) {
+        tocLinks.forEach((link) => {
+          const active = link.dataset.tocLink === id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+        mobileDrawerLinks.forEach((link) => {
+          const active = link.dataset.mobileTocLink === id;
+          link.classList.toggle('is-active', active);
+          if (active) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+
+      if (changed || forceIndicator) {
+        positionIndicator(id);
+      }
+    };
+
+    const syncReadingState = (forceIndicator = false) => {
+      articleRafId = 0;
       const rect = prose.getBoundingClientRect();
       const startY = rect.top - window.innerHeight * 0.2;
       const distance = Math.max(1, rect.height - window.innerHeight * 0.65);
@@ -608,27 +877,64 @@ const words = wordCount(post);
       if (progressPct) {
         progressPct.textContent = `${Math.round(fraction * 100)}%`;
       }
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${fraction})`;
+      }
 
       if (headingEls.length > 0) {
         let activeId = headingEls[0].id;
-        for (const heading of headingEls) {
-          if (heading.getBoundingClientRect().top <= 120) {
-            activeId = heading.id;
-          } else {
-            break;
+        const nearPageBottom =
+          window.scrollY > 80 &&
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+        if (nearPageBottom) {
+          activeId = headingEls[headingEls.length - 1].id;
+        } else {
+          for (const heading of headingEls) {
+            if (heading.getBoundingClientRect().top <= 128) {
+              activeId = heading.id;
+            } else {
+              break;
+            }
           }
         }
-        setActiveHeading(activeId);
+        setActiveHeading(activeId, forceIndicator);
       }
     };
 
     const scheduleSync = () => {
-      if (!rafId) rafId = requestAnimationFrame(syncReadingState);
+      if (!articleRafId) {
+        articleRafId = requestAnimationFrame(() => syncReadingState(false));
+      }
     };
 
-    window.addEventListener('scroll', scheduleSync, { passive: true });
-    window.addEventListener('resize', scheduleSync);
-    new ResizeObserver(scheduleSync).observe(prose);
-    syncReadingState();
+    const handleResize = () => {
+      syncReadingState(true);
+    };
+
+    window.addEventListener('scroll', scheduleSync, { passive: true, signal });
+    window.addEventListener('resize', handleResize, { signal });
+
+    articleResizeObserver = new ResizeObserver(handleResize);
+    articleResizeObserver.observe(prose);
+    if (desktopTocList) articleResizeObserver.observe(desktopTocList);
+
+    document.fonts?.ready.then(() => {
+      if (!signal.aborted) syncReadingState(true);
+    });
+
+    syncReadingState(true);
+
+    requestAnimationFrame(() => {
+      if (!signal.aborted && desktopTocCard) {
+        desktopTocCard.dataset.tocReady = 'true';
+      }
+    });
+  }
+
+  if (!window.__skyArticleBound) {
+    window.__skyArticleBound = true;
+    document.addEventListener('astro:before-swap', cleanupArticle);
+    document.addEventListener('astro:page-load', initArticle);
   }
 </script>

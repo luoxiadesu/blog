@@ -50,7 +50,7 @@ const { headings } = Astro.props;
         data-reading-toc-close
         aria-label="关闭目录"
         autofocus
-        class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-line bg-canvas text-muted hover:text-ink hover:border-line-strong transition-colors"
+        class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line bg-elevated text-muted shadow-[var(--card-highlight)] hover:text-ink hover:border-line-strong transition-colors"
       >
         <Icon name="close" size={16} />
       </button>
@@ -64,7 +64,7 @@ const { headings } = Astro.props;
               href={`#${heading.slug}`}
               data-mobile-toc-link={heading.slug}
               class:list={[
-                'block py-2.5 pr-3 rounded-md text-sm leading-snug transition-colors hover:bg-surface hover:text-accent-ink',
+                'block py-2.5 pr-3 rounded-lg text-sm leading-snug transition-colors hover:bg-surface hover:text-accent-ink',
                 heading.depth === 3 ? 'pl-7 text-[13px] text-subtle' : 'pl-3 font-medium text-ink',
               ]}
             >
@@ -78,96 +78,161 @@ const { headings } = Astro.props;
 )}
 
 <script>
-  const body = document.querySelector<HTMLElement>('#article-body');
-  const start = document.querySelector<HTMLElement>('#article-start');
-  const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
-  const bar = progress?.querySelector<HTMLElement>('.reading-progress__bar');
-  const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
-  const topBtn = document.querySelector<HTMLButtonElement>('[data-reading-top]');
-
-  if (body && start && progress && bar && tools) {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = body.getBoundingClientRect();
-      const startY = rect.top - window.innerHeight * 0.2;
-      const distance = Math.max(1, rect.height - window.innerHeight * 0.65);
-      const fraction = Math.max(0, Math.min(1, -startY / distance));
-      const inArticle = start.getBoundingClientRect().top < window.innerHeight * 0.4;
-      progress.hidden = !inArticle && window.scrollY < 40;
-      bar.style.transform = `scaleX(${fraction})`;
-      const scrolledEnough = window.scrollY > 240;
-      const pastEnd = rect.bottom < -120;
-      tools.hidden = !scrolledEnough || pastEnd;
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    new ResizeObserver(schedule).observe(body);
-    document.fonts?.ready.then(schedule);
-    update();
+  declare global {
+    interface Window {
+      __skyReadingToolsBound?: boolean;
+    }
   }
 
-  topBtn?.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  let readingToolsAbort: AbortController | null = null;
+  let readingToolsObserver: ResizeObserver | null = null;
+  let readingToolsRaf = 0;
 
-  const dialog = document.querySelector<HTMLDialogElement>('#reading-toc');
-  const openBtn = document.querySelector<HTMLButtonElement>('[data-reading-toc-open]');
-  const closeBtn = document.querySelector<HTMLButtonElement>('[data-reading-toc-close]');
-
-  openBtn?.addEventListener('click', () => {
-    if (dialog && !dialog.open) {
-      dialog.showModal();
-      document.body.classList.add('dialog-open');
+  function cleanupReadingTools() {
+    readingToolsAbort?.abort();
+    readingToolsAbort = null;
+    readingToolsObserver?.disconnect();
+    readingToolsObserver = null;
+    if (readingToolsRaf) {
+      cancelAnimationFrame(readingToolsRaf);
+      readingToolsRaf = 0;
     }
-  });
-
-  closeBtn?.addEventListener('click', () => dialog?.close());
-
-  dialog?.addEventListener('close', () => {
+    const openDialog = document.querySelector<HTMLDialogElement>('#reading-toc');
+    if (openDialog?.open) openDialog.close();
     document.body.classList.remove('dialog-open');
-    openBtn?.focus({ preventScroll: true });
-  });
+  }
 
-  dialog?.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
-    const rect = dialog.getBoundingClientRect();
-    if (
-      event.clientX < rect.left ||
-      event.clientX > rect.right ||
-      event.clientY < rect.top ||
-      event.clientY > rect.bottom
-    ) {
-      dialog.close();
+  function initReadingTools() {
+    cleanupReadingTools();
+
+    const body = document.querySelector<HTMLElement>('#article-body');
+    const start = document.querySelector<HTMLElement>('#article-start');
+    const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+    const bar = progress?.querySelector<HTMLElement>('.reading-progress__bar');
+    const tools = document.querySelector<HTMLElement>('[data-reading-tools]');
+    const topBtn = document.querySelector<HTMLButtonElement>('[data-reading-top]');
+    const dialog = document.querySelector<HTMLDialogElement>('#reading-toc');
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-reading-toc-open]');
+    const closeBtn = document.querySelector<HTMLButtonElement>('[data-reading-toc-close]');
+
+    if (!body && !dialog) return;
+
+    const controller = new AbortController();
+    readingToolsAbort = controller;
+    const { signal } = controller;
+
+    if (body && start && progress && bar && tools) {
+      const update = () => {
+        readingToolsRaf = 0;
+        const rect = body.getBoundingClientRect();
+        const startY = rect.top - window.innerHeight * 0.2;
+        const distance = Math.max(1, rect.height - window.innerHeight * 0.65);
+        const fraction = Math.max(0, Math.min(1, -startY / distance));
+        const inArticle = start.getBoundingClientRect().top < window.innerHeight * 0.4;
+        progress.hidden = !inArticle && window.scrollY < 40;
+        bar.style.transform = `scaleX(${fraction})`;
+        const scrolledEnough = window.scrollY > 240;
+        const pastEnd = rect.bottom < -120;
+        tools.hidden = !scrolledEnough || pastEnd;
+      };
+
+      const schedule = () => {
+        if (!readingToolsRaf) readingToolsRaf = requestAnimationFrame(update);
+      };
+
+      window.addEventListener('scroll', schedule, { passive: true, signal });
+      window.addEventListener('resize', schedule, { signal });
+      readingToolsObserver = new ResizeObserver(schedule);
+      readingToolsObserver.observe(body);
+      document.fonts?.ready.then(() => {
+        if (!signal.aborted) schedule();
+      });
+      update();
     }
-  });
 
-  dialog?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
-    link.addEventListener('click', () => {
-      dialog.close();
-      const targetId = decodeURIComponent(link.hash.slice(1));
-      const heading = document.getElementById(targetId);
-      heading?.setAttribute('tabindex', '-1');
-      heading?.focus({ preventScroll: true });
+    topBtn?.addEventListener(
+      'click',
+      () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+      { signal },
+    );
+
+    openBtn?.addEventListener(
+      'click',
+      () => {
+        if (dialog && !dialog.open) {
+          dialog.showModal();
+          document.body.classList.add('dialog-open');
+        }
+      },
+      { signal },
+    );
+
+    closeBtn?.addEventListener('click', () => dialog?.close(), { signal });
+
+    dialog?.addEventListener(
+      'close',
+      () => {
+        document.body.classList.remove('dialog-open');
+        openBtn?.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+
+    dialog?.addEventListener(
+      'click',
+      (event) => {
+        if (event.target !== dialog) return;
+        const rect = dialog.getBoundingClientRect();
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        ) {
+          dialog.close();
+        }
+      },
+      { signal },
+    );
+
+    dialog?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+      link.addEventListener(
+        'click',
+        () => {
+          dialog.close();
+          const targetId = decodeURIComponent(link.hash.slice(1));
+          const heading = document.getElementById(targetId);
+          heading?.setAttribute('tabindex', '-1');
+          heading?.focus({ preventScroll: true });
+        },
+        { signal },
+      );
     });
-  });
 
-  const desktopMedia = window.matchMedia('(min-width: 1024px)');
-  desktopMedia.addEventListener('change', () => {
-    if (desktopMedia.matches && dialog?.open) dialog.close();
-  });
+    const desktopMedia = window.matchMedia('(min-width: 1024px)');
+    desktopMedia.addEventListener(
+      'change',
+      () => {
+        if (desktopMedia.matches && dialog?.open) dialog.close();
+      },
+      { signal },
+    );
+  }
+
+  if (!window.__skyReadingToolsBound) {
+    window.__skyReadingToolsBound = true;
+    document.addEventListener('astro:before-swap', cleanupReadingTools);
+    document.addEventListener('astro:page-load', initReadingTools);
+  }
 </script>
 
 <style>
   .reading-progress {
     position: fixed;
     inset: 0 0 auto;
-    height: 2px;
+    height: 2.5px;
     z-index: 70;
     pointer-events: none;
   }
@@ -176,6 +241,7 @@ const { headings } = Astro.props;
     display: block;
     height: 100%;
     background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
     transform: scaleX(0);
     transform-origin: left;
   }
@@ -189,17 +255,28 @@ const { headings } = Astro.props;
     align-items: center;
     gap: 2px;
     padding: 3px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-radius: 999px;
-    background-color: var(--header-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: var(--shadow-md);
+    background-color: var(--header-bg-scrolled);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    box-shadow: var(--card-highlight), var(--shadow-popover);
   }
 
   @media (min-width: 1024px) {
     .reading-tools {
       display: none !important;
+    }
+  }
+
+  @keyframes sky-sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
     }
   }
 
@@ -211,25 +288,35 @@ const { headings } = Astro.props;
     width: min(100%, 520px);
     max-width: 100%;
     max-height: 70dvh;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-strong);
     border-bottom: 0;
     border-radius: 16px 16px 0 0;
     background-color: var(--surface-elevated);
     color: var(--ink);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--card-highlight), var(--shadow-lg);
     overflow: hidden;
     overscroll-behavior: contain;
   }
 
+  #reading-toc[open] {
+    animation: sky-sheet-in 210ms var(--ease-out-expo) both;
+  }
+
   #reading-toc::backdrop {
     background-color: var(--modal-backdrop);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
   #reading-toc a.is-active {
     background-color: var(--accent-soft);
     color: var(--accent-ink);
     font-weight: 600;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #reading-toc[open] {
+      animation: none;
+    }
   }
 </style>
