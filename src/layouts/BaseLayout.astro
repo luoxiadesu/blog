@@ -1,5 +1,6 @@
 ---
 import type { ImageMetadata } from 'astro';
+import { ClientRouter } from 'astro:transitions';
 import Header from '../components/ui/Header.astro';
 import Footer from '../components/ui/Footer.astro';
 import Search from '../components/ui/Search.astro';
@@ -35,20 +36,36 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (() => {
-        let mode = 'system';
-        try {
-          const saved = localStorage.getItem('theme');
-          if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved;
-        } catch {}
-        const isDark =
-          mode === 'dark' ||
-          (mode === 'system' &&
-            window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.dataset.themeMode = mode;
-        document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+        const applyStoredTheme = (root = document.documentElement) => {
+          let mode = 'system';
+          try {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light' || saved === 'dark' || saved === 'system') mode = saved;
+          } catch {}
+          const isDark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.dataset.themeMode = mode;
+          root.dataset.theme = isDark ? 'dark' : 'light';
+        };
+
+        applyStoredTheme();
+
+        if (!window.__skyThemeSwapBound) {
+          window.__skyThemeSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            const newRoot = event.newDocument?.documentElement;
+            if (newRoot) applyStoredTheme(newRoot);
+          });
+          document.addEventListener('astro:after-swap', () => {
+            applyStoredTheme();
+          });
+        }
       })();
     </script>
+    <ClientRouter />
     <SEO
       title={title}
       description={description}
@@ -68,6 +85,7 @@ const {
     <slot name="head" />
   </head>
   <body>
+    <div class="sky-backdrop" aria-hidden="true"></div>
     <a href="#main" class="skip-link">
       跳转到正文
     </a>
@@ -82,6 +100,7 @@ const {
       class="site-toast-region"
       aria-live="polite"
       aria-atomic="true"
+      transition:persist="site-toast-region"
     ></div>
   </body>
 </html>
@@ -90,20 +109,37 @@ const {
   declare global {
     interface Window {
       showSiteToast?: (message: string) => void;
+      __skyBaseBound?: boolean;
     }
   }
+
+  const CHECK_ICON_SVG =
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
   function showSiteToast(message: string) {
     const region = document.querySelector<HTMLElement>('#site-toast-region');
     if (!region) return;
+
+    while (region.children.length >= 3) {
+      region.firstElementChild?.remove();
+    }
+
     const item = document.createElement('div');
     item.className = 'site-toast';
-    item.textContent = message;
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'site-toast-icon';
+    iconWrap.innerHTML = CHECK_ICON_SVG;
+
+    const text = document.createElement('span');
+    text.textContent = message;
+
+    item.append(iconWrap, text);
     region.append(item);
+
+    window.setTimeout(() => item.classList.add('is-leaving'), 2200);
     window.setTimeout(() => item.remove(), 2400);
   }
-
-  window.showSiteToast = showSiteToast;
 
   async function copyText(value: string): Promise<boolean> {
     if (navigator.clipboard?.writeText) {
@@ -128,26 +164,40 @@ const {
     }
   }
 
-  document.addEventListener('click', async (event) => {
-    const target = (event.target as Element | null)?.closest<HTMLElement>('[data-copy-qq]');
-    if (!target) return;
-    const qq = target.dataset.copyQq || '27198599';
-    const label = target.querySelector<HTMLElement>('[data-copy-qq-label]');
-    const original = label?.dataset.originalText || label?.textContent || '';
-    if (label && !label.dataset.originalText) label.dataset.originalText = original;
+  window.showSiteToast = showSiteToast;
 
-    const ok = await copyText(qq);
-    if (ok) {
-      if (label) label.textContent = '已复制';
-      showSiteToast(`已复制 QQ 号：${qq}`);
-    } else {
-      showSiteToast(`QQ 号：${qq}（请手动复制）`);
-    }
+  if (!window.__skyBaseBound) {
+    window.__skyBaseBound = true;
+    const copyResetTimers = new WeakMap<HTMLElement, number>();
 
-    if (label) {
-      window.setTimeout(() => {
-        label.textContent = label.dataset.originalText || original;
+    document.addEventListener('click', async (event) => {
+      const target = (event.target as Element | null)?.closest<HTMLElement>('[data-copy-qq]');
+      if (!target) return;
+      const qq = target.dataset.copyQq || '27198599';
+      const label = target.querySelector<HTMLElement>('[data-copy-qq-label]');
+      const original = label?.dataset.originalText || label?.textContent || '';
+      if (label && !label.dataset.originalText) label.dataset.originalText = original;
+
+      const ok = await copyText(qq);
+      if (ok) {
+        target.dataset.copied = 'true';
+        if (label) label.textContent = '已复制';
+        showSiteToast(`已复制 QQ 号：${qq}`);
+      } else {
+        showSiteToast(`QQ 号：${qq}（请手动复制）`);
+      }
+
+      const prevTimer = copyResetTimers.get(target);
+      if (prevTimer) window.clearTimeout(prevTimer);
+
+      const nextTimer = window.setTimeout(() => {
+        delete target.dataset.copied;
+        if (label) {
+          label.textContent = label.dataset.originalText || original;
+        }
+        copyResetTimers.delete(target);
       }, 1800);
-    }
-  });
+      copyResetTimers.set(target, nextTimer);
+    });
+  }
 </script>

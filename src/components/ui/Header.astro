@@ -13,15 +13,23 @@ const navLinks = [
 ];
 ---
 
-<header class="sticky top-0 z-50 h-16 border-b border-line bg-[var(--header-bg)] backdrop-blur-md">
+<header
+  id="site-header"
+  data-scrolled="false"
+  transition:name="site-header"
+  class="site-header sticky top-0 z-50 h-16"
+>
   <div class="site-container h-full flex items-center justify-between gap-4">
     <div class="flex items-center gap-7 min-w-0">
       <a
         href="/"
         aria-label={`返回 ${site.name} 首页`}
-        class="inline-flex items-center gap-2.5 py-1 pr-1.5 text-ink text-base font-bold tracking-[-0.02em] whitespace-nowrap hover:text-accent-ink transition-colors"
+        class="group inline-flex items-center gap-2.5 py-1 pr-1.5 text-ink text-base font-bold tracking-[-0.02em] whitespace-nowrap hover:text-accent-ink transition-colors"
       >
-        <BrandMark size={28} />
+        <BrandMark
+          size={28}
+          class="transition-transform duration-200 ease-out group-hover:scale-[1.04]"
+        />
         <span>{site.name}</span>
       </a>
 
@@ -31,10 +39,10 @@ const navLinks = [
             href={item.href}
             aria-current={item.active ? 'page' : undefined}
             class:list={[
-              'inline-flex items-center h-9 px-3 rounded-md border text-sm whitespace-nowrap transition-colors',
+              'inline-flex items-center h-9 px-3.5 rounded-lg border text-sm whitespace-nowrap transition-all duration-150',
               item.active
-                ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold'
-                : 'text-muted border-transparent font-medium hover:text-ink hover:bg-surface',
+                ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold shadow-[var(--card-highlight)]'
+                : 'text-muted border-transparent font-medium hover:text-ink hover:bg-surface/90',
             ]}
           >
             {item.label}
@@ -43,12 +51,12 @@ const navLinks = [
       </nav>
     </div>
 
-    <div class="flex items-center gap-2 shrink-0">
+    <div class="flex items-center gap-2.5 shrink-0">
       <button
         type="button"
         data-search-open
         aria-label="搜索文章（Ctrl 或 Command + K）"
-        class="inline-flex items-center justify-center md:justify-start gap-2 h-9 w-9 md:w-auto md:px-2.5 rounded-md border border-line bg-surface text-muted text-[13px] hover:border-accent-border hover:text-ink hover:bg-surface-hover transition-colors"
+        class="inline-flex items-center justify-center md:justify-start gap-2 h-9 w-9 md:w-auto md:px-3 rounded-lg border border-line bg-surface/90 text-muted text-[13px] shadow-[var(--card-highlight)] hover:border-accent-border hover:text-ink hover:bg-surface-hover transition-all duration-150"
       >
         <Icon name="search" size={15} />
         <span class="hidden md:inline">搜索</span>
@@ -61,19 +69,22 @@ const navLinks = [
       </button>
 
       <div
-        class="hidden md:inline-flex items-center p-0.5 gap-0.5 rounded-md border border-line bg-surface"
+        class="theme-switcher hidden md:inline-grid grid-cols-3 items-center relative p-[3px] rounded-full border border-line bg-surface/90 shadow-[var(--card-highlight)]"
         role="group"
         aria-label="主题模式切换"
+        data-theme-switcher
+        data-theme-ready="false"
       >
+        <span class="theme-pill-indicator" aria-hidden="true"></span>
         <button
           type="button"
           data-theme-set="system"
           title="跟随系统"
           aria-label="跟随系统主题"
           aria-pressed="false"
-          class="theme-opt inline-flex items-center justify-center w-[30px] h-[30px] rounded text-subtle hover:text-ink transition-colors"
+          class="theme-opt relative z-[1] inline-flex items-center justify-center w-[30px] h-[28px] rounded-full text-subtle hover:text-ink transition-colors"
         >
-          <Icon name="monitor" size={15} />
+          <Icon name="monitor" size={14} />
         </button>
         <button
           type="button"
@@ -81,9 +92,9 @@ const navLinks = [
           title="浅色模式"
           aria-label="浅色主题"
           aria-pressed="false"
-          class="theme-opt inline-flex items-center justify-center w-[30px] h-[30px] rounded text-subtle hover:text-ink transition-colors"
+          class="theme-opt relative z-[1] inline-flex items-center justify-center w-[30px] h-[28px] rounded-full text-subtle hover:text-ink transition-colors"
         >
-          <Icon name="sun" size={15} />
+          <Icon name="sun" size={14} />
         </button>
         <button
           type="button"
@@ -91,9 +102,9 @@ const navLinks = [
           title="深色模式"
           aria-label="深色主题"
           aria-pressed="false"
-          class="theme-opt inline-flex items-center justify-center w-[30px] h-[30px] rounded text-subtle hover:text-ink transition-colors"
+          class="theme-opt relative z-[1] inline-flex items-center justify-center w-[30px] h-[28px] rounded-full text-subtle hover:text-ink transition-colors"
         >
-          <Icon name="moon" size={15} />
+          <Icon name="moon" size={14} />
         </button>
       </div>
 
@@ -103,7 +114,7 @@ const navLinks = [
         aria-label="展开导航菜单"
         aria-expanded="false"
         aria-controls="mobile-drawer"
-        class="inline-flex md:hidden items-center justify-center w-9 h-9 rounded-md border border-line bg-surface text-ink hover:border-accent-border transition-colors"
+        class="inline-flex md:hidden items-center justify-center w-9 h-9 rounded-lg border border-line bg-surface/90 text-ink shadow-[var(--card-highlight)] hover:border-accent-border transition-colors"
       >
         <Icon name="menu" size={18} />
       </button>
@@ -114,7 +125,7 @@ const navLinks = [
 <div
   id="mobile-drawer"
   hidden
-  class="md:hidden sticky top-16 z-40 bg-canvas border-b border-line shadow-[var(--shadow-md)]"
+  class="mobile-drawer md:hidden sticky top-16 z-40 border-b border-line shadow-[var(--shadow-popover)]"
 >
   <nav class="site-container py-3 pb-4 flex flex-col gap-1.5" aria-label="移动端导航">
     {navLinks.map((item) => (
@@ -122,9 +133,9 @@ const navLinks = [
         href={item.href}
         aria-current={item.active ? 'page' : undefined}
         class:list={[
-          'flex items-center justify-between px-3 py-2.5 rounded-md border text-sm transition-colors',
+          'flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-sm transition-colors',
           item.active
-            ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold'
+            ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold shadow-[var(--card-highlight)]'
             : 'text-muted border-transparent font-medium hover:bg-surface hover:text-ink',
         ]}
       >
@@ -141,17 +152,20 @@ const navLinks = [
         </strong>
       </span>
       <div
-        class="inline-flex items-center p-0.5 gap-0.5 rounded-md border border-line bg-surface"
+        class="theme-switcher inline-grid grid-cols-3 items-center relative p-[3px] rounded-full border border-line bg-surface"
         role="group"
         aria-label="移动端主题切换"
+        data-theme-switcher
+        data-theme-ready="false"
       >
+        <span class="theme-pill-indicator" aria-hidden="true"></span>
         <button
           type="button"
           data-theme-set="system"
           title="跟随系统"
           aria-label="跟随系统主题"
           aria-pressed="false"
-          class="theme-opt inline-flex items-center justify-center w-7 h-7 rounded text-subtle hover:text-ink transition-colors"
+          class="theme-opt relative z-[1] inline-flex items-center justify-center w-7 h-7 rounded-full text-subtle hover:text-ink transition-colors"
         >
           <Icon name="monitor" size={14} />
         </button>
@@ -161,7 +175,7 @@ const navLinks = [
           title="浅色模式"
           aria-label="浅色主题"
           aria-pressed="false"
-          class="theme-opt inline-flex items-center justify-center w-7 h-7 rounded text-subtle hover:text-ink transition-colors"
+          class="theme-opt relative z-[1] inline-flex items-center justify-center w-7 h-7 rounded-full text-subtle hover:text-ink transition-colors"
         >
           <Icon name="sun" size={14} />
         </button>
@@ -171,7 +185,7 @@ const navLinks = [
           title="深色模式"
           aria-label="深色主题"
           aria-pressed="false"
-          class="theme-opt inline-flex items-center justify-center w-7 h-7 rounded text-subtle hover:text-ink transition-colors"
+          class="theme-opt relative z-[1] inline-flex items-center justify-center w-7 h-7 rounded-full text-subtle hover:text-ink transition-colors"
         >
           <Icon name="moon" size={14} />
         </button>
@@ -181,68 +195,119 @@ const navLinks = [
 </div>
 
 <style>
+  .site-header {
+    background-color: var(--header-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .site-header[data-scrolled='true'] {
+    background-color: var(--header-bg-scrolled);
+    border-bottom-color: var(--header-border-scrolled);
+    box-shadow: var(--shadow-nav);
+  }
+
+  .mobile-drawer {
+    background-color: var(--header-bg-scrolled);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+  }
+
+  .theme-pill-indicator {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 6px) / 3);
+    border-radius: 9999px;
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--accent-border);
+    box-shadow: var(--card-highlight), var(--shadow-sm);
+    transform: translateX(calc(var(--theme-index, 0) * 100%));
+    pointer-events: none;
+  }
+
+  .theme-switcher[data-theme-ready='true'] .theme-pill-indicator {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 180ms ease,
+      border-color 180ms ease;
+  }
+
+  :global([data-theme-mode='system']) .theme-pill-indicator {
+    --theme-index: 0;
+  }
+
+  :global([data-theme-mode='light']) .theme-pill-indicator {
+    --theme-index: 1;
+  }
+
+  :global([data-theme-mode='dark']) .theme-pill-indicator {
+    --theme-index: 2;
+  }
+
+  :global([data-theme-mode='system']) .theme-opt[data-theme-set='system'],
+  :global([data-theme-mode='light']) .theme-opt[data-theme-set='light'],
+  :global([data-theme-mode='dark']) .theme-opt[data-theme-set='dark'],
   .theme-opt.is-active {
-    background-color: var(--bg);
     color: var(--accent-ink);
-    box-shadow: var(--shadow-sm);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switcher[data-theme-ready='true'] .theme-pill-indicator {
+      transition: none;
+    }
   }
 </style>
 
 <script>
-  const kbdHint = document.querySelector<HTMLElement>('#search-kbd-hint');
-  if (kbdHint) {
-    const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-    kbdHint.textContent = isApple ? '⌘K' : 'Ctrl K';
-  }
-
-  const menuBtn = document.querySelector<HTMLButtonElement>('#mobile-menu-btn');
-  const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
-  const closeDrawer = () => {
-    if (!drawer || !menuBtn) return;
-    drawer.hidden = true;
-    menuBtn.setAttribute('aria-expanded', 'false');
-    menuBtn.setAttribute('aria-label', '展开导航菜单');
-  };
-
-  menuBtn?.addEventListener('click', () => {
-    if (!drawer) return;
-    const nextOpen = drawer.hidden;
-    drawer.hidden = !nextOpen;
-    menuBtn.setAttribute('aria-expanded', String(nextOpen));
-    menuBtn.setAttribute('aria-label', nextOpen ? '收起导航菜单' : '展开导航菜单');
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && drawer && !drawer.hidden) {
-      closeDrawer();
-      menuBtn?.focus();
-    }
-  });
-
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-  const modeLabels: Record<string, string> = {
+  const MODE_LABELS: Record<string, string> = {
     system: '跟随系统',
     light: '浅色模式',
     dark: '深色模式',
   };
-  const themeButtons = document.querySelectorAll<HTMLButtonElement>('[data-theme-set]');
-  const mobileThemeLabel = document.querySelector<HTMLElement>('#mobile-theme-label');
 
-  function applyTheme(mode: string, emit = false) {
+  const MODE_INDICES: Record<string, string> = {
+    system: '0',
+    light: '1',
+    dark: '2',
+  };
+
+  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+  let headerAbort: AbortController | null = null;
+
+  function syncThemeUI(mode: string) {
     const valid = mode === 'light' || mode === 'dark' || mode === 'system' ? mode : 'system';
-    const resolved = valid === 'system' ? (media.matches ? 'dark' : 'light') : valid;
-    document.documentElement.dataset.themeMode = valid;
-    document.documentElement.dataset.theme = resolved;
+    const index = MODE_INDICES[valid] ?? '0';
 
-    themeButtons.forEach((btn) => {
+    document.querySelectorAll<HTMLElement>('[data-theme-switcher]').forEach((switcher) => {
+      const indicator = switcher.querySelector<HTMLElement>('.theme-pill-indicator');
+      if (indicator) indicator.style.setProperty('--theme-index', index);
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
       const active = btn.dataset.themeSet === valid;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
 
+    const mobileThemeLabel = document.querySelector<HTMLElement>('#mobile-theme-label');
     if (mobileThemeLabel) {
-      mobileThemeLabel.textContent = modeLabels[valid] ?? '跟随系统';
+      mobileThemeLabel.textContent = MODE_LABELS[valid] ?? '跟随系统';
     }
+  }
+
+  function applyTheme(mode: string, emit = false) {
+    const valid = mode === 'light' || mode === 'dark' || mode === 'system' ? mode : 'system';
+    const resolved = valid === 'system' ? (colorSchemeMedia.matches ? 'dark' : 'light') : valid;
+    document.documentElement.dataset.themeMode = valid;
+    document.documentElement.dataset.theme = resolved;
+    syncThemeUI(valid);
 
     if (emit) {
       window.dispatchEvent(
@@ -251,20 +316,108 @@ const navLinks = [
     }
   }
 
-  themeButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.themeSet || 'system';
-      try {
-        localStorage.setItem('theme', mode);
-      } catch {}
-      applyTheme(mode, true);
-    });
-  });
+  function cleanupHeader() {
+    headerAbort?.abort();
+    headerAbort = null;
+  }
 
-  media.addEventListener('change', () => {
+  function initHeader() {
+    cleanupHeader();
+    const controller = new AbortController();
+    headerAbort = controller;
+    const { signal } = controller;
+
+    // Platform keyboard shortcut label
+    const kbdHint = document.querySelector<HTMLElement>('#search-kbd-hint');
+    if (kbdHint) {
+      const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
+      kbdHint.textContent = isApple ? '⌘K' : 'Ctrl K';
+    }
+
+    // Sticky scrolled elevation state
+    const header = document.querySelector<HTMLElement>('#site-header');
+    if (header) {
+      const updateScrolled = () => {
+        header.dataset.scrolled = window.scrollY > 8 ? 'true' : 'false';
+      };
+      updateScrolled();
+      window.addEventListener('scroll', updateScrolled, { passive: true, signal });
+    }
+
+    // Mobile drawer controls
+    const menuBtn = document.querySelector<HTMLButtonElement>('#mobile-menu-btn');
+    const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
+    const closeDrawer = () => {
+      if (!drawer || !menuBtn) return;
+      drawer.hidden = true;
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.setAttribute('aria-label', '展开导航菜单');
+    };
+
+    menuBtn?.addEventListener(
+      'click',
+      () => {
+        if (!drawer) return;
+        const nextOpen = drawer.hidden;
+        drawer.hidden = !nextOpen;
+        menuBtn.setAttribute('aria-expanded', String(nextOpen));
+        menuBtn.setAttribute('aria-label', nextOpen ? '收起导航菜单' : '展开导航菜单');
+      },
+      { signal },
+    );
+
+    drawer?.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeDrawer, { signal });
+    });
+
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && drawer && !drawer.hidden) {
+          closeDrawer();
+          menuBtn?.focus();
+        }
+      },
+      { signal },
+    );
+
+    // 3-state sliding pill theme switcher
+    const currentMode = document.documentElement.dataset.themeMode || 'system';
+    applyTheme(currentMode, false);
+
+    // Enable smooth sliding transition only after initial position has painted
+    requestAnimationFrame(() => {
+      if (signal.aborted) return;
+      document.querySelectorAll<HTMLElement>('[data-theme-switcher]').forEach((switcher) => {
+        switcher.dataset.themeReady = 'true';
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const mode = btn.dataset.themeSet || 'system';
+          try {
+            localStorage.setItem('theme', mode);
+          } catch {}
+          applyTheme(mode, true);
+        },
+        { signal },
+      );
+    });
+  }
+
+  colorSchemeMedia.addEventListener('change', () => {
     const mode = document.documentElement.dataset.themeMode || 'system';
     if (mode === 'system') applyTheme('system', true);
   });
 
-  applyTheme(document.documentElement.dataset.themeMode || 'system', false);
+  document.addEventListener('astro:before-swap', () => {
+    const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
+    if (drawer) drawer.hidden = true;
+    cleanupHeader();
+  });
+
+  document.addEventListener('astro:page-load', initHeader);
 </script>

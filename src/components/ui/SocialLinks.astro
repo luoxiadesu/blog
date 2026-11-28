@@ -16,9 +16,9 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
 {variant === 'cards' ? (
   <div class:list={['grid grid-cols-1 sm:grid-cols-2 gap-3.5', className]}>
     {site.github && (
-      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
         <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
             <Icon name="github" size={19} />
           </span>
           <div class="min-w-0">
@@ -30,7 +30,7 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
           href={site.github}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
         >
           <span>访问主页</span>
           <Icon name="external" size={12} />
@@ -39,9 +39,9 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
     )}
 
     {site.bilibili && (
-      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
         <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
             <Icon name="bilibili" size={19} />
           </span>
           <div class="min-w-0">
@@ -53,7 +53,7 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
           href={site.bilibili}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
         >
           <span>前往空间</span>
           <Icon name="external" size={12} />
@@ -62,9 +62,9 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
     )}
 
     {site.email && (
-      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
         <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
             <Icon name="mail" size={19} />
           </span>
           <div class="min-w-0">
@@ -74,7 +74,7 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
         </div>
         <a
           href={`mailto:${site.email}`}
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
         >
           <span>发送邮件</span>
           <Icon name="external" size={12} />
@@ -83,9 +83,9 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
     )}
 
     {site.qq && (
-      <div class="flex items-center justify-between gap-3.5 px-4 py-4 rounded-[10px] border border-line bg-canvas hover:border-accent-border hover:bg-surface transition-colors">
+      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
         <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-accent-soft border border-accent-border text-accent-ink shrink-0">
+          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
             <Icon name="qq" size={19} />
           </span>
           <div class="min-w-0">
@@ -97,9 +97,10 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
           type="button"
           data-copy-qq={site.qq}
           aria-label={`复制 QQ 号 ${site.qq}`}
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 hover:border-accent hover:bg-accent hover:text-on-accent transition-colors"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
         >
-          <Icon name="copy" size={13} />
+          <Icon name="copy" size={13} class="copy-icon-default" />
+          <Icon name="check" size={13} class="copy-icon-done" />
           <span data-copy-qq-label>复制 QQ</span>
         </button>
       </div>
@@ -112,7 +113,7 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
         href={site.github}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
       >
         <Icon name="github" size={14} />
         <span>GitHub</span>
@@ -123,7 +124,7 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
         href={site.bilibili}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
       >
         <Icon name="bilibili" size={14} />
         <span>Bilibili</span>
@@ -132,7 +133,7 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
     {site.email && (
       <a
         href={`mailto:${site.email}`}
-        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
       >
         <Icon name="mail" size={14} />
         <span>Email</span>
@@ -144,9 +145,10 @@ const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
         data-copy-qq={site.qq}
         title={`点击复制 QQ：${site.qq}`}
         aria-label={`复制 QQ 号 ${site.qq}`}
-        class="inline-flex items-center gap-1.5 h-[34px] px-2.5 rounded-md border border-line bg-canvas text-muted text-[13px] font-medium hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-colors"
+        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
       >
-        <Icon name="copy" size={14} />
+        <Icon name="copy" size={14} class="copy-icon-default" />
+        <Icon name="check" size={14} class="copy-icon-done" />
         <span data-copy-qq-label>QQ</span>
       </button>
     )}

@@ -166,7 +166,8 @@ function formatTimeLabel(ts: number): string {
 
 export function initEditorApp(): void {
   const root = document.querySelector<HTMLElement>('#editor-app-root');
-  if (!root || root.dataset.initialized === 'true') return;
+  if (!root || root.dataset.editorInit === 'true' || root.dataset.initialized === 'true') return;
+  root.dataset.editorInit = 'true';
   root.dataset.initialized = 'true';
 
   // Auth view elements
@@ -1487,11 +1488,29 @@ export function initEditorApp(): void {
   });
 
   // Warn before accidental unload with unsaved changes
-  window.addEventListener('beforeunload', (event) => {
+  const handleBeforeUnload = (event: BeforeUnloadEvent) => {
     if (isDirty && !workspaceView.hidden && !offlineMode) {
       event.preventDefault();
     }
-  });
+  };
+  window.addEventListener('beforeunload', handleBeforeUnload);
+
+  // Clean up window listener, timers and blob URLs on Astro View Transitions swap
+  document.addEventListener(
+    'astro:before-swap',
+    () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      if (previewTimer !== null) window.clearTimeout(previewTimer);
+      if (autosaveTimer !== null) window.clearTimeout(autosaveTimer);
+      if (syncRaf) window.cancelAnimationFrame(syncRaf);
+      for (const blobUrl of imageBlobMap.values()) {
+        URL.revokeObjectURL(blobUrl);
+      }
+      imageBlobMap.clear();
+      document.body.classList.remove('dialog-open');
+    },
+    { once: true },
+  );
 
   // Bootstrap authentication state
   void (async () => {
@@ -1511,4 +1530,11 @@ export function initEditorApp(): void {
       enterWorkspace(stored, false);
     }
   })();
+}
+
+// Re-initialize editor automatically when soft-navigating to /editor/ via View Transitions
+if (typeof document !== 'undefined') {
+  document.addEventListener('astro:page-load', () => {
+    initEditorApp();
+  });
 }
