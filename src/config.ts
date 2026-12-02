@@ -56,6 +56,6 @@ export const editor: EditorConfig = {
   branch: 'main',
   postsDir: 'src/content/posts',
   uploadsDir: 'public/uploads',
-  oauthWorkerUrl: '',
-  clientId: '',
+  oauthWorkerUrl: 'https://luoxiadesu-blog-oauth.luoxia7517.workers.dev',
+  clientId: 'Ov23liLytWQ0dJtDPLQJ',
 };
