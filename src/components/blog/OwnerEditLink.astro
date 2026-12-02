@@ -1,0 +1,70 @@
+---
+import Icon from '../ui/Icon.astro';
+
+export interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<section
+  data-owner-edit
+  data-post-slug={slug}
+  hidden
+  aria-label="站点所有者快捷入口"
+  data-pagefind-ignore
+  class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong bg-surface/60 px-4 py-3.5"
+>
+  <span class="inline-flex items-center gap-2 text-[13px] text-muted">
+    <Icon name="edit" size={14} class="text-accent-ink" />
+    <span>这篇文章可以继续打磨</span>
+    <span class="hidden sm:inline text-subtle">· 仅站点所有者可见</span>
+  </span>
+  <a
+    href={`/editor/?post=${encodeURIComponent(slug)}`}
+    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
+  >
+    <Icon name="edit" size={13} />
+    <span>在编辑器中打开</span>
+  </a>
+</section>
+
+<script>
+  import { editor } from '../../config';
+  import { loadStoredSession } from '../../lib/editor/oauth';
+
+  declare global {
+    interface Window {
+      __ownerEditBound?: boolean;
+    }
+  }
+
+  function syncOwnerEdit() {
+    const panels = document.querySelectorAll<HTMLElement>('[data-owner-edit]');
+    if (panels.length === 0) return;
+
+    let isOwner = false;
+    try {
+      const session = loadStoredSession();
+      isOwner = Boolean(session && session.user.login.toLowerCase() === editor.owner.toLowerCase());
+    } catch {
+      isOwner = false;
+    }
+
+    panels.forEach((panel) => {
+      panel.hidden = !isOwner;
+    });
+  }
+
+  if (!window.__ownerEditBound) {
+    window.__ownerEditBound = true;
+    document.addEventListener('astro:page-load', syncOwnerEdit);
+    window.addEventListener('pageshow', syncOwnerEdit);
+    window.addEventListener('storage', syncOwnerEdit);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncOwnerEdit();
+    });
+    syncOwnerEdit();
+  }
+</script>

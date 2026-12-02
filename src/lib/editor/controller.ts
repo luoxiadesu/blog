@@ -18,6 +18,7 @@ import {
   type RepoPostSummary,
 } from './github.ts';
 import { renderMarkdownPreview } from './markdown-preview.ts';
+import { findPostBySlug, readRequestedSlug, stripRequestedSlug } from './deeplink.ts';
 import {
   clearSession,
   handleOAuthCallback,
@@ -263,6 +264,8 @@ export function initEditorApp(): void {
   let lastSavedSnapshot = '';
   let isDirty = false;
   let isBusy = false;
+  let pendingRequestedSlug: string | null = null;
+  let deepLinkApplied = false;
   let viewMode: ViewMode = window.innerWidth < 900 ? 'edit' : 'split';
   let sidebarOpen = window.innerWidth >= 1024;
   let pendingDeleteItem: SidebarPostItem | null = null;
@@ -700,6 +703,7 @@ export function initEditorApp(): void {
         pubDate: doc.frontmatter.pubDate,
       }));
       renderSidebarList();
+      await applyRequestedDeepLink();
       return;
     }
 
@@ -711,6 +715,7 @@ export function initEditorApp(): void {
       renderSidebarList();
       updateStatusBadge();
       void enrichPostMetadata(posts);
+      await applyRequestedDeepLink();
     } catch (err) {
       updateStatusBadge();
       const message = err instanceof Error ? err.message : '加载文章列表失败';
@@ -719,6 +724,23 @@ export function initEditorApp(): void {
         logout('登录已过期，请重新登录。');
       }
     }
+  }
+
+  // Opens the article referenced by `?post=<slug>` once, after the post list is available.
+  async function applyRequestedDeepLink(): Promise<void> {
+    if (deepLinkApplied || !pendingRequestedSlug) return;
+    deepLinkApplied = true;
+
+    const match = findPostBySlug(posts, pendingRequestedSlug);
+    pendingRequestedSlug = null;
+
+    if (!match) {
+      toast('未在文章列表中找到该文章，可能尚未保存到仓库。');
+      return;
+    }
+
+    await openPost(match);
+    history.replaceState({}, document.title, stripRequestedSlug(window.location.href));
   }
 
   async function openPost(item: SidebarPostItem): Promise<void> {
@@ -1203,6 +1225,8 @@ export function initEditorApp(): void {
     session = null;
     offlineMode = false;
     posts = [];
+    pendingRequestedSlug = null;
+    deepLinkApplied = false;
     workspaceView.hidden = true;
     authView.hidden = false;
     commitResultBanner.hidden = true;
@@ -1233,6 +1257,7 @@ export function initEditorApp(): void {
 
   btnOfflineTrial.addEventListener('click', () => {
     clearAuthError();
+    pendingRequestedSlug = null;
     enterWorkspace(null, true);
     toast('已进入离线排版试用模式');
   });
@@ -1514,6 +1539,8 @@ export function initEditorApp(): void {
 
   // Bootstrap authentication state
   void (async () => {
+    pendingRequestedSlug = readRequestedSlug(window.location.search);
+
     const oauthResult = await handleOAuthCallback(editorConfig);
     if (oauthResult.handled) {
       if (oauthResult.session) {

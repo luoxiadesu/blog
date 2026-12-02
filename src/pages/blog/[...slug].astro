@@ -6,6 +6,7 @@ import Icon from '../../components/ui/Icon.astro';
 import ReadingTools from '../../components/blog/ReadingTools.astro';
 import ImageViewer from '../../components/blog/ImageViewer.astro';
 import Giscus from '../../components/blog/Giscus.astro';
+import OwnerEditLink from '../../components/blog/OwnerEditLink.astro';
 import { getCategoryTone } from '../../components/blog/category-style';
 import {
   type Post,
@@ -392,6 +393,7 @@ const words = wordCount(post);
         )}
 
         <Giscus />
+        <OwnerEditLink slug={post.id} />
       </div>
 
       <aside

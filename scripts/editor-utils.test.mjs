@@ -18,6 +18,11 @@ import {
   PREVIEW_PURIFY_CONFIG,
   renderMarkdownPreview,
 } from '../src/lib/editor/markdown-preview.ts';
+import {
+  findPostBySlug,
+  readRequestedSlug,
+  stripRequestedSlug,
+} from '../src/lib/editor/deeplink.ts';
 
 test('frontmatter serialize and parse round-trip preserves Chinese, colons, quotes, tags and flags', () => {
   const originalFrontmatter = {
@@ -199,4 +204,38 @@ test('renderMarkdownPreview renders Callouts, KaTeX math, code blocks, task list
     true,
   );
   assert.equal(PREVIEW_PURIFY_CONFIG.ALLOWED_URI_REGEXP.test('javascript:alert(1)'), false);
+});
+
+test('readRequestedSlug extracts and trims ?post= including .md suffix input', () => {
+  assert.equal(readRequestedSlug('?post=hello-redesign'), 'hello-redesign');
+  assert.equal(readRequestedSlug('?post=%E6%99%B4%E7%A9%BA'), '晴空');
+  assert.equal(readRequestedSlug('?post=  hello-redesign  '), 'hello-redesign');
+  assert.equal(readRequestedSlug('?foo=1&post=demo&bar=2'), 'demo');
+  assert.equal(readRequestedSlug(''), null);
+  assert.equal(readRequestedSlug('?post='), null);
+  assert.equal(readRequestedSlug('?post=%20%20'), null);
+  assert.equal(readRequestedSlug(null), null);
+});
+
+test('findPostBySlug matches bare slug, .md/.mdx suffix, and is case-insensitive', () => {
+  const posts = [{ slug: 'hello-redesign' }, { slug: 'astro-v7-guide' }];
+  assert.equal(findPostBySlug(posts, 'hello-redesign')?.slug, 'hello-redesign');
+  assert.equal(findPostBySlug(posts, 'hello-redesign.md')?.slug, 'hello-redesign');
+  assert.equal(findPostBySlug(posts, 'ASTRO-V7-GUIDE')?.slug, 'astro-v7-guide');
+  assert.equal(findPostBySlug(posts, 'astro-v7-guide.mdx')?.slug, 'astro-v7-guide');
+  assert.equal(findPostBySlug(posts, 'missing'), null);
+  assert.equal(findPostBySlug(posts, ''), null);
+});
+
+test('stripRequestedSlug removes ?post= while preserving other params and hash', () => {
+  assert.equal(
+    stripRequestedSlug('https://blog.luoxiadesu.com/editor/?post=hello#top'),
+    '/editor/#top',
+  );
+  assert.equal(
+    stripRequestedSlug('https://blog.luoxiadesu.com/editor/?post=demo&tab=preview'),
+    '/editor/?tab=preview',
+  );
+  assert.equal(stripRequestedSlug('https://blog.luoxiadesu.com/editor/'), '/editor/');
+  assert.equal(stripRequestedSlug('/editor/?post=x'), '/editor/');
 });
