@@ -39,6 +39,7 @@ interface SidebarPostItem extends RepoPostSummary {
 interface AutosaveDraft {
   slug: string;
   originalPath: string | null;
+  sha?: string;
   frontmatter: PostFrontmatter;
   body: string;
   savedAt: number;
@@ -47,6 +48,7 @@ interface AutosaveDraft {
 
 type ViewMode = 'edit' | 'split' | 'preview';
 
+const OFFLINE_POST_PREFIX = 'luoxia_editor_offline_post_v1:';
 const AUTOSAVE_KEY = 'luoxia_editor_autosave_v1';
 
 const SAMPLE_OFFLINE_POSTS: Array<{
@@ -175,7 +177,7 @@ export function initEditorApp(): void {
   const authView = root.querySelector<HTMLElement>('#editor-auth-view')!;
   const workspaceView = root.querySelector<HTMLElement>('#editor-workspace')!;
   const authErrorBox = root.querySelector<HTMLElement>('#auth-error-box')!;
-  const btnOAuthLogin = root.querySelector<HTMLButtonElement>('#btn-oauth-login')!;
+  const btnOAuthLogin = root.querySelector<HTMLButtonElement>('#btn-oauth-login');
   const authRemember = root.querySelector<HTMLInputElement>('#auth-remember')!;
   const btnOfflineTrial = root.querySelector<HTMLButtonElement>('#btn-offline-trial')!;
   const patForm = root.querySelector<HTMLFormElement>('#pat-login-form')!;
@@ -261,6 +263,8 @@ export function initEditorApp(): void {
   let currentSlug = '';
   let currentFrontmatter: PostFrontmatter = createDefaultFrontmatter();
   let currentBody = '';
+  let lastSavedSlug = '';
+  let documentVersion = 0;
   let lastSavedSnapshot = '';
   let isDirty = false;
   let isBusy = false;
@@ -504,27 +508,34 @@ export function initEditorApp(): void {
     }, 60);
   }
 
+  function writeAutosave(): void {
+    const draft: AutosaveDraft = {
+      slug: currentSlug,
+      originalPath: currentPath,
+      sha: currentSha,
+      frontmatter: { ...currentFrontmatter, tags: [...currentFrontmatter.tags] },
+      body: currentBody,
+      savedAt: Date.now(),
+      offline: offlineMode,
+    };
+    try {
+      localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(draft));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
   function scheduleAutosave(): void {
     if (autosaveTimer !== null) window.clearTimeout(autosaveTimer);
     autosaveTimer = window.setTimeout(() => {
       autosaveTimer = null;
-      const draft: AutosaveDraft = {
-        slug: currentSlug,
-        originalPath: currentPath,
-        frontmatter: { ...currentFrontmatter, tags: [...currentFrontmatter.tags] },
-        body: currentBody,
-        savedAt: Date.now(),
-        offline: offlineMode,
-      };
-      try {
-        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(draft));
-      } catch {
-        // Ignore quota errors
-      }
+      if (isDirty) writeAutosave();
     }, 400);
   }
 
   function clearAutosave(): void {
+    if (autosaveTimer !== null) window.clearTimeout(autosaveTimer);
+    autosaveTimer = null;
     try {
       localStorage.removeItem(AUTOSAVE_KEY);
     } catch {}
@@ -553,7 +564,7 @@ export function initEditorApp(): void {
   }
 
   function onDocumentEdited(): void {
-    isDirty = currentSerialized() !== lastSavedSnapshot;
+    isDirty = currentSlug !== lastSavedSlug || currentSerialized() !== lastSavedSnapshot;
     updatePathIndicator();
     updateStatusBadge();
     schedulePreview();
@@ -744,10 +755,12 @@ export function initEditorApp(): void {
   }
 
   async function openPost(item: SidebarPostItem): Promise<void> {
+    if (isBusy) return;
     if (isDirty && !window.confirm('当前有未保存修改，确定切换到其他文章吗？')) {
       return;
     }
 
+    const version = ++documentVersion;
     if (offlineMode) {
       const doc = offlineStore.get(item.slug);
       if (!doc) return;
@@ -756,6 +769,7 @@ export function initEditorApp(): void {
       currentSlug = item.slug;
       currentFrontmatter = { ...doc.frontmatter, tags: [...doc.frontmatter.tags] };
       currentBody = doc.body;
+      lastSavedSlug = currentSlug;
       lastSavedSnapshot = currentSerialized();
       isDirty = false;
       syncFormFromState();
@@ -772,12 +786,14 @@ export function initEditorApp(): void {
     updateStatusBadge('加载中...');
     try {
       const file = await getPostFile(session.token, editorConfig, item.path);
+      if (version !== documentVersion) return;
       const parsed = parseMarkdownDocument(file.content);
       currentPath = file.path;
       currentSha = file.sha;
       currentSlug = file.slug;
       currentFrontmatter = parsed.frontmatter;
       currentBody = parsed.body;
+      lastSavedSlug = currentSlug;
       lastSavedSnapshot = currentSerialized();
       isDirty = false;
       commitMessageInput.value = '';
@@ -798,6 +814,7 @@ export function initEditorApp(): void {
     if (isDirty && !window.confirm('当前有未保存修改，确定新建一篇空白文章吗？')) {
       return;
     }
+    documentVersion++;
     const today = formatDateInput();
     currentPath = null;
     currentSha = undefined;
@@ -835,6 +852,7 @@ export function initEditorApp(): void {
 
     try {
       if (offlineMode) {
+        localStorage.setItem(OFFLINE_POST_PREFIX + item.slug, 'null');
         offlineStore.delete(item.slug);
         if (currentPath === item.path) {
           const next = Array.from(offlineStore.keys())[0];
@@ -844,6 +862,7 @@ export function initEditorApp(): void {
             currentSlug = next;
             currentFrontmatter = { ...first.frontmatter, tags: [...first.frontmatter.tags] };
             currentBody = first.body;
+            lastSavedSlug = currentSlug;
             lastSavedSnapshot = currentSerialized();
             isDirty = false;
             syncFormFromState();
@@ -924,11 +943,20 @@ export function initEditorApp(): void {
     const serialized = serializeMarkdownDocument(currentFrontmatter, currentBody);
 
     if (offlineMode) {
+      if (asDraft) {
+        try {
+          localStorage.setItem(OFFLINE_POST_PREFIX + safeSlug, JSON.stringify({ frontmatter: currentFrontmatter, body: currentBody }));
+        } catch {
+          toast('设备存储不可用，草稿保存失败。可导出 Markdown 保留内容。');
+          return;
+        }
+      }
       offlineStore.set(safeSlug, {
         frontmatter: { ...currentFrontmatter, tags: [...currentFrontmatter.tags] },
         body: currentBody,
       });
       currentPath = targetPath;
+      lastSavedSlug = safeSlug;
       lastSavedSnapshot = serialized;
       isDirty = false;
       clearAutosave();
@@ -947,7 +975,7 @@ export function initEditorApp(): void {
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         toast(`离线模式：已导出 ${safeSlug}.md`);
       } else {
-        toast(`离线模式：已暂存草稿 ${safeSlug}.md`);
+        toast(`已保存到此设备：${safeSlug}.md`);
       }
       return;
     }
@@ -962,6 +990,7 @@ export function initEditorApp(): void {
         : `feat(post): publish ${safeSlug}`;
     const commitMsg = commitMessageInput.value.trim() || defaultMsg;
 
+    const version = ++documentVersion;
     isBusy = true;
     btnSaveDraft.disabled = true;
     btnPublishMain.disabled = true;
@@ -975,12 +1004,15 @@ export function initEditorApp(): void {
         sha: isSamePath ? currentSha : undefined,
       });
 
+      if (documentVersion !== version || !root?.isConnected) return;
       currentPath = result.path;
       currentSha = result.sha;
+      lastSavedSlug = safeSlug;
       lastSavedSnapshot = serialized;
-      isDirty = false;
+      isDirty = currentSlug !== safeSlug || currentSerialized() !== serialized;
       commitMessageInput.value = '';
-      clearAutosave();
+      if (isDirty) writeAutosave();
+      else clearAutosave();
       updatePathIndicator();
       updateStatusBadge();
       renderPreviewNow();
@@ -1164,7 +1196,7 @@ export function initEditorApp(): void {
       span.textContent = '离线试用模式';
       topbarUserBadge.append(span);
       btnPublishMain.textContent = '导出 Markdown';
-      btnSaveDraft.textContent = '暂存草稿';
+      btnSaveDraft.textContent = '保存到此设备';
 
       offlineStore.clear();
       for (const sample of SAMPLE_OFFLINE_POSTS) {
@@ -1174,15 +1206,33 @@ export function initEditorApp(): void {
         });
       }
 
-      const first = SAMPLE_OFFLINE_POSTS[0];
-      currentPath = `${editorConfig.postsDir}/${first.slug}.md`;
-      currentSha = 'offline';
-      currentSlug = first.slug;
-      currentFrontmatter = { ...first.frontmatter, tags: [...first.frontmatter.tags] };
-      currentBody = first.body;
-      lastSavedSnapshot = currentSerialized();
-      isDirty = false;
-      syncFormFromState();
+      try {
+        for (const key of Object.keys(localStorage)) {
+          if (!key.startsWith(OFFLINE_POST_PREFIX)) continue;
+          const slug = key.slice(OFFLINE_POST_PREFIX.length);
+          const content = JSON.parse(localStorage.getItem(key) ?? 'null');
+          if (content === null) offlineStore.delete(slug);
+          else if (content?.frontmatter && Array.isArray(content.frontmatter.tags) && typeof content.body === 'string')
+            offlineStore.set(slug, content);
+        }
+      } catch {
+        toast('无法读取部分设备草稿');
+      }
+      const first = offlineStore.entries().next().value;
+      if (first) {
+        currentPath = `${editorConfig.postsDir}/${first[0]}.md`;
+        currentSha = 'offline';
+        currentSlug = first[0];
+        currentFrontmatter = { ...first[1].frontmatter, tags: [...first[1].frontmatter.tags] };
+        currentBody = first[1].body;
+        lastSavedSlug = currentSlug;
+        lastSavedSnapshot = currentSerialized();
+        isDirty = false;
+        syncFormFromState();
+      } else {
+        isDirty = false;
+        startNewPost();
+      }
       applySidebarState();
       applyViewMode(viewMode);
       void refreshPostList();
@@ -1211,6 +1261,7 @@ export function initEditorApp(): void {
     currentSlug = `post-${formatDateInput()}`;
     currentFrontmatter = createDefaultFrontmatter();
     currentBody = '## 新文章\n\n点击左侧文章列表即可打开已有文章，或直接开始创作。\n';
+    lastSavedSlug = currentSlug;
     lastSavedSnapshot = currentSerialized();
     isDirty = false;
     syncFormFromState();
@@ -1221,6 +1272,7 @@ export function initEditorApp(): void {
   }
 
   function logout(notice?: string): void {
+    documentVersion++;
     clearSession();
     session = null;
     offlineMode = false;
@@ -1240,7 +1292,7 @@ export function initEditorApp(): void {
   }
 
   // Event bindings — Auth screen
-  btnOAuthLogin.addEventListener('click', () => {
+  btnOAuthLogin?.addEventListener('click', () => {
     clearAuthError();
     if (!isOAuthConfigured(editorConfig)) {
       showAuthError(
@@ -1312,7 +1364,10 @@ export function initEditorApp(): void {
 
   btnRestoreAutosave.addEventListener('click', () => {
     if (!pendingAutosave) return;
+    documentVersion++;
     currentSlug = pendingAutosave.slug;
+    currentPath = pendingAutosave.originalPath;
+    currentSha = pendingAutosave.sha;
     currentFrontmatter = {
       ...pendingAutosave.frontmatter,
       tags: [...(pendingAutosave.frontmatter.tags || [])],
@@ -1331,7 +1386,9 @@ export function initEditorApp(): void {
   });
 
   // Sidebar controls
-  btnNewPost.addEventListener('click', startNewPost);
+  btnNewPost.addEventListener('click', () => {
+    if (!isBusy) startNewPost();
+  });
   btnRefreshPosts.addEventListener('click', () => void refreshPostList());
   sidebarSearch.addEventListener('input', renderSidebarList);
 
@@ -1514,6 +1571,7 @@ export function initEditorApp(): void {
 
   // Warn before accidental unload with unsaved changes
   const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+    if (isDirty && !workspaceView.hidden) writeAutosave();
     if (isDirty && !workspaceView.hidden && !offlineMode) {
       event.preventDefault();
     }
@@ -1524,6 +1582,7 @@ export function initEditorApp(): void {
   document.addEventListener(
     'astro:before-swap',
     () => {
+      if (isDirty && !workspaceView.hidden) writeAutosave();
       window.removeEventListener('beforeunload', handleBeforeUnload);
       if (previewTimer !== null) window.clearTimeout(previewTimer);
       if (autosaveTimer !== null) window.clearTimeout(autosaveTimer);
@@ -1544,6 +1603,7 @@ export function initEditorApp(): void {
     const oauthResult = await handleOAuthCallback(editorConfig);
     if (oauthResult.handled) {
       if (oauthResult.session) {
+        pendingRequestedSlug = oauthResult.requestedSlug ?? pendingRequestedSlug;
         enterWorkspace(oauthResult.session, false);
         toast(`GitHub OAuth2 登录成功：@${oauthResult.session.user.login}`);
       } else if (oauthResult.error) {

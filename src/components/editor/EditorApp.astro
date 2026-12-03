@@ -39,7 +39,7 @@ const repoSlug = `${editorConfig.owner}/${editorConfig.repo}`;
       ></div>
 
       <div class="space-y-3">
-        <button
+        {oauthReady && <button
           type="button"
           id="btn-oauth-login"
           class:list={[
@@ -51,7 +51,7 @@ const repoSlug = `${editorConfig.owner}/${editorConfig.repo}`;
         >
           <Icon name="github" size={17} />
           <span>使用 GitHub OAuth2 登录</span>
-        </button>
+        </button>}
 
         <label class="flex items-center gap-2 text-xs text-muted select-none cursor-pointer">
           <input
@@ -63,7 +63,17 @@ const repoSlug = `${editorConfig.owner}/${editorConfig.repo}`;
         </label>
       </div>
 
-      {!oauthReady && (
+      {!oauthReady && import.meta.env.DEV && (
+        <details class="mt-3 text-sm text-muted">
+          <summary class="cursor-pointer font-semibold text-accent-ink">配置本地 GitHub 登录</summary>
+          <ol class="mt-2 list-decimal space-y-1 pl-5">
+            <li>将开发用 GitHub OAuth App 的回调设为 <code>http://127.0.0.1:4321/editor/</code>。</li>
+            <li>在根目录 <code>.env.local</code> 设置 <code>PUBLIC_DEV_GITHUB_CLIENT_ID</code>，然后重启 Astro。</li>
+            <li>在 <code>workers/oauth/.dev.vars.dev</code> 设置同一应用的 <code>GITHUB_CLIENT_ID</code> 和 <code>GITHUB_CLIENT_SECRET</code>，在该目录运行 <code>npm run dev -- --port 8787</code>。</li>
+          </ol>
+        </details>
+      )}
+      {!oauthReady && !import.meta.env.DEV && (
         <div class="mt-5 rounded-xl border border-accent-border bg-accent-soft/60 p-4 text-xs leading-relaxed text-muted">
           <div class="flex items-center gap-2 font-semibold text-accent-ink mb-1.5">
             <Icon name="info" size={15} />

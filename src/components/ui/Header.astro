@@ -54,6 +54,7 @@ const navLinks = [
             {item.label}
           </a>
         ))}
+        <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-soft"><Icon name="edit" size={15} />写文章</a>
       </nav>
     </div>
 
@@ -156,6 +157,8 @@ const navLinks = [
         <span class="font-mono text-xs opacity-75">{item.num}</span>
       </a>
     ))}
+
+    <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-soft"><Icon name="edit" size={15} />写文章</a>
 
     <div class="mt-2 pt-3 border-t border-line flex items-center justify-between gap-3 text-[13px] text-subtle">
       <span>
@@ -305,6 +308,44 @@ const navLinks = [
 </style>
 
 <script>
+  import { editor } from '../../config';
+  import { loadStoredSession } from '../../lib/editor/oauth';
+
+  declare global {
+    interface Window {
+      __ownerEditBound?: boolean;
+    }
+  }
+
+  function syncOwnerEdit() {
+    const panels = document.querySelectorAll<HTMLElement>('[data-owner-edit]');
+    if (panels.length === 0) return;
+
+    let isOwner = false;
+    try {
+      const session = loadStoredSession();
+      isOwner = Boolean(session && session.user.login.toLowerCase() === editor.owner.toLowerCase());
+    } catch {
+      isOwner = false;
+    }
+
+    panels.forEach((panel) => {
+      panel.hidden = !isOwner;
+    });
+  }
+
+  if (!window.__ownerEditBound) {
+    window.__ownerEditBound = true;
+    document.addEventListener('astro:page-load', syncOwnerEdit);
+    window.addEventListener('editor-session-change', syncOwnerEdit);
+    window.addEventListener('pageshow', syncOwnerEdit);
+    window.addEventListener('storage', syncOwnerEdit);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') syncOwnerEdit();
+    });
+    syncOwnerEdit();
+  }
+
   const MODE_LABELS: Record<string, string> = {
     system: '跟随系统',
     light: '浅色模式',

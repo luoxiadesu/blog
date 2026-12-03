@@ -1,3 +1,4 @@
+import { readRequestedSlug } from './deeplink.ts';
 import type { EditorConfig } from '../../config.ts';
 import { fetchAuthenticatedUser, type FetchFn, type GitHubUser } from './github.ts';
 
@@ -13,6 +14,7 @@ export interface EditorSession {
 
 export interface OAuthCallbackResult {
   handled: boolean;
+  requestedSlug?: string;
   session?: EditorSession;
   error?: string;
 }
@@ -22,6 +24,7 @@ const SESSION_STORAGE_KEY = 'luoxia_editor_session_v1';
 const OAUTH_STATE_TTL_MS = 15 * 60 * 1000;
 
 interface StoredOAuthState {
+  requestedSlug?: string;
   state: string;
   remember: boolean;
   createdAt: number;
@@ -56,6 +59,7 @@ export function saveSession(session: EditorSession): void {
   } catch {
     // Storage may be unavailable in restricted browsing contexts.
   }
+  window.dispatchEvent(new Event('editor-session-change'));
 }
 
 export function loadStoredSession(): EditorSession | null {
@@ -88,6 +92,7 @@ export function clearSession(): void {
   } catch {
     // Ignore storage access errors.
   }
+  window.dispatchEvent(new Event('editor-session-change'));
 }
 
 export function startOAuthLogin(
@@ -102,6 +107,7 @@ export function startOAuthLogin(
 
   const state = generateOAuthState();
   const statePayload: StoredOAuthState = {
+    requestedSlug: readRequestedSlug(window.location.search) ?? undefined,
     state,
     remember: Boolean(options.remember),
     createdAt: Date.now(),
@@ -218,7 +224,7 @@ export async function handleOAuthCallback(
       createdAt: Date.now(),
     };
     saveSession(session);
-    return { handled: true, session };
+    return { handled: true, session, requestedSlug: storedState.requestedSlug };
   } catch (err) {
     const message = err instanceof Error ? err.message : '网络请求失败';
     return {

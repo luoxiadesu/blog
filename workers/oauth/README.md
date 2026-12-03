@@ -67,8 +67,8 @@ export const editor: EditorConfig = {
 如果需要在本地 `http://127.0.0.1:4321/editor/` 联调 OAuth2：
 
 1. 建议单独创建一个本地开发用的 GitHub OAuth App，将回调地址设为 `http://127.0.0.1:4321/editor/`。
-2. 在 `workers/oauth/` 中创建 `.dev.vars`（已被 Git 忽略）填入 `GITHUB_CLIENT_ID` 和 `GITHUB_CLIENT_SECRET`。
-3. 运行 `npm run dev`（使用 `wrangler.toml` 中已放行 `127.0.0.1:4321` 与 `localhost:4321` 的 `dev` 环境）。
+2. 在仓库根目录的 `.env.local` 中设置 `PUBLIC_DEV_GITHUB_CLIENT_ID`。在 `workers/oauth/.dev.vars.dev` 中设置同一个 `GITHUB_CLIENT_ID` 和对应的 `GITHUB_CLIENT_SECRET`。两个文件均被 Git 忽略。
+3. 在 `workers/oauth/` 中运行 `npm install` 和 `npm run dev -- --ip 127.0.0.1 --port 8787`。在仓库根目录运行 `npm run dev -- --host 127.0.0.1 --port 4321`，访问 `http://127.0.0.1:4321/editor/`。前端开发构建向本地 Worker 交换令牌。
 
 ## 接口说明
 
