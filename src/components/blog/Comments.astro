@@ -86,10 +86,13 @@ const endpoint = commentsOrigin + '/comments';
       const draftKey = 'comment-draft:' + this.dataset.post;
       const textarea = form.querySelector('textarea')!;
       const count = this.querySelector('[data-count]')!;
+      let pending: { body: string; requestId: string } | undefined;
       try {
         const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
         if (draft) {
           textarea.value = draft.body;
+          if (draft.pending?.body === draft.body && typeof draft.pending.requestId === 'string')
+            pending = draft.pending;
         }
       } catch {}
       const remember = () => {
@@ -98,7 +101,7 @@ const endpoint = commentsOrigin + '/comments';
           if (textarea.value)
             sessionStorage.setItem(
               draftKey,
-              JSON.stringify({ body: textarea.value }),
+              JSON.stringify({ body: textarea.value, pending }),
             );
           else sessionStorage.removeItem(draftKey);
         } catch {}
@@ -106,6 +109,7 @@ const endpoint = commentsOrigin + '/comments';
       remember();
       form.oninput = remember;
       let cursor: number | undefined;
+      const displayed = new Set<number>();
       function row(c: Comment) {
         const item = document.createElement('li');
         item.className = 'flex items-start gap-3 py-4';
@@ -146,7 +150,8 @@ const endpoint = commentsOrigin + '/comments';
           if (!response.ok) throw Error();
           const data: { comments: Comment[]; more: boolean } = await response.json();
           for (const c of data.comments) {
-            list.append(row(c));
+            if (!displayed.has(c.id)) list.append(row(c));
+            displayed.add(c.id);
             cursor = c.id;
           }
           more.hidden = !data.more;
@@ -166,7 +171,7 @@ const endpoint = commentsOrigin + '/comments';
         event.preventDefault();
         if (submit.disabled) return;
         submit.disabled = more.disabled = true;
-        const fields = new FormData(form);
+        const body = textarea.value;
         try {
           const session = readerSession();
           if (!session) {
@@ -174,10 +179,12 @@ const endpoint = commentsOrigin + '/comments';
             throw Error('请重新登录后发表。');
           }
           const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token };
+          if (pending?.body !== body) pending = { body, requestId: crypto.randomUUID() };
+          remember();
           const response = await fetch(url, {
             method: 'POST',
             headers,
-            body: JSON.stringify(Object.fromEntries(fields)),
+            body: JSON.stringify(pending),
           });
           if (response.status === 401) {
             logoutReader();
@@ -187,11 +194,11 @@ const endpoint = commentsOrigin + '/comments';
             throw Error(
               response.status === 429 ? '留言较频繁，请稍后再试。' : '发表失败，请重试。',
             );
-          list.prepend(row(await response.json()));
-          if (form.elements.namedItem('body') instanceof HTMLTextAreaElement) {
-            const body = form.querySelector('textarea')!;
-            if (body.value === fields.get('body')) body.value = '';
-          }
+          const comment: Comment = await response.json();
+          if (!displayed.has(comment.id)) list.prepend(row(comment));
+          displayed.add(comment.id);
+          pending = undefined;
+          if (textarea.value === body) textarea.value = '';
           remember();
           status.textContent = '评论已发表。';
         } catch (error) {

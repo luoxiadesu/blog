@@ -71,6 +71,8 @@ npm run dev
 
 在 `workers/comments/` 执行 `wrangler dev --port 8788` 启动本地服务，执行 `wrangler deploy` 发布。每篇文章使用独立的 SQLite Durable Object 保存留言。
 
+首次升级时先发布博客，确认 `/comment-posts.json` 已上线，再部署评论 Worker。清单随博客构建更新，Worker 在访问评论库前校验文章，生产环境在每个运行实例中缓存清单一分钟。
+
 读者登录使用独立的 GitHub OAuth App，回调地址为 `https://blog.luoxiadesu.com/auth/github/`。在 `workers/comments/` 使用 `wrangler secret put GITHUB_CLIENT_ID` 和 `wrangler secret put GITHUB_CLIENT_SECRET` 配置凭据。本地可将开发用 App 的这两项填入该目录的 `.dev.vars`，回调地址为 `http://127.0.0.1:4321/auth/github/`。读者会话保存在当前标签页，最多七天；GitHub 令牌只在 Worker 获取公开资料时使用。
 
 ## 启用 `/editor/` 网页编辑器

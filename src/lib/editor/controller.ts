@@ -819,6 +819,10 @@ export function initEditorApp(): void {
     currentPath = null;
     currentSha = undefined;
     currentSlug = `post-${today}`;
+    if (offlineMode) {
+      let suffix = 2;
+      while (offlineStore.has(currentSlug)) currentSlug = `post-${today}-${suffix++}`;
+    }
     currentFrontmatter = createDefaultFrontmatter();
     currentBody = '## 开始写作\n\n在这里撰写正文内容。\n';
     lastSavedSnapshot = '';
@@ -905,6 +909,14 @@ export function initEditorApp(): void {
   }
 
   async function savePost(asDraft: boolean): Promise<void> {
+    if (offlineMode && asDraft && navigator.locks) {
+      await navigator.locks.request(OFFLINE_POST_PREFIX, () => performSave(asDraft));
+    } else {
+      await performSave(asDraft);
+    }
+  }
+
+  async function performSave(asDraft: boolean): Promise<void> {
     if (isBusy) return;
     const safeSlug = validateSlugUi();
     if (!safeSlug) {
@@ -943,9 +955,20 @@ export function initEditorApp(): void {
     const serialized = serializeMarkdownDocument(currentFrontmatter, currentBody);
 
     if (offlineMode) {
+      const key = OFFLINE_POST_PREFIX + safeSlug;
+      try {
+        const stored = localStorage.getItem(key);
+        if (currentPath !== targetPath && (offlineStore.has(safeSlug) || (stored && stored !== 'null'))) {
+          fmSlug.focus();
+          toast('此 Slug 已有设备草稿，请更换 Slug 后保存。');
+          return;
+        }
+      } catch {
+        // Export still works when device storage is unavailable.
+      }
       if (asDraft) {
         try {
-          localStorage.setItem(OFFLINE_POST_PREFIX + safeSlug, JSON.stringify({ frontmatter: currentFrontmatter, body: currentBody }));
+          localStorage.setItem(key, JSON.stringify({ frontmatter: currentFrontmatter, body: currentBody }));
         } catch {
           toast('设备存储不可用，草稿保存失败。可导出 Markdown 保留内容。');
           return;

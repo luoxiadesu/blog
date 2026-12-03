@@ -313,6 +313,7 @@ const navLinks = [
 <script>
   import { editor } from '../../config';
   import { loadStoredSession } from '../../lib/editor/oauth';
+  import { readerSession } from '../../lib/reader';
 
   declare global {
     interface Window {
@@ -326,8 +327,9 @@ const navLinks = [
 
     let isOwner = false;
     try {
-      const session = loadStoredSession();
-      isOwner = Boolean(session && session.user.login.toLowerCase() === editor.owner.toLowerCase());
+      isOwner = [readerSession(), loadStoredSession()].some(
+        (session) => session?.user.login.toLowerCase() === editor.owner.toLowerCase(),
+      );
     } catch {
       isOwner = false;
     }
@@ -341,6 +343,7 @@ const navLinks = [
     window.__ownerEditBound = true;
     document.addEventListener('astro:page-load', syncOwnerEdit);
     window.addEventListener('editor-session-change', syncOwnerEdit);
+    window.addEventListener('reader-change', syncOwnerEdit);
     window.addEventListener('pageshow', syncOwnerEdit);
     window.addEventListener('storage', syncOwnerEdit);
     document.addEventListener('visibilitychange', () => {
