@@ -15,7 +15,7 @@ luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。
 - **本地全文搜索**：集成 Pagefind，支持中英文检索与 `Ctrl / ⌘ + K` 快捷呼出。
 - **多维内容浏览**：独立按年份分组的时间轴归档页（`/archive/`），以及分类与标签筛选。
 - **增强阅读与排版**：支持 Callout 提示框（`NOTE` / `TIP` / `IMPORTANT` / `WARNING` / `CAUTION`）、带语言标识与一键复制的代码块、KaTeX 数学公式、文章目录、阅读进度与图片灯箱。
-- **评论系统**：内置 Giscus（基于 GitHub Discussions），自动同步站点深浅主题，未配置时安全降级。
+- **评论系统**：评论公开可读，使用 GitHub 登录后可发表，由独立的 Cloudflare Worker 存储。
 - **网页 Markdown 编辑器**：内置隐藏式 `/editor/` 编辑器，通过 GitHub OAuth2 登录，支持实时分栏预览、图片上传与直接提交发布。
 - **SEO 与订阅**：自动生成 RSS（`/rss.xml`）、站点地图（`/sitemap-index.xml`）与 Open Graph 分享图。
 
@@ -61,30 +61,17 @@ npm run dev
 | --------------------------------- | ----------------------------------------------- |
 | 文章源文件（Markdown / MDX）      | `src/content/posts/`                            |
 | 新文章模板                        | `templates/post.md`                             |
-| 站点信息、Giscus 评论与编辑器配置 | `src/config.ts`                                 |
+| 站点信息与编辑器配置 | `src/config.ts`                                 |
 | 友情链接列表                      | `src/data/friends.ts`                           |
 | 关于页内容                        | `src/pages/about.astro`                         |
 | 全站主题变量与正文排版样式        | `src/styles/global.css`、`src/styles/prose.css` |
 | GitHub Pages 自定义域名           | `public/CNAME`                                  |
 
-## 启用 Giscus 评论
+## 文章评论
 
-1. 在 GitHub 仓库的 **Settings → Features** 中开启 **Discussions**，并安装 [Giscus App](https://github.com/apps/giscus)。
-2. 前往 [giscus.app/zh-CN](https://giscus.app/zh-CN) 输入仓库名 `luoxiadesu/blog` 并选择分类，获取 `repoId` 与 `categoryId`。
-3. 填写 `src/config.ts` 中的 `giscus` 配置项：
+在 `workers/comments/` 执行 `wrangler dev --port 8788` 启动本地服务，执行 `wrangler deploy` 发布。每篇文章使用独立的 SQLite Durable Object 保存留言。
 
-```ts
-export const giscus: GiscusConfig = {
-  repo: 'luoxiadesu/blog',
-  repoId: '你的_REPO_ID',
-  category: 'Announcements',
-  categoryId: '你的_CATEGORY_ID',
-  mapping: 'pathname',
-  lang: 'zh-CN',
-};
-```
-
-当 `repoId` 或 `categoryId` 为空时，文章页会安全降级提示，不会发起无效的外部请求。
+读者登录使用独立的 GitHub OAuth App，回调地址为 `https://blog.luoxiadesu.com/auth/github/`。在 `workers/comments/` 使用 `wrangler secret put GITHUB_CLIENT_ID` 和 `wrangler secret put GITHUB_CLIENT_SECRET` 配置凭据。本地可将开发用 App 的这两项填入该目录的 `.dev.vars`，回调地址为 `http://127.0.0.1:4321/auth/github/`。读者会话保存在当前标签页，最多七天；GitHub 令牌只在 Worker 获取公开资料时使用。
 
 ## 启用 `/editor/` 网页编辑器
 

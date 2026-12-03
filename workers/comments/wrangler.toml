@@ -1,0 +1,16 @@
+name = "luoxiadesu-blog-comments"
+main = "index.mjs"
+compatibility_date = "2026-01-01"
+
+[[durable_objects.bindings]]
+name = "THREADS"
+class_name = "Thread"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Thread"]
+
+[[ratelimits]]
+name = "POST_LIMIT"
+namespace_id = "4102"
+simple = { limit = 3, period = 60 }

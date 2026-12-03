@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+---
+
+<reader-login class="inline-flex min-w-0 items-center gap-2 text-sm">
+  <button
+    type="button"
+    class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 font-medium text-ink hover:border-accent-border hover:text-accent-ink"
+  >
+    <Icon name="github" size={16} /> GitHub 登录
+  </button>
+  <span data-profile hidden class="inline-flex min-w-0 items-center gap-2">
+    <img width="28" height="28" alt="" class="size-7 rounded-full object-cover" />
+    <strong class="max-w-28 truncate text-sm"></strong>
+    <button type="button" class="text-xs text-muted hover:underline">
+      退出
+    </button>
+  </span>
+</reader-login>
+<script>
+  import { loginReader, logoutReader, readerSession } from '../../lib/reader';
+  class ReaderLogin extends HTMLElement {
+    sync = () => {
+      const user = readerSession()?.user;
+      const button = this.querySelector('button')!;
+      const profile = this.querySelector<HTMLElement>('[data-profile]')!;
+      button.hidden = !!user;
+      profile.hidden = !user;
+      if (user) {
+        profile.querySelector('img')!.src = user.avatar;
+        profile.querySelector('strong')!.textContent = user.name;
+      }
+    };
+    connectedCallback() {
+      this.sync();
+      window.addEventListener('reader-change', this.sync);
+      window.addEventListener('pageshow', this.sync);
+      const button = this.querySelector('button')!;
+      button.onclick = async () => {
+        button.disabled = true;
+        try {
+          await loginReader();
+        } catch (err) {
+          window.showSiteToast?.(err instanceof Error ? err.message : 'GitHub 登录失败');
+        } finally {
+          button.disabled = false;
+        }
+      };
+      this.querySelector<HTMLButtonElement>('[data-profile] button')!.onclick = logoutReader;
+    }
+    disconnectedCallback() {
+      window.removeEventListener('reader-change', this.sync);
+      window.removeEventListener('pageshow', this.sync);
+    }
+  }
+  if (!customElements.get('reader-login')) customElements.define('reader-login', ReaderLogin);
+</script>

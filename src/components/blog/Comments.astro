@@ -1,0 +1,209 @@
+---
+import ReaderLogin from '../ui/ReaderLogin.astro';
+import { commentsOrigin } from '../../lib/reader';
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+const endpoint = commentsOrigin + '/comments';
+---
+
+<article-comments
+  id="comments"
+  class="block mt-9 scroll-mt-20 border-t border-line pt-5"
+  data-url={endpoint}
+  data-post={slug}
+  data-pagefind-ignore
+>
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="m-0 text-xl font-bold text-ink">文章评论</h2>
+    <ReaderLogin />
+  </div>
+  <p data-guest class="text-sm text-muted">登录 GitHub 后即可发表评论。</p>
+  <form hidden class="grid gap-3 rounded-lg border border-line bg-surface p-4 sm:p-5">
+    <label class="grid gap-2 text-sm font-semibold text-ink">
+      留言
+      <textarea
+        name="body"
+        required
+        maxlength="1000"
+        rows="3"
+        class="resize-y rounded-md border border-line bg-canvas px-3 py-2 font-normal"
+      ></textarea>
+    </label>
+    <div class="flex items-center justify-between gap-3">
+      <span data-count class="text-xs tabular-nums text-muted">
+        0 / 1000
+      </span>
+      <button
+        class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
+        type="submit"
+      >
+        发表评论
+      </button>
+    </div>
+  </form>
+  <p role="status" class="my-3 text-sm text-muted"></p>
+  <ul class="list-none divide-y divide-line p-0"></ul>
+  <button type="button" data-more hidden class="text-sm text-accent-ink">
+    加载更多
+  </button>
+  <noscript>请开启 JavaScript 查看和发表留言。</noscript>
+</article-comments>
+<script>
+  import { readerSession, logoutReader } from '../../lib/reader';
+  interface Comment {
+    github_login?: string;
+    avatar?: string;
+    id: number;
+    name: string;
+    body: string;
+    created: string;
+  }
+  class ArticleComments extends HTMLElement {
+    sync = () => {
+      const guest = this.querySelector<HTMLElement>('[data-guest]');
+      const loggedIn = !!readerSession();
+      if (guest) guest.hidden = loggedIn;
+      const form = this.querySelector('form');
+      if (form) form.hidden = !loggedIn;
+    };
+    disconnectedCallback() {
+      window.removeEventListener('reader-change', this.sync);
+    }
+    connectedCallback() {
+      this.sync();
+      window.addEventListener('reader-change', this.sync);
+      if (this.dataset.bound) return;
+      this.dataset.bound = '1';
+      const url = new URL(this.dataset.url!);
+      url.searchParams.set('post', this.dataset.post!);
+      const form = this.querySelector('form')!;
+      const status = this.querySelector('[role=status]')!;
+      const list = this.querySelector('ul')!;
+      const more = this.querySelector<HTMLButtonElement>('[data-more]')!;
+      const submit = form.querySelector('button')!;
+      const draftKey = 'comment-draft:' + this.dataset.post;
+      const textarea = form.querySelector('textarea')!;
+      const count = this.querySelector('[data-count]')!;
+      try {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null');
+        if (draft) {
+          textarea.value = draft.body;
+        }
+      } catch {}
+      const remember = () => {
+        count.textContent = textarea.value.length + ' / 1000';
+        try {
+          if (textarea.value)
+            sessionStorage.setItem(
+              draftKey,
+              JSON.stringify({ body: textarea.value }),
+            );
+          else sessionStorage.removeItem(draftKey);
+        } catch {}
+      };
+      remember();
+      form.oninput = remember;
+      let cursor: number | undefined;
+      function row(c: Comment) {
+        const item = document.createElement('li');
+        item.className = 'flex items-start gap-3 py-4';
+        const avatar = document.createElement(c.github_login && c.avatar ? 'img' : 'span');
+        avatar.className =
+          'grid size-9 shrink-0 place-items-center rounded-full bg-accent-soft text-sm font-semibold text-accent-ink';
+        if (avatar instanceof HTMLImageElement) {
+          avatar.src = c.avatar!;
+          avatar.alt = '';
+          avatar.loading = 'lazy';
+        } else {
+          avatar.textContent = Array.from(c.name)[0];
+          avatar.setAttribute('aria-hidden', 'true');
+        }
+        const entry = document.createElement('div');
+        entry.className = 'min-w-0 flex-1';
+        const date = document.createElement('time');
+        date.className = 'ml-2 text-xs text-muted';
+        date.dateTime = c.created;
+        date.textContent = new Date(c.created).toLocaleDateString('zh-CN');
+        const meta = document.createElement('strong');
+        meta.className = 'text-sm';
+        meta.textContent = c.github_login ? c.name + ' · @' + c.github_login : c.name + ' · 访客';
+        const body = document.createElement('p');
+        body.className = 'whitespace-pre-wrap break-words';
+        body.textContent = c.body;
+        entry.append(meta, date, body);
+        item.append(avatar, entry);
+        return item;
+      }
+      async function load() {
+        more.disabled = true;
+        submit.disabled = true;
+        status.textContent = '正在加载评论…';
+        try {
+          if (cursor) url.searchParams.set('before', String(cursor));
+          const response = await fetch(url);
+          if (!response.ok) throw Error();
+          const data: { comments: Comment[]; more: boolean } = await response.json();
+          for (const c of data.comments) {
+            list.append(row(c));
+            cursor = c.id;
+          }
+          more.hidden = !data.more;
+          more.textContent = '加载更多';
+          status.textContent = list.childElementCount ? '' : '还没有留言。';
+        } catch {
+          status.textContent = '评论暂时无法加载。';
+          more.textContent = '重试';
+          more.hidden = false;
+        } finally {
+          more.disabled = false;
+          submit.disabled = false;
+        }
+      }
+      more.onclick = load;
+      form.onsubmit = async (event) => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        submit.disabled = more.disabled = true;
+        const fields = new FormData(form);
+        try {
+          const session = readerSession();
+          if (!session) {
+            this.sync();
+            throw Error('请重新登录后发表。');
+          }
+          const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token };
+          const response = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(Object.fromEntries(fields)),
+          });
+          if (response.status === 401) {
+            logoutReader();
+            throw Error('登录已过期，请重新登录后发表。');
+          }
+          if (!response.ok)
+            throw Error(
+              response.status === 429 ? '留言较频繁，请稍后再试。' : '发表失败，请重试。',
+            );
+          list.prepend(row(await response.json()));
+          if (form.elements.namedItem('body') instanceof HTMLTextAreaElement) {
+            const body = form.querySelector('textarea')!;
+            if (body.value === fields.get('body')) body.value = '';
+          }
+          remember();
+          status.textContent = '评论已发表。';
+        } catch (error) {
+          status.textContent =
+            error instanceof TypeError ? '连接失败，请重试。' : (error as Error).message;
+        } finally {
+          submit.disabled = more.disabled = false;
+        }
+      };
+      void load();
+    }
+  }
+  if (!customElements.get('article-comments'))
+    customElements.define('article-comments', ArticleComments);
+</script>

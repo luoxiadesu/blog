@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="GitHub 登录" noindex>
+  <h1 class="text-xl font-semibold">GitHub 登录</h1>
+  <p data-reader-result role="status">
+    正在确认登录…
+  </p>
+  <a href="/" class="text-accent-ink underline">
+    返回首页
+  </a>
+</BaseLayout>
+<script>
+  import { completeReaderLogin } from '../../lib/reader';
+  const status = document.querySelector('[data-reader-result]');
+  if (status)
+    completeReaderLogin().catch((error) => {
+      status.textContent = error.message;
+    });
+</script>

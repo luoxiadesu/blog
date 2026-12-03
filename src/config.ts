@@ -10,15 +10,6 @@ export interface SiteConfig {
   qq: string;
 }
 
-export interface GiscusConfig {
-  repo: string;
-  repoId: string;
-  category: string;
-  categoryId: string;
-  mapping: string;
-  lang: string;
-}
-
 export interface EditorConfig {
   owner: string;
   repo: string;
@@ -39,15 +30,6 @@ export const site: SiteConfig = {
   bilibili: 'https://space.bilibili.com/516852535',
   email: 'luoxia7517@gmail.com',
   qq: '27198599',
-};
-
-export const giscus: GiscusConfig = {
-  repo: 'luoxiadesu/blog',
-  repoId: '',
-  category: 'Announcements',
-  categoryId: '',
-  mapping: 'pathname',
-  lang: 'zh-CN',
 };
 
 export const editor: EditorConfig = {
