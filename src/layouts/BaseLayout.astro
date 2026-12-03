@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/ui/Header.astro';
+import Snowfall from '../components/ui/Snowfall.astro';
 import Footer from '../components/ui/Footer.astro';
 import Search from '../components/ui/Search.astro';
 import SEO from '../components/seo/SEO.astro';
@@ -87,7 +88,7 @@ const {
     <slot name="head" />
   </head>
   <body>
-    <div class="sky-backdrop" aria-hidden="true"></div>
+    <Snowfall />
     <a href="#main" class="skip-link">
       跳转到正文
     </a>

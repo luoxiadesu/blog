@@ -58,6 +58,10 @@ const navLinks = [
     </div>
 
     <div class="flex items-center gap-2.5 shrink-0">
+      <label class="snow-control" title="暂停或继续飘雪" transition:persist="snow-control">
+        <input id="pause-snow" class="peer sr-only" type="checkbox" aria-label="暂停飘雪" />
+        <span aria-hidden="true" class="snow-pause-mark"></span>
+      </label>
       <button
         type="button"
         data-search-open
@@ -204,6 +208,25 @@ const navLinks = [
 </div>
 
 <style>
+  .snow-control {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--color-muted);
+    cursor: pointer;
+  }
+  .snow-control:hover { background: var(--color-surface); }
+  .snow-control:has(:focus-visible) { outline: 2px solid var(--color-accent-ink); }
+  .snow-pause-mark { width: 10px; height: 12px; border-inline: 3px solid; }
+  input:checked + .snow-pause-mark {
+    width: 0;
+    border: solid transparent;
+    border-width: 6px 0 6px 10px;
+    border-left-color: currentColor;
+  }
+  @media (prefers-reduced-motion: reduce) { .snow-control { display: none; } }
   .site-header {
     background-color: var(--header-bg);
     -webkit-backdrop-filter: blur(14px) saturate(160%);

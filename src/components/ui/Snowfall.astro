@@ -1,0 +1,62 @@
+---
+// Irrational intervals distribute flakes across the sky without a repeating diagonal.
+const flakes = Array.from({ length: 84 }, (_, i) => {
+  const depth = (i * 0.41421356) % 1;
+  const duration = 24 - 10 * depth;
+  return {
+    crystal: depth > 0.82,
+    style: {
+      left: `${((i * 0.61803399) % 1) * 104 - 2}%`,
+      '--size': `${depth > 0.82 ? 10 + 5 * depth : 1.5 + 4 * depth}px`,
+      '--speed': `${duration}s`,
+      '--delay': `${-duration * ((0.5 + i * 0.75487767) % 1)}s`,
+      '--wind': `${10 + 22 * depth}px`,
+      opacity: 0.38 + 0.58 * depth,
+    },
+  };
+});
+---
+
+<div class="sky" aria-hidden="true" transition:persist="snowfall">
+  {flakes.map(({ crystal, style }) => (
+    <span class="flake" style={style}>{crystal ? <i>❄</i> : <i class="grain" />}</span>
+  ))}
+</div>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(to bottom, #bbd1d8 0%, #edf3f5 65%, var(--color-canvas));
+  }
+  :global([data-theme='dark']) .sky {
+    background: linear-gradient(to bottom, #23363a, var(--color-canvas) 85%);
+  }
+  .flake {
+    position: absolute;
+    top: 0;
+    height: var(--size);
+    width: var(--size);
+    color: white;
+    animation: fall var(--speed) linear var(--delay) infinite;
+  }
+  .flake i {
+    display: block;
+    width: var(--size);
+    height: var(--size);
+    font: normal var(--size)/1 sans-serif;
+    animation: drift 4.7s ease-in-out var(--delay) infinite alternate;
+  }
+  .grain { border-radius: 55% 45% 60% 40%; background: currentColor; }
+  @keyframes fall { from { transform: translateY(-1.5rem); } to { transform: translateY(100vh); transform: translateY(100dvh); } }
+  @keyframes drift { from { transform: translateX(0) rotate(-16deg); } to { transform: translateX(var(--wind)) rotate(28deg); } }
+  :global(body:has(#pause-snow:checked)) .flake,
+  :global(body:has(#pause-snow:checked)) .flake i { animation-play-state: paused; }
+  @media (max-width: 640px) { .flake:nth-child(even) { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .flake i { animation-play-state: paused; }
+  }
+</style>
