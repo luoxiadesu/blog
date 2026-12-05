@@ -1,6 +1,6 @@
 # luoxiadesu
 
-luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用「雪夜玻璃」视觉风格：雪青紫强调色、飘雪天空之上的磨砂玻璃面板、衬线标题配黑体正文，部署于 GitHub Pages。
+luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用「雪夜玻璃」视觉风格：浅色模式是清透的冰蓝白、深色模式是雪夜，配冰蓝强调色、飘雪天空之上的磨砂玻璃面板，以及衬线标题与黑体正文，部署于 GitHub Pages。
 
 **网站地址：[blog.luoxiadesu.com](https://blog.luoxiadesu.com)**
 
