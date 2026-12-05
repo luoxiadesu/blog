@@ -17,7 +17,6 @@ export interface Props {
   noindex?: boolean;
   fullWidth?: boolean;
   hideFooter?: boolean;
-  overlayHeader?: boolean;
 }
 
 const {
@@ -28,7 +27,6 @@ const {
   noindex,
   fullWidth = false,
   hideFooter = false,
-  overlayHeader = false,
 } = Astro.props;
 ---
 
@@ -92,9 +90,8 @@ const {
     <a href="#main" class="skip-link">
       跳转到正文
     </a>
-    <Header overlay={overlayHeader} />
-    <slot name="hero" />
-    <main id="main" class:list={['flex-1', !fullWidth && 'site-container py-7 md:py-8 pb-16']}>
+    <Header />
+    <main id="main" class:list={['flex-1', !fullWidth && 'site-container pt-5 md:pt-7 pb-20']}>
       <slot />
     </main>
     {!hideFooter && <Footer />}

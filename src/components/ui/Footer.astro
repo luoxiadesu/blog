@@ -6,68 +6,76 @@ import Icon from './Icon.astro';
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line bg-surface/85 shadow-[var(--card-highlight)] py-7 text-[13px] text-subtle">
-  <div class="site-container flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-    <div class="inline-flex items-center gap-2.5 text-muted">
-      <BrandMark size={22} />
-      <span>
-        © <span class="tabular">{year}</span>{' '}
-        <strong class="text-ink font-semibold">{site.name}</strong>
-      </span>
-    </div>
+<footer class="site-footer pb-8 pt-2 text-[13px] text-muted">
+  <div class="site-container">
+    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6">
+      <div class="inline-flex items-center gap-2.5">
+        <BrandMark size={22} />
+        <span>
+          © <span class="num">{year}</span>{' '}
+          <strong class="font-serif font-bold text-ink">{site.name}</strong>
+        </span>
+      </div>
 
-    <div class="flex flex-wrap items-center gap-1.5 text-muted">
-      <a
-        href="/rss.xml"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-transparent hover:border-line hover:bg-elevated hover:text-accent-ink transition-all duration-150"
-      >
-        <Icon name="rss" size={14} />
-        <span>订阅 RSS</span>
-      </a>
-      {site.github && (
-        <a
-          href={site.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-transparent hover:border-line hover:bg-elevated hover:text-accent-ink transition-all duration-150"
-        >
-          <Icon name="github" size={14} />
-          <span>GitHub</span>
+      <div class="-mx-2 flex flex-wrap items-center gap-0.5">
+        <a href="/rss.xml" class="footer-link">
+          <Icon name="rss" size={14} />
+          <span>订阅 RSS</span>
         </a>
-      )}
-      {site.bilibili && (
-        <a
-          href={site.bilibili}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-transparent hover:border-line hover:bg-elevated hover:text-accent-ink transition-all duration-150"
-        >
-          <Icon name="bilibili" size={14} />
-          <span>Bilibili</span>
-        </a>
-      )}
-      {site.email && (
-        <a
-          href={`mailto:${site.email}`}
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-transparent hover:border-line hover:bg-elevated hover:text-accent-ink transition-all duration-150"
-        >
-          <Icon name="mail" size={14} />
-          <span>Email</span>
-        </a>
-      )}
-      {site.qq && (
-        <button
-          type="button"
-          data-copy-qq={site.qq}
-          title={`点击复制 QQ：${site.qq}`}
-          aria-label={`复制 QQ 号 ${site.qq}`}
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-transparent hover:border-line hover:bg-elevated hover:text-accent-ink transition-all duration-150"
-        >
-          <Icon name="qq" size={14} class="copy-icon-default" />
-          <Icon name="check" size={14} class="copy-icon-done" />
-          <span data-copy-qq-label>QQ</span>
-        </button>
-      )}
+        {site.github && (
+          <a href={site.github} target="_blank" rel="noopener noreferrer" class="footer-link">
+            <Icon name="github" size={14} />
+            <span>GitHub</span>
+          </a>
+        )}
+        {site.bilibili && (
+          <a href={site.bilibili} target="_blank" rel="noopener noreferrer" class="footer-link">
+            <Icon name="bilibili" size={14} />
+            <span>Bilibili</span>
+          </a>
+        )}
+        {site.email && (
+          <a href={`mailto:${site.email}`} class="footer-link">
+            <Icon name="mail" size={14} />
+            <span>Email</span>
+          </a>
+        )}
+        {site.qq && (
+          <button
+            type="button"
+            data-copy-qq={site.qq}
+            title={`点击复制 QQ：${site.qq}`}
+            aria-label={`复制 QQ 号 ${site.qq}`}
+            class="footer-link"
+          >
+            <Icon name="qq" size={14} class="copy-icon-default" />
+            <Icon name="check" size={14} class="copy-icon-done" />
+            <span data-copy-qq-label>QQ</span>
+          </button>
+        )}
+      </div>
     </div>
   </div>
 </footer>
+
+<style>
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    color: var(--muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .footer-link:hover {
+    color: var(--accent-ink);
+    background-color: var(--chip-bg);
+    border-color: var(--glass-border);
+  }
+</style>

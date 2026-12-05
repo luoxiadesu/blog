@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 ---
 
 <dialog id="search-dialog" aria-labelledby="search-title">
-  <div class="search-input-bar flex items-center gap-3 px-4 py-3.5 border-b border-line bg-surface">
+  <div class="search-input-bar flex items-center gap-3 border-b border-line px-5 py-4">
     <span class="text-accent-ink shrink-0">
       <Icon name="search" size={17} />
     </span>
@@ -21,13 +21,13 @@ import Icon from './Icon.astro';
       type="button"
       data-search-close
       aria-label="关闭搜索"
-      class="inline-flex items-center justify-center px-2 py-1 rounded-md border border-line bg-canvas text-subtle font-mono text-[11px] font-semibold hover:text-ink hover:border-line-strong transition-colors"
+      class="search-kbd transition-colors hover:border-line-strong hover:text-ink"
     >
       ESC
     </button>
   </div>
 
-  <div class="px-4 py-2 border-b border-line/65 bg-canvas">
+  <div class="border-b border-line px-5 py-2">
     <p id="search-status" class="text-xs text-subtle tabular" role="status" aria-live="polite">
       输入关键词搜索。
     </p>
@@ -43,7 +43,7 @@ import Icon from './Icon.astro';
     <p class="mt-1 text-xs text-subtle">换一个关键词试试，或浏览全部文章归档。</p>
   </div>
 
-  <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 border-t border-line bg-surface text-xs text-subtle">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-surface px-5 py-2.5 text-xs text-subtle">
     <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1">
       <span class="inline-flex items-center gap-1.5">
         <kbd class="search-kbd">↑↓</kbd>
@@ -58,11 +58,7 @@ import Icon from './Icon.astro';
         <span>关闭</span>
       </span>
     </div>
-    <a
-      href="/blog/"
-      data-search-close-on-click
-      class="inline-flex items-center gap-1 text-accent-ink font-medium hover:text-accent-hover transition-colors"
-    >
+    <a href="/blog/" data-search-close-on-click class="link-arrow !text-xs">
       <span>全部文章</span>
       <Icon name="arrow" size={13} />
     </a>

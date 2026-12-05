@@ -2,6 +2,8 @@ export interface SiteConfig {
   name: string;
   timeZone: string;
   title: string;
+  /** 首页头像旁的一句话简介 */
+  tagline: string;
   description: string;
   url: string;
   github: string;
@@ -24,6 +26,7 @@ export const site: SiteConfig = {
   name: 'luoxiadesu',
   timeZone: 'Asia/Tokyo',
   title: 'luoxiadesu',
+  tagline: '分享技术探索、思考随笔与兴趣记录。',
   description: 'luoxiadesu的个人空间，分享技术探索、思考随笔与兴趣记录。',
   url: 'https://blog.luoxiadesu.com',
   github: 'https://github.com/luoxiadesu',

@@ -24,16 +24,18 @@ const flakes = Array.from({ length: 84 }, (_, i) => {
 </div>
 
 <style>
+  /* Soft aurora glows give the frosted panels above something to refract. */
   .sky {
     position: fixed;
     inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    background: linear-gradient(to bottom, #bbd1d8 0%, #edf3f5 65%, var(--color-canvas));
-  }
-  :global([data-theme='dark']) .sky {
-    background: linear-gradient(to bottom, #23363a, var(--color-canvas) 85%);
+    background:
+      radial-gradient(ellipse 62% 48% at 10% 2%, var(--sky-glow-a), transparent 70%),
+      radial-gradient(ellipse 54% 42% at 94% 14%, var(--sky-glow-b), transparent 72%),
+      radial-gradient(ellipse 72% 38% at 58% 106%, var(--sky-glow-c), transparent 70%),
+      linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 56%, var(--sky-bottom) 100%);
   }
   .flake {
     position: absolute;
@@ -43,14 +45,21 @@ const flakes = Array.from({ length: 84 }, (_, i) => {
     color: white;
     animation: fall var(--speed) linear var(--delay) infinite;
   }
+  /* The shadow sits on the innermost node so the falling layer never has to repaint;
+     it keeps white flakes readable against the pale daytime sky. */
   .flake i {
     display: block;
     width: var(--size);
     height: var(--size);
     font: normal var(--size)/1 sans-serif;
+    text-shadow: var(--flake-shadow);
     animation: drift 4.7s ease-in-out var(--delay) infinite alternate;
   }
-  .grain { border-radius: 55% 45% 60% 40%; background: currentColor; }
+  .grain {
+    border-radius: 55% 45% 60% 40%;
+    background: currentColor;
+    box-shadow: var(--flake-shadow);
+  }
   @keyframes fall { from { transform: translateY(-1.5rem); } to { transform: translateY(100vh); transform: translateY(100dvh); } }
   @keyframes drift { from { transform: translateX(0) rotate(-16deg); } to { transform: translateX(var(--wind)) rotate(28deg); } }
   :global(body:has(#pause-snow:checked)) .flake,

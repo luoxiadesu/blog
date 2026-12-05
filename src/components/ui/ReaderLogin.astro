@@ -3,16 +3,13 @@ import Icon from './Icon.astro';
 ---
 
 <reader-login class="inline-flex min-w-0 items-center gap-2 text-sm">
-  <button
-    type="button"
-    class="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 font-medium text-ink hover:border-accent-border hover:text-accent-ink"
-  >
-    <Icon name="github" size={16} /> GitHub 登录
+  <button type="button" class="chip chip--sm">
+    <Icon name="github" size={15} /> GitHub 登录
   </button>
   <span data-profile hidden class="inline-flex min-w-0 items-center gap-2">
     <img width="28" height="28" alt="" class="size-7 rounded-full object-cover" />
-    <strong class="max-w-28 truncate text-sm"></strong>
-    <button type="button" class="text-xs text-muted hover:underline">
+    <strong class="max-w-28 truncate text-sm font-semibold text-ink"></strong>
+    <button type="button" class="text-xs text-muted hover:text-accent-ink hover:underline">
       退出
     </button>
   </span>

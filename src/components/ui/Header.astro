@@ -4,263 +4,342 @@ import BrandMark from './BrandMark.astro';
 import ReaderLogin from './ReaderLogin.astro';
 import Icon from './Icon.astro';
 
-export interface Props {
-  overlay?: boolean;
-}
-
-const { overlay = false } = Astro.props;
 const path = Astro.url.pathname;
 
 const navLinks = [
-  { href: '/', label: '首页', num: '01', active: path === '/' },
-  { href: '/blog/', label: '文章', num: '02', active: path.startsWith('/blog/') },
-  { href: '/archive/', label: '归档', num: '03', active: path.startsWith('/archive/') },
-  { href: '/about/', label: '关于', num: '04', active: path.startsWith('/about/') },
+  { href: '/', label: '首页', active: path === '/' },
+  { href: '/blog/', label: '文章', active: path.startsWith('/blog/') },
+  { href: '/archive/', label: '归档', active: path.startsWith('/archive/') },
+  { href: '/about/', label: '关于', active: path.startsWith('/about/') },
 ];
+
+const themeOptions = [
+  { mode: 'system', title: '跟随系统', label: '跟随系统主题', icon: 'monitor' },
+  { mode: 'light', title: '浅色模式', label: '浅色主题', icon: 'sun' },
+  { mode: 'dark', title: '深色模式', label: '深色主题', icon: 'moon' },
+] as const;
 ---
 
-<header
-  id="site-header"
-  data-scrolled="false"
-  data-header-overlay={overlay ? 'true' : undefined}
-  transition:name="site-header"
-  class:list={['site-header z-50 h-16', overlay ? 'fixed inset-x-0 top-0' : 'sticky top-0']}
->
-  <div class="site-container h-full flex items-center justify-between gap-4">
-    <div class="flex items-center gap-7 min-w-0">
-      <a
-        href="/"
-        aria-label={`返回 ${site.name} 首页`}
-        class="group inline-flex items-center gap-2.5 py-1 pr-1.5 text-ink text-base font-bold tracking-[-0.02em] whitespace-nowrap hover:text-accent-ink transition-colors"
-      >
-        <BrandMark
-          size={28}
-          class="transition-transform duration-200 ease-out group-hover:scale-[1.04]"
-        />
-        <span>{site.name}</span>
-      </a>
+<header id="site-header" data-scrolled="false" class="site-header sticky top-0 z-50 h-16">
+  <div class="site-container relative h-full pt-2">
+    <!-- The transition name sits on the capsule itself: a named ancestor would become the
+         backdrop root and the capsule could no longer blur the page scrolling beneath it. -->
+    <div
+      transition:name="site-header"
+      class="site-header-bar flex h-[50px] items-center justify-between gap-2 pl-2 pr-2 md:pr-2.5"
+    >
+      <div class="flex min-w-0 items-center gap-1 md:gap-3">
+        <a
+          href="/"
+          aria-label={`返回 ${site.name} 首页`}
+          class="group inline-flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-ink transition-colors hover:text-accent-ink"
+        >
+          <BrandMark
+            size={34}
+            class="brand-avatar transition-transform duration-300 ease-out group-hover:scale-[1.06]"
+          />
+          <span class="truncate font-serif text-[17px] font-bold tracking-[-0.01em]">
+            {site.name}
+          </span>
+        </a>
 
-      <nav class="hidden md:flex items-center gap-1" aria-label="主导航">
+        <nav class="hidden items-center gap-0.5 md:flex" aria-label="主导航">
+          {navLinks.map((item) => (
+            <a href={item.href} aria-current={item.active ? 'page' : undefined} class="nav-link">
+              {item.label}
+            </a>
+          ))}
+          <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="nav-link nav-link--owner">
+            <Icon name="edit" size={15} />
+            写文章
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex shrink-0 items-center gap-1 md:gap-1.5">
+        <div class="hidden md:flex"><ReaderLogin /></div>
+        <label class="snow-control" title="暂停或继续飘雪" transition:persist="snow-control">
+          <input id="pause-snow" class="peer sr-only" type="checkbox" aria-label="暂停飘雪" />
+          <span aria-hidden="true" class="snow-pause-mark"></span>
+        </label>
+        <button
+          type="button"
+          data-search-open
+          aria-label="搜索文章（Ctrl 或 Command + K）"
+          class="search-btn"
+        >
+          <Icon name="search" size={16} />
+          <span class="hidden lg:inline">搜索</span>
+          <kbd id="search-kbd-hint" class="search-btn-kbd hidden lg:inline-flex">⌘K</kbd>
+        </button>
+
+        <div
+          class="theme-switcher relative hidden grid-cols-3 items-center md:inline-grid"
+          role="group"
+          aria-label="主题模式切换"
+          data-theme-switcher
+          data-theme-ready="false"
+        >
+          <span class="theme-pill-indicator" aria-hidden="true"></span>
+          {themeOptions.map((option) => (
+            <button
+              type="button"
+              data-theme-set={option.mode}
+              title={option.title}
+              aria-label={option.label}
+              aria-pressed="false"
+              class="theme-opt"
+            >
+              <Icon name={option.icon} size={14} />
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          aria-label="展开导航菜单"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+          class="icon-btn"
+        >
+          <Icon name="menu" size={18} />
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-drawer" hidden class="mobile-drawer md:hidden">
+      <nav class="flex flex-col gap-1" aria-label="移动端导航">
+        <div class="px-1 pb-2"><ReaderLogin /></div>
         {navLinks.map((item) => (
           <a
             href={item.href}
             aria-current={item.active ? 'page' : undefined}
-            class:list={[
-              'inline-flex items-center h-9 px-3.5 rounded-lg border text-sm whitespace-nowrap transition-all duration-150',
-              item.active
-                ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold shadow-[var(--card-highlight)]'
-                : 'text-muted border-transparent font-medium hover:text-ink hover:bg-surface/90',
-            ]}
+            class="drawer-link"
           >
             {item.label}
           </a>
         ))}
-        <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-soft"><Icon name="edit" size={15} />写文章</a>
+
+        <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="drawer-link drawer-link--owner">
+          <Icon name="edit" size={15} />
+          写文章
+        </a>
+
+        <div class="mt-2 flex items-center justify-between gap-3 border-t border-line px-2 pt-3 text-[13px] text-subtle">
+          <span>
+            外观主题：
+            <strong id="mobile-theme-label" class="font-semibold text-ink">
+              跟随系统
+            </strong>
+          </span>
+          <div
+            class="theme-switcher relative inline-grid grid-cols-3 items-center"
+            role="group"
+            aria-label="移动端主题切换"
+            data-theme-switcher
+            data-theme-ready="false"
+          >
+            <span class="theme-pill-indicator" aria-hidden="true"></span>
+            {themeOptions.map((option) => (
+              <button
+                type="button"
+                data-theme-set={option.mode}
+                title={option.title}
+                aria-label={option.label}
+                aria-pressed="false"
+                class="theme-opt"
+              >
+                <Icon name={option.icon} size={14} />
+              </button>
+            ))}
+          </div>
+        </div>
       </nav>
-    </div>
-
-    <div class="flex items-center gap-2.5 shrink-0">
-      <div class="hidden md:flex"><ReaderLogin /></div>
-      <label class="snow-control" title="暂停或继续飘雪" transition:persist="snow-control">
-        <input id="pause-snow" class="peer sr-only" type="checkbox" aria-label="暂停飘雪" />
-        <span aria-hidden="true" class="snow-pause-mark"></span>
-      </label>
-      <button
-        type="button"
-        data-search-open
-        aria-label="搜索文章（Ctrl 或 Command + K）"
-        class="inline-flex items-center justify-center md:justify-start gap-2 h-9 w-9 md:w-auto md:px-3 rounded-lg border border-line bg-surface/90 text-muted text-[13px] shadow-[var(--card-highlight)] hover:border-accent-border hover:text-ink hover:bg-surface-hover transition-all duration-150"
-      >
-        <Icon name="search" size={15} />
-        <span class="hidden md:inline">搜索</span>
-        <kbd
-          id="search-kbd-hint"
-          class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded border border-line bg-canvas text-subtle font-mono text-[11px] leading-tight"
-        >
-          ⌘K
-        </kbd>
-      </button>
-
-      <div
-        class="theme-switcher hidden md:inline-grid grid-cols-3 items-center relative p-[3px] rounded-full border border-line bg-surface/90 shadow-[var(--card-highlight)]"
-        role="group"
-        aria-label="主题模式切换"
-        data-theme-switcher
-        data-theme-ready="false"
-      >
-        <span class="theme-pill-indicator" aria-hidden="true"></span>
-        <button
-          type="button"
-          data-theme-set="system"
-          title="跟随系统"
-          aria-label="跟随系统主题"
-          aria-pressed="false"
-          class="theme-opt relative z-[1] inline-flex items-center justify-center w-[30px] h-[28px] rounded-full text-subtle hover:text-ink transition-colors"
-        >
-          <Icon name="monitor" size={14} />
-        </button>
-        <button
-          type="button"
-          data-theme-set="light"
-          title="浅色模式"
-          aria-label="浅色主题"
-          aria-pressed="false"
-          class="theme-opt relative z-[1] inline-flex items-center justify-center w-[30px] h-[28px] rounded-full text-subtle hover:text-ink transition-colors"
-        >
-          <Icon name="sun" size={14} />
-        </button>
-        <button
-          type="button"
-          data-theme-set="dark"
-          title="深色模式"
-          aria-label="深色主题"
-          aria-pressed="false"
-          class="theme-opt relative z-[1] inline-flex items-center justify-center w-[30px] h-[28px] rounded-full text-subtle hover:text-ink transition-colors"
-        >
-          <Icon name="moon" size={14} />
-        </button>
-      </div>
-
-      <button
-        type="button"
-        id="mobile-menu-btn"
-        aria-label="展开导航菜单"
-        aria-expanded="false"
-        aria-controls="mobile-drawer"
-        class="inline-flex md:hidden items-center justify-center w-9 h-9 rounded-lg border border-line bg-surface/90 text-ink shadow-[var(--card-highlight)] hover:border-accent-border transition-colors"
-      >
-        <Icon name="menu" size={18} />
-      </button>
     </div>
   </div>
 </header>
 
-<div
-  id="mobile-drawer"
-  hidden
-  class:list={[
-    'mobile-drawer md:hidden z-40 border-b border-line shadow-[var(--shadow-popover)]',
-    overlay ? 'fixed inset-x-0 top-16' : 'sticky top-16',
-  ]}
->
-  <nav class="site-container py-3 pb-4 flex flex-col gap-1.5" aria-label="移动端导航">
-    <ReaderLogin />
-    {navLinks.map((item) => (
-      <a
-        href={item.href}
-        aria-current={item.active ? 'page' : undefined}
-        class:list={[
-          'flex items-center justify-between px-3.5 py-2.5 rounded-lg border text-sm transition-colors',
-          item.active
-            ? 'text-accent-ink bg-accent-soft border-accent-border font-semibold shadow-[var(--card-highlight)]'
-            : 'text-muted border-transparent font-medium hover:bg-surface hover:text-ink',
-        ]}
-      >
-        <span>{item.label}</span>
-        <span class="font-mono text-xs opacity-75">{item.num}</span>
-      </a>
-    ))}
-
-    <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-accent-ink hover:bg-accent-soft"><Icon name="edit" size={15} />写文章</a>
-
-    <div class="mt-2 pt-3 border-t border-line flex items-center justify-between gap-3 text-[13px] text-subtle">
-      <span>
-        外观主题：
-        <strong id="mobile-theme-label" class="text-ink font-semibold">
-          跟随系统
-        </strong>
-      </span>
-      <div
-        class="theme-switcher inline-grid grid-cols-3 items-center relative p-[3px] rounded-full border border-line bg-surface"
-        role="group"
-        aria-label="移动端主题切换"
-        data-theme-switcher
-        data-theme-ready="false"
-      >
-        <span class="theme-pill-indicator" aria-hidden="true"></span>
-        <button
-          type="button"
-          data-theme-set="system"
-          title="跟随系统"
-          aria-label="跟随系统主题"
-          aria-pressed="false"
-          class="theme-opt relative z-[1] inline-flex items-center justify-center w-7 h-7 rounded-full text-subtle hover:text-ink transition-colors"
-        >
-          <Icon name="monitor" size={14} />
-        </button>
-        <button
-          type="button"
-          data-theme-set="light"
-          title="浅色模式"
-          aria-label="浅色主题"
-          aria-pressed="false"
-          class="theme-opt relative z-[1] inline-flex items-center justify-center w-7 h-7 rounded-full text-subtle hover:text-ink transition-colors"
-        >
-          <Icon name="sun" size={14} />
-        </button>
-        <button
-          type="button"
-          data-theme-set="dark"
-          title="深色模式"
-          aria-label="深色主题"
-          aria-pressed="false"
-          class="theme-opt relative z-[1] inline-flex items-center justify-center w-7 h-7 rounded-full text-subtle hover:text-ink transition-colors"
-        >
-          <Icon name="moon" size={14} />
-        </button>
-      </div>
-    </div>
-  </nav>
-</div>
-
 <style>
+  /* The header is a transparent strip; only the floating glass capsule is solid to the pointer. */
+  .site-header {
+    pointer-events: none;
+  }
+
+  .site-header-bar {
+    pointer-events: auto;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background-color: var(--header-bg);
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 1px var(--glass-edge),
+      var(--shadow-sm);
+    transition:
+      background-color 200ms ease,
+      box-shadow 240ms var(--ease-out-expo);
+  }
+
+  .site-header[data-scrolled='true'] .site-header-bar {
+    background-color: var(--header-bg-scrolled);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 1px var(--header-border-scrolled),
+      var(--shadow-nav);
+  }
+
+  .site-header :global(.brand-avatar) {
+    box-shadow:
+      0 0 0 2px var(--glass-border),
+      0 0 0 3px var(--accent-border);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+    background-color: var(--surface);
+  }
+
+  .nav-link[aria-current='page'],
+  .nav-link--owner {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .nav-link[aria-current='page'] {
+    background-color: var(--accent-soft);
+  }
+
+  .icon-btn,
   .snow-control {
-    display: grid;
+    display: inline-grid;
     place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 8px;
-    color: var(--color-muted);
+    border-radius: 999px;
+    color: var(--muted);
     cursor: pointer;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
   }
-  .snow-control:hover { background: var(--color-surface); }
-  .snow-control:has(:focus-visible) { outline: 2px solid var(--color-accent-ink); }
-  .snow-pause-mark { width: 10px; height: 12px; border-inline: 3px solid; }
+
+  .icon-btn:hover,
+  .snow-control:hover {
+    color: var(--ink);
+    background-color: var(--surface);
+  }
+
+  /* Scoped rules outrank the `md:hidden` utility, so the breakpoint lives here. */
+  @media (min-width: 768px) {
+    #mobile-menu-btn {
+      display: none;
+    }
+  }
+
+  .snow-control:has(:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .snow-pause-mark {
+    width: 10px;
+    height: 12px;
+    border-inline: 3px solid;
+  }
+
   input:checked + .snow-pause-mark {
     width: 0;
     border: solid transparent;
     border-width: 6px 0 6px 10px;
     border-left-color: currentColor;
   }
-  @media (prefers-reduced-motion: reduce) { .snow-control { display: none; } }
-  .site-header {
-    background-color: var(--header-bg);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
-    border-bottom: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+
+  .search-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 13px;
     transition:
-      background-color 200ms ease,
-      border-color 200ms ease,
-      box-shadow 200ms ease;
+      color 150ms ease,
+      background-color 150ms ease,
+      border-color 150ms ease;
   }
 
-  .site-header[data-header-overlay='true']:not([data-scrolled='true']) {
-    background-color: color-mix(in srgb, var(--header-bg) 42%, transparent);
-    -webkit-backdrop-filter: blur(8px) saturate(140%);
-    backdrop-filter: blur(8px) saturate(140%);
-    border-bottom-color: color-mix(in srgb, var(--border) 32%, transparent);
+  .search-btn:hover {
+    color: var(--ink);
+    background-color: var(--surface);
   }
 
-  .site-header[data-scrolled='true'] {
-    background-color: var(--header-bg-scrolled);
-    border-bottom-color: var(--header-border-scrolled);
-    box-shadow: var(--shadow-nav);
+  .search-btn-kbd {
+    align-items: center;
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--subtle);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.3;
   }
 
-  .mobile-drawer {
-    background-color: var(--header-bg-scrolled);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
+  @media (min-width: 1024px) {
+    .search-btn {
+      width: auto;
+      padding: 0 8px 0 12px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .search-btn:hover {
+      border-color: var(--accent-border);
+      background-color: var(--surface-hover);
+    }
+  }
+
+  .theme-switcher {
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background-color: var(--surface);
+  }
+
+  .theme-opt {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 28px;
+    border-radius: 999px;
+    color: var(--subtle);
+    transition: color 150ms ease;
+  }
+
+  .theme-opt:hover {
+    color: var(--ink);
   }
 
   .theme-pill-indicator {
@@ -270,9 +349,9 @@ const navLinks = [
     left: 3px;
     width: calc((100% - 6px) / 3);
     border-radius: 9999px;
-    background-color: var(--surface-elevated);
+    background-color: var(--chip-bg-hover);
     border: 1px solid var(--accent-border);
-    box-shadow: var(--card-highlight), var(--shadow-sm);
+    box-shadow: var(--shadow-sm);
     transform: translateX(calc(var(--theme-index, 0) * 100%));
     pointer-events: none;
   }
@@ -303,9 +382,69 @@ const navLinks = [
     color: var(--accent-ink);
   }
 
+  .mobile-drawer {
+    pointer-events: auto;
+    position: absolute;
+    top: 64px;
+    left: 1rem;
+    right: 1rem;
+    padding: 12px;
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    background-color: var(--glass-solid);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 1px var(--glass-edge),
+      var(--shadow-popover);
+  }
+
+  .drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .drawer-link:hover {
+    color: var(--ink);
+    background-color: var(--surface);
+  }
+
+  .drawer-link[aria-current='page'],
+  .drawer-link--owner {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .drawer-link[aria-current='page'] {
+    background-color: var(--accent-soft);
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .snow-control {
+      display: none;
+    }
+
     .theme-switcher[data-theme-ready='true'] .theme-pill-indicator {
       transition: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .site-header-bar,
+    .mobile-drawer {
+      background-color: var(--glass-solid);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
 </style>
