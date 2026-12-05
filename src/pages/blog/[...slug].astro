@@ -56,10 +56,14 @@ interface Props {
 
 const { post, prevPost, nextPost, relatedPosts } = Astro.props;
 const { Content, headings } = await render(post);
-const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+// `footnote-label` is the visually hidden heading that GFM footnotes add at the end.
+const toc = headings.filter((h) => (h.depth === 2 || h.depth === 3) && h.slug !== 'footnote-label');
+const hasToc = toc.length > 0;
 const tone = getCategoryTone(post.data.category);
 const minutes = readMinutes(post);
 const words = wordCount(post);
+// A description that only repeats the title is not worth a lead paragraph.
+const showDescription = post.data.description.trim() !== post.data.title.trim();
 ---
 
 <BaseLayout
@@ -68,207 +72,140 @@ const words = wordCount(post);
   image={post.data.heroImage}
   article={post.data}
 >
-  <nav
-    class="flex flex-wrap items-center gap-1.5 mb-4 text-[13px] text-subtle"
-    aria-label="面包屑导航"
-    data-pagefind-ignore
-  >
-    <a
-      href="/"
-      class="text-muted hover:text-accent-ink hover:underline underline-offset-4 transition-colors"
-    >
-      首页
-    </a>
-    <span class="text-line-strong select-none" aria-hidden="true">
-      /
-    </span>
-    <a
-      href={categoryUrl(post.data.category)}
-      class="text-muted hover:text-accent-ink hover:underline underline-offset-4 transition-colors"
-    >
-      {post.data.category}
-    </a>
-    <span class="text-line-strong select-none" aria-hidden="true">
-      /
-    </span>
-    <span class="text-ink font-medium truncate max-w-[42ch]" aria-current="page">
-      {post.data.title}
-    </span>
-  </nav>
-
-  <article data-pagefind-body>
-    <header
-      id="article-start"
-      tabindex="-1"
-      class="article-header surface-card reveal-item relative overflow-hidden p-5 md:px-7 md:py-7 mb-7"
-    >
-      <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
-        aria-hidden="true"
-      ></div>
-
-      <div class="relative z-[1]">
-        <div
-          class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5"
-          data-pagefind-ignore
-        >
-          <a href={categoryUrl(post.data.category)} class:list={['cat-badge', tone.badgeClass]}>
-            {post.data.category}
-          </a>
-          {post.data.draft && (
-            <span class="px-2.5 py-0.5 rounded-full border border-amber-400/40 bg-amber-500/10 font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-              草稿预览
-            </span>
-          )}
-        </div>
-
-        <h1
-          data-pagefind-meta="title"
-          class="m-0 mb-3 text-[24px] md:text-[31px] font-extrabold leading-[1.28] tracking-[-0.025em] text-ink"
-        >
+  <article data-pagefind-body class:list={['article-layout', hasToc && 'has-toc']}>
+    <div class="article-main min-w-0">
+      <nav
+        class="mb-4 flex flex-wrap items-center gap-1.5 px-1 text-[13px] text-muted"
+        aria-label="面包屑导航"
+        data-pagefind-ignore
+      >
+        <a href="/" class="transition-colors hover:text-accent-ink">
+          首页
+        </a>
+        <span class="select-none opacity-50" aria-hidden="true">
+          /
+        </span>
+        <a href={categoryUrl(post.data.category)} class="transition-colors hover:text-accent-ink">
+          {post.data.category}
+        </a>
+        <span class="select-none opacity-50" aria-hidden="true">
+          /
+        </span>
+        <span class="max-w-[42ch] truncate font-medium text-ink" aria-current="page">
           {post.data.title}
-        </h1>
+        </span>
+      </nav>
 
-        <p
-          data-pagefind-meta="description"
-          class="m-0 mb-5 text-[15.5px] leading-[1.78] text-muted max-w-[70ch]"
-        >
-          {post.data.description}
-        </p>
-
-        <div
-          class="flex flex-wrap items-center gap-x-5 gap-y-2.5 py-3 mb-3.5 border-y border-line/85 text-[13px] text-muted tabular"
-          data-pagefind-ignore
-        >
-          <span class="inline-flex items-center gap-1.5">
-            <Icon name="calendar" size={14} class="text-accent-ink/80" />
-            <span>
-              发布：
-              <time
-                class="font-semibold text-ink font-mono"
-                datetime={post.data.pubDate.toISOString()}
-              >
+      <div class="article-panel glass glass--thick reveal-item">
+        <header id="article-start" tabindex="-1" class="article-header">
+          <div class="article-meta" data-pagefind-ignore>
+            <a href={categoryUrl(post.data.category)} class:list={['cat-badge', tone.badgeClass]}>
+              {post.data.category}
+            </a>
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="calendar" size={14} />
+              <time class="num" datetime={post.data.pubDate.toISOString()}>
                 {formatDate(post.data.pubDate)}
               </time>
             </span>
-          </span>
-
-          {post.data.updatedDate && (
+            {post.data.updatedDate && (
+              <span class="inline-flex items-center gap-1.5">
+                <Icon name="refresh" size={14} />
+                <span>
+                  更新于{' '}
+                  <time class="num" datetime={post.data.updatedDate.toISOString()}>
+                    {formatDate(post.data.updatedDate)}
+                  </time>
+                </span>
+              </span>
+            )}
             <span class="inline-flex items-center gap-1.5">
-              <Icon name="refresh" size={14} class="text-accent-ink/80" />
+              <Icon name="clock" size={14} />
               <span>
-                更新：
-                <time
-                  class="font-semibold text-ink font-mono"
-                  datetime={post.data.updatedDate.toISOString()}
-                >
-                  {formatDate(post.data.updatedDate)}
-                </time>
+                <span class="num">{minutes}</span> 分钟阅读
               </span>
             </span>
-          )}
-
-          <span class="inline-flex items-center gap-1.5">
-            <Icon name="clock" size={14} class="text-accent-ink/80" />
-            <span>
-              预计阅读：<strong class="font-semibold text-ink">{minutes} 分钟</strong>
+            <span class="inline-flex items-center gap-1.5">
+              <Icon name="book" size={14} />
+              <span>
+                约 <span class="num">{words.toLocaleString('zh-CN')}</span> 字
+              </span>
             </span>
-          </span>
-
-          <span class="inline-flex items-center gap-1.5">
-            <Icon name="book" size={14} class="text-accent-ink/80" />
-            <span>
-              字数：
-              <strong class="font-semibold text-ink">约 {words.toLocaleString('zh-CN')} 字</strong>
-            </span>
-          </span>
-        </div>
-
-        {post.data.tags.length > 0 && (
-          <div class="flex flex-wrap gap-1.5" data-pagefind-ignore>
-            {post.data.tags.map((tag) => (
-              <a href={tagUrl(tag)} class="tag-pill">
-                #{tag}
-              </a>
-            ))}
+            {post.data.draft && <span class="article-flag">草稿预览</span>}
           </div>
+
+          <h1 data-pagefind-meta="title" class="article-title">
+            {post.data.title}
+          </h1>
+
+          {showDescription && (
+            <p data-pagefind-meta="description" class="article-lead">
+              {post.data.description}
+            </p>
+          )}
+        </header>
+
+        {post.data.heroImage && (
+          <figure class="article-hero">
+            {typeof post.data.heroImage === 'string' ? (
+              <img
+                class="article-hero-image block max-h-[480px] w-full object-cover"
+                src={post.data.heroImage}
+                alt={post.data.title}
+                loading="eager"
+                decoding="async"
+              />
+            ) : (
+              <Image
+                class="article-hero-image block max-h-[480px] w-full object-cover"
+                src={post.data.heroImage}
+                alt={post.data.title}
+                width={1120}
+                format="webp"
+                loading="eager"
+              />
+            )}
+          </figure>
         )}
-      </div>
-    </header>
 
-    {post.data.heroImage && (
-      <figure class="surface-card mb-7 overflow-hidden">
-        {typeof post.data.heroImage === 'string' ? (
-          <img
-            class="article-hero-image block w-full max-h-[480px] object-cover"
-            src={post.data.heroImage}
-            alt={post.data.title}
-            loading="eager"
-            decoding="async"
-          />
-        ) : (
-          <Image
-            class="article-hero-image block w-full max-h-[480px] object-cover"
-            src={post.data.heroImage}
-            alt={post.data.title}
-            width={1120}
-            format="webp"
-            loading="eager"
-          />
+        {hasToc && (
+          <details id="inline-mobile-toc" class="mb-7 lg:hidden" data-pagefind-ignore>
+            <summary class="flex cursor-pointer select-none list-none items-center justify-between px-4 py-3 text-[14px] font-semibold text-ink">
+              <span>本文目录</span>
+              <Icon
+                name="chevron-down"
+                size={16}
+                class="mobile-toc-chevron text-subtle transition-transform duration-200"
+              />
+            </summary>
+            <nav class="border-t border-line px-4 pb-3.5 pt-2.5" aria-label="文章目录">
+              <ul class="m-0 list-none border-l border-line p-0">
+                {toc.map((heading) => (
+                  <li>
+                    <a
+                      href={`#${heading.slug}`}
+                      data-toc-link={heading.slug}
+                      class:list={[
+                        'toc-link -ml-px block rounded-r-md border-l-2 border-transparent py-1.5 pr-2 transition-colors',
+                        heading.depth === 3
+                          ? 'pl-[22px] text-[13px] text-subtle'
+                          : 'pl-3 text-[13.5px] text-muted',
+                      ]}
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </details>
         )}
-      </figure>
-    )}
 
-    {toc.length > 0 && (
-      <details
-        id="inline-mobile-toc"
-        class="surface-card lg:hidden mb-6 overflow-hidden"
-        data-pagefind-ignore
-      >
-        <summary class="list-none flex items-center justify-between px-4 py-3 text-[13.5px] font-semibold text-ink cursor-pointer select-none">
-          <span class="inline-flex items-center gap-2">
-            <span class="section-index">TOC</span>
-            <span>本文目录</span>
-          </span>
-          <Icon
-            name="chevron-down"
-            size={16}
-            class="mobile-toc-chevron text-subtle transition-transform duration-200"
-          />
-        </summary>
-        <nav class="px-4 pb-3.5 pt-2 border-t border-line" aria-label="文章目录">
-          <ul class="list-none m-0 p-0 border-l border-line">
-            {toc.map((heading) => (
-              <li>
-                <a
-                  href={`#${heading.slug}`}
-                  data-toc-link={heading.slug}
-                  class:list={[
-                    'toc-link block py-1.5 pr-2 -ml-px border-l-2 border-transparent rounded-r-md transition-colors',
-                    heading.depth === 3
-                      ? 'pl-[22px] text-[12.5px] text-subtle'
-                      : 'pl-3 text-[13px] text-muted',
-                  ]}
-                >
-                  {heading.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </details>
-    )}
-
-    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_260px] gap-8 lg:gap-10 items-start">
-      <div class="min-w-0">
         <div class="prose" id="article-body">
           <Content />
         </div>
 
-        <footer
-          class="mt-9 pt-5 border-t border-line flex flex-wrap items-center justify-between gap-3"
-          data-pagefind-ignore
-        >
+        <footer class="article-footer" data-pagefind-ignore>
           <div class="flex flex-wrap items-center gap-1.5">
             {post.data.tags.map((tag) => (
               <a href={tagUrl(tag)} class="tag-pill">
@@ -277,201 +214,153 @@ const words = wordCount(post);
             ))}
           </div>
 
-          <button
-            type="button"
-            data-copy-link
-            class="copy-link-btn inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-line bg-elevated text-xs font-semibold text-muted shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
-          >
+          <button type="button" data-copy-link class="copy-link-btn chip chip--sm">
             <Icon name="copy" size={13} class="copy-link-icon-default" />
             <Icon name="check" size={13} class="copy-link-icon-done" />
             <span data-copy-link-label>复制文章链接</span>
           </button>
         </footer>
+      </div>
 
-        {(prevPost || nextPost) && (
-          <nav
-            class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-7 pt-6 border-t border-line"
-            aria-label="上下篇文章"
-            data-pagefind-ignore
-          >
-            {prevPost ? (
-              <a
-                href={postUrl(prevPost.id)}
-                class="group surface-card-interactive flex flex-col gap-1.5 p-4 md:px-5 text-left"
-              >
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle">
-                  <Icon
-                    name="arrow-left"
-                    size={13}
-                    class="transition-transform duration-200 ease-out group-hover:-translate-x-1"
-                  />
-                  <span>上一篇 · {prevPost.data.category}</span>
-                </span>
-                <span class="text-[14.5px] font-semibold text-ink leading-[1.45] group-hover:text-accent-ink transition-colors">
-                  {prevPost.data.title}
-                </span>
-              </a>
-            ) : (
-              <div class="hidden sm:block" aria-hidden="true"></div>
-            )}
+      {(prevPost || nextPost) && (
+        <nav
+          class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2"
+          aria-label="上下篇文章"
+          data-pagefind-ignore
+        >
+          {prevPost ? (
+            <a href={postUrl(prevPost.id)} class="post-nav-card glass glass--interactive group">
+              <span class="post-nav-label">
+                <Icon
+                  name="arrow-left"
+                  size={13}
+                  class="transition-transform duration-200 ease-out group-hover:-translate-x-1"
+                />
+                <span>上一篇</span>
+              </span>
+              <span class="post-nav-title">{prevPost.data.title}</span>
+            </a>
+          ) : (
+            <div class="hidden sm:block" aria-hidden="true"></div>
+          )}
 
-            {nextPost && (
-              <a
-                href={postUrl(nextPost.id)}
-                class="group surface-card-interactive flex flex-col gap-1.5 p-4 md:px-5 text-left sm:text-right sm:items-end"
-              >
-                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-subtle">
-                  <span>{nextPost.data.category} · 下一篇</span>
-                  <Icon
-                    name="arrow"
-                    size={13}
-                    class="transition-transform duration-200 ease-out group-hover:translate-x-1"
-                  />
-                </span>
-                <span class="text-[14.5px] font-semibold text-ink leading-[1.45] group-hover:text-accent-ink transition-colors">
-                  {nextPost.data.title}
-                </span>
-              </a>
-            )}
-          </nav>
-        )}
-
-        {relatedPosts.length > 0 && (
-          <section
-            class="mt-9 pt-6 border-t border-line"
-            aria-labelledby="related-posts-title"
-            data-pagefind-ignore
-          >
-            <div class="section-bar">
-              <h2
-                id="related-posts-title"
-                class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
-              >
-                <span class="section-index">REL</span>
-                <span>相关阅读</span>
-              </h2>
-              <a
-                href="/blog/"
-                class="group inline-flex items-center gap-1 text-xs font-medium text-accent-ink hover:text-accent-hover transition-colors"
-              >
-                <span>更多文章</span>
+          {nextPost && (
+            <a
+              href={postUrl(nextPost.id)}
+              class="post-nav-card glass glass--interactive group sm:items-end sm:text-right"
+            >
+              <span class="post-nav-label">
+                <span>下一篇</span>
                 <Icon
                   name="arrow"
                   size={13}
                   class="transition-transform duration-200 ease-out group-hover:translate-x-1"
                 />
-              </a>
-            </div>
+              </span>
+              <span class="post-nav-title">{nextPost.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 stagger-enter">
+      {relatedPosts.length > 0 && (
+        <section class="mt-9" aria-labelledby="related-posts-title" data-pagefind-ignore>
+          <div class="mb-3 flex items-end justify-between gap-3 px-1">
+            <h2 id="related-posts-title" class="section-title">
+              相关阅读
+            </h2>
+            <a href="/blog/" class="link-arrow">
+              更多文章 <Icon name="arrow" size={14} />
+            </a>
+          </div>
+
+          <div class="glass overflow-hidden">
+            <ul class="row-list">
               {relatedPosts.map((rel) => {
                 const relTone = getCategoryTone(rel.data.category);
                 return (
-                  <a
-                    href={postUrl(rel.id)}
-                    class="group surface-card-interactive flex flex-col justify-between gap-2.5 p-4"
-                  >
-                    <div class="space-y-2">
+                  <li>
+                    <a href={postUrl(rel.id)} class="related-row group">
+                      <time
+                        class="num text-[12.5px] text-subtle"
+                        datetime={rel.data.pubDate.toISOString()}
+                      >
+                        {formatDate(rel.data.pubDate)}
+                      </time>
+                      <span class="related-row-title">{rel.data.title}</span>
                       <span class:list={['cat-badge', relTone.badgeClass]}>
                         {rel.data.category}
                       </span>
-                      <h3 class="m-0 text-sm font-bold leading-snug text-ink group-hover:text-accent-ink transition-colors">
-                        {rel.data.title}
-                      </h3>
-                    </div>
-                    <time
-                      class="font-mono text-xs text-subtle tabular"
-                      datetime={rel.data.pubDate.toISOString()}
-                    >
-                      {formatDate(rel.data.pubDate)}
-                    </time>
-                  </a>
+                    </a>
+                  </li>
                 );
               })}
-            </div>
-          </section>
-        )}
+            </ul>
+          </div>
+        </section>
+      )}
 
-        <OwnerEditLink slug={post.id} />
-        <Comments slug={post.id} />
-      </div>
+      <OwnerEditLink slug={post.id} />
+      <Comments slug={post.id} />
+    </div>
 
+    {hasToc && (
       <aside
-        class="hidden lg:block sticky top-[88px] min-w-0"
+        class="sticky top-[88px] hidden min-w-0 lg:block"
         aria-label="文章目录"
         data-pagefind-ignore
       >
-        <div class="desktop-toc surface-card p-4 pb-3.5" data-toc-ready="false">
-          <div class="flex items-center justify-between gap-2 mb-2.5">
-            <span class="inline-flex items-center gap-2 text-[12.5px] font-bold text-ink">
-              <span class="section-index">TOC</span>
-              <span>本文目录</span>
-            </span>
-            <span
-              id="toc-progress-pct"
-              class="inline-flex items-center px-2 py-0.5 rounded-full border border-accent-border bg-accent-soft font-mono text-[11px] font-semibold text-accent-ink tabular shadow-[var(--card-highlight)]"
-            >
+        <div class="desktop-toc glass p-4" data-toc-ready="false">
+          <div class="mb-2.5 flex items-center justify-between gap-2">
+            <span class="panel-title">目录</span>
+            <span id="toc-progress-pct" class="num text-[11.5px] font-semibold text-accent-ink">
               0%
             </span>
           </div>
 
-          <div
-            class="h-[3px] w-full rounded-full bg-surface overflow-hidden mb-3.5 border border-line/60"
-            aria-hidden="true"
-          >
-            <div
-              id="toc-progress-bar"
-              class="h-full w-full rounded-full bg-gradient-to-r from-accent to-accent-hover origin-left scale-x-0 transition-transform duration-150 ease-out"
-            ></div>
+          <div class="toc-progress-track" aria-hidden="true">
+            <div id="toc-progress-bar" class="toc-progress-bar"></div>
           </div>
 
-          {toc.length > 0 ? (
-            <nav
-              id="desktop-toc-nav"
-              class="max-h-[calc(100vh-268px)] overflow-y-auto pr-0.5"
-              aria-label="本文目录导航"
-            >
-              <div class="relative">
-                <span
-                  id="toc-active-indicator"
-                  class="toc-active-indicator"
-                  aria-hidden="true"
-                ></span>
-                <ul id="desktop-toc-list" class="list-none m-0 p-0 border-l border-line">
-                  {toc.map((heading) => (
-                    <li>
-                      <a
-                        href={`#${heading.slug}`}
-                        data-toc-link={heading.slug}
-                        class:list={[
-                          'toc-link block py-1.5 pr-2.5 rounded-r-md leading-[1.45] transition-colors hover:text-ink hover:bg-surface',
-                          heading.depth === 3
-                            ? 'pl-[22px] text-[12.5px] text-subtle'
-                            : 'pl-3 text-[13px] text-muted',
-                        ]}
-                      >
-                        {heading.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </nav>
-          ) : (
-            <p class="m-0 py-2 text-xs text-subtle">本文无章节目录。</p>
-          )}
-
-          <button
-            type="button"
-            id="toc-back-to-top"
-            class="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg border border-line bg-surface/80 text-xs font-medium text-muted shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-all duration-150"
+          <nav
+            id="desktop-toc-nav"
+            class="max-h-[calc(100vh-260px)] overflow-y-auto pr-0.5"
+            aria-label="本文目录导航"
           >
+            <div class="relative">
+              <span
+                id="toc-active-indicator"
+                class="toc-active-indicator"
+                aria-hidden="true"
+              ></span>
+              <ul id="desktop-toc-list" class="m-0 list-none border-l border-line p-0">
+                {toc.map((heading) => (
+                  <li>
+                    <a
+                      href={`#${heading.slug}`}
+                      data-toc-link={heading.slug}
+                      class:list={[
+                        'toc-link block rounded-r-lg py-1.5 pr-2.5 leading-[1.45] transition-colors hover:bg-surface hover:text-ink',
+                        heading.depth === 3
+                          ? 'pl-[22px] text-[12.5px] text-subtle'
+                          : 'pl-3 text-[13px] text-muted',
+                      ]}
+                    >
+                      {heading.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </nav>
+
+          <button type="button" id="toc-back-to-top" class="chip chip--sm mt-3.5 w-full">
             <Icon name="arrow-up" size={13} />
             <span>返回顶部</span>
           </button>
         </div>
       </aside>
-    </div>
+    )}
   </article>
 
   <ReadingTools headings={toc} />
@@ -479,15 +368,109 @@ const words = wordCount(post);
 </BaseLayout>
 
 <style>
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+
+  @media (min-width: 1024px) {
+    .article-layout.has-toc {
+      grid-template-columns: minmax(0, 1fr) 232px;
+    }
+
+    /* Without a table of contents the reading column centres itself. */
+    .article-layout:not(.has-toc) .article-main {
+      width: 100%;
+      max-width: 820px;
+      margin-inline: auto;
+    }
+  }
+
+  .article-panel {
+    padding: 24px 20px 22px;
+  }
+
+  @media (min-width: 768px) {
+    .article-panel {
+      padding: 44px 48px 36px;
+    }
+  }
+
   .article-header {
-    background:
-      radial-gradient(
-        ellipse 60% 88% at 92% 12%,
-        var(--sky-glow-primary) 0%,
-        var(--sky-glow-secondary) 52%,
-        transparent 80%
-      ),
-      var(--surface-elevated);
+    margin-bottom: 28px;
+    padding-bottom: 26px;
+    border-bottom: 1px solid var(--border);
+    outline: none;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    margin-bottom: 18px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .article-meta :global(svg) {
+    color: var(--accent);
+    opacity: 0.85;
+  }
+
+  .article-flag {
+    padding: 1px 9px;
+    border: 1px solid var(--callout-warning-ring);
+    border-radius: 999px;
+    background-color: var(--callout-warning-bg);
+    color: var(--callout-warning-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .article-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(27px, 4.6vw, 40px);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .article-lead {
+    margin: 16px 0 0;
+    font-size: 16.5px;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+
+  .article-hero {
+    margin: 0 0 28px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+  }
+
+  .article-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  #inline-mobile-toc {
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background-color: var(--surface);
+    overflow: hidden;
   }
 
   #inline-mobile-toc summary::-webkit-details-marker {
@@ -511,6 +494,23 @@ const words = wordCount(post);
     font-weight: 600;
   }
 
+  .toc-progress-track {
+    height: 3px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background-color: var(--surface-hover);
+  }
+
+  .toc-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-hover));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 150ms ease-out;
+  }
+
   .toc-active-indicator {
     position: absolute;
     left: 0;
@@ -519,7 +519,7 @@ const words = wordCount(post);
     height: 18px;
     border-radius: 999px;
     background-color: var(--accent);
-    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent);
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
     opacity: 0;
     pointer-events: none;
     transform: translateY(0);
@@ -551,8 +551,76 @@ const words = wordCount(post);
     display: inline-block;
   }
 
+  .post-nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px 22px;
+    border-radius: 18px;
+  }
+
+  .post-nav-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--subtle);
+  }
+
+  .post-nav-title {
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+    transition: color 180ms ease;
+  }
+
+  .post-nav-card:hover .post-nav-title {
+    color: var(--accent-ink);
+  }
+
+  .related-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 6px 18px;
+    padding: 14px 20px;
+    transition: background-color 180ms ease;
+  }
+
+  .related-row:hover {
+    background-color: var(--surface);
+  }
+
+  .related-row :global(.cat-badge) {
+    justify-self: start;
+  }
+
+  .related-row-title {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+    transition: color 180ms ease;
+  }
+
+  .related-row:hover .related-row-title {
+    color: var(--accent-ink);
+  }
+
+  @media (min-width: 640px) {
+    .related-row {
+      grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+      padding: 14px 24px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .desktop-toc[data-toc-ready='true'] .toc-active-indicator {
+    .desktop-toc[data-toc-ready='true'] .toc-active-indicator,
+    .toc-progress-bar {
       transition: none;
     }
   }

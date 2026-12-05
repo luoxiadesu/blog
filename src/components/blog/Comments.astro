@@ -10,46 +10,74 @@ const endpoint = commentsOrigin + '/comments';
 
 <article-comments
   id="comments"
-  class="block mt-9 scroll-mt-20 border-t border-line pt-5"
+  class="glass mt-8 block scroll-mt-24 p-5 md:p-7"
   data-url={endpoint}
   data-post={slug}
   data-pagefind-ignore
 >
-  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-    <h2 class="m-0 text-xl font-bold text-ink">文章评论</h2>
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="section-title">文章评论</h2>
     <ReaderLogin />
   </div>
-  <p data-guest class="text-sm text-muted">登录 GitHub 后即可发表评论。</p>
-  <form hidden class="grid gap-3 rounded-lg border border-line bg-surface p-4 sm:p-5">
-    <label class="grid gap-2 text-sm font-semibold text-ink">
-      留言
+  <p data-guest class="m-0 text-sm text-muted">登录 GitHub 后即可发表评论。</p>
+  <form hidden class="grid gap-3">
+    <label class="grid gap-2">
+      <span class="sr-only">留言</span>
       <textarea
         name="body"
         required
         maxlength="1000"
         rows="3"
-        class="resize-y rounded-md border border-line bg-canvas px-3 py-2 font-normal"
+        placeholder="写下你的想法…"
+        class="comment-input"
       ></textarea>
     </label>
     <div class="flex items-center justify-between gap-3">
-      <span data-count class="text-xs tabular-nums text-muted">
+      <span data-count class="num text-xs text-subtle">
         0 / 1000
       </span>
-      <button
-        class="rounded-md bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50"
-        type="submit"
-      >
+      <button class="btn-primary" type="submit">
         发表评论
       </button>
     </div>
   </form>
   <p role="status" class="my-3 text-sm text-muted"></p>
-  <ul class="list-none divide-y divide-line p-0"></ul>
-  <button type="button" data-more hidden class="text-sm text-accent-ink">
+  <ul class="m-0 list-none divide-y divide-line p-0"></ul>
+  <button type="button" data-more hidden class="chip chip--sm mt-2">
     加载更多
   </button>
   <noscript>请开启 JavaScript 查看和发表留言。</noscript>
 </article-comments>
+
+<style>
+  .comment-input {
+    width: 100%;
+    min-height: 92px;
+    resize: vertical;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    background-color: var(--chip-bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .comment-input::placeholder {
+    color: var(--subtle);
+  }
+
+  .comment-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background-color: var(--chip-bg-hover);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+</style>
 <script>
   import { readerSession, logoutReader } from '../../lib/reader';
   interface Comment {
@@ -127,14 +155,14 @@ const endpoint = commentsOrigin + '/comments';
         const entry = document.createElement('div');
         entry.className = 'min-w-0 flex-1';
         const date = document.createElement('time');
-        date.className = 'ml-2 text-xs text-muted';
+        date.className = 'num ml-2 text-xs text-subtle';
         date.dateTime = c.created;
         date.textContent = new Date(c.created).toLocaleDateString('zh-CN');
         const meta = document.createElement('strong');
-        meta.className = 'text-sm';
+        meta.className = 'text-sm font-semibold text-ink';
         meta.textContent = c.github_login ? c.name + ' · @' + c.github_login : c.name + ' · 访客';
         const body = document.createElement('p');
-        body.className = 'whitespace-pre-wrap break-words';
+        body.className = 'mt-1 mb-0 whitespace-pre-wrap break-words text-[15px] leading-7 text-ink';
         body.textContent = c.body;
         entry.append(meta, date, body);
         item.append(avatar, entry);

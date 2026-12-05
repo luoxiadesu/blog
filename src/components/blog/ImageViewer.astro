@@ -235,11 +235,14 @@ import Icon from '../ui/Icon.astro';
     max-height: calc(100dvh - 36px);
     margin: auto;
     padding: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 16px;
-    background-color: var(--surface-elevated);
+    border: 1px solid var(--glass-border);
+    border-radius: 22px;
+    background-color: var(--glass-solid);
     color: var(--ink);
-    box-shadow: var(--card-highlight), var(--shadow-lg);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 1px var(--glass-edge),
+      var(--shadow-lg);
     overflow: hidden;
   }
 
@@ -251,8 +254,8 @@ import Icon from '../ui/Icon.astro';
 
   #image-viewer::backdrop {
     background-color: var(--modal-backdrop);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 
   .viewer-shell {
@@ -270,8 +273,6 @@ import Icon from '../ui/Icon.astro';
     gap: 10px 12px;
     padding: 12px 16px;
     border-bottom: 1px solid var(--border);
-    background-color: var(--surface);
-    box-shadow: var(--card-highlight);
   }
 
   .viewer-caption {

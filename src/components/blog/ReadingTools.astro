@@ -12,7 +12,12 @@ const { headings } = Astro.props;
   <span class="reading-progress__bar"></span>
 </div>
 
-<nav class="reading-tools lg:hidden" data-reading-tools hidden aria-label="移动端阅读工具">
+<nav
+  class:list={['reading-tools', headings.length === 0 && 'reading-tools--always']}
+  data-reading-tools
+  hidden
+  aria-label="阅读工具"
+>
   {headings.length > 0 && (
     <button
       type="button"
@@ -38,19 +43,16 @@ const { headings } = Astro.props;
 
 {headings.length > 0 && (
   <dialog id="reading-toc" aria-labelledby="reading-toc-title">
-    <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-line bg-surface">
-      <div class="flex items-center gap-2">
-        <span class="section-index">TOC</span>
-        <h2 id="reading-toc-title" class="m-0 text-[15px] font-bold text-ink">
-          本文目录
-        </h2>
-      </div>
+    <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+      <h2 id="reading-toc-title" class="section-title !text-[17px]">
+        本文目录
+      </h2>
       <button
         type="button"
         data-reading-toc-close
         aria-label="关闭目录"
         autofocus
-        class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-line bg-elevated text-muted shadow-[var(--card-highlight)] hover:text-ink hover:border-line-strong transition-colors"
+        class="inline-flex size-8 items-center justify-center rounded-full border border-line bg-surface text-muted transition-colors hover:border-line-strong hover:text-ink"
       >
         <Icon name="close" size={16} />
       </button>
@@ -64,7 +66,7 @@ const { headings } = Astro.props;
               href={`#${heading.slug}`}
               data-mobile-toc-link={heading.slug}
               class:list={[
-                'block py-2.5 pr-3 rounded-lg text-sm leading-snug transition-colors hover:bg-surface hover:text-accent-ink',
+                'block rounded-xl py-2.5 pr-3 text-sm leading-snug transition-colors hover:bg-surface hover:text-accent-ink',
                 heading.depth === 3 ? 'pl-7 text-[13px] text-subtle' : 'pl-3 font-medium text-ink',
               ]}
             >
@@ -255,16 +257,20 @@ const { headings } = Astro.props;
     align-items: center;
     gap: 2px;
     padding: 3px;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--glass-border);
     border-radius: 999px;
     background-color: var(--header-bg-scrolled);
-    -webkit-backdrop-filter: blur(14px) saturate(160%);
-    backdrop-filter: blur(14px) saturate(160%);
-    box-shadow: var(--card-highlight), var(--shadow-popover);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+    backdrop-filter: blur(18px) saturate(170%);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 1px var(--glass-edge),
+      var(--shadow-popover);
   }
 
+  /* Desktop readers use the sidebar instead; posts without headings keep the back-to-top button. */
   @media (min-width: 1024px) {
-    .reading-tools {
+    .reading-tools:not(.reading-tools--always) {
       display: none !important;
     }
   }
@@ -288,12 +294,17 @@ const { headings } = Astro.props;
     width: min(100%, 520px);
     max-width: 100%;
     max-height: 70dvh;
-    border: 1px solid var(--border-strong);
+    border: 1px solid var(--glass-border);
     border-bottom: 0;
-    border-radius: 16px 16px 0 0;
-    background-color: var(--surface-elevated);
+    border-radius: 24px 24px 0 0;
+    background-color: var(--glass-solid);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
     color: var(--ink);
-    box-shadow: var(--card-highlight), var(--shadow-lg);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 1px var(--glass-edge),
+      var(--shadow-lg);
     overflow: hidden;
     overscroll-behavior: contain;
   }
@@ -304,8 +315,8 @@ const { headings } = Astro.props;
 
   #reading-toc::backdrop {
     background-color: var(--modal-backdrop);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
   }
 
   #reading-toc a.is-active {

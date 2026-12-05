@@ -14,17 +14,14 @@ const { slug } = Astro.props;
   hidden
   aria-label="站点所有者快捷入口"
   data-pagefind-ignore
-  class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-line-strong bg-surface/60 px-4 py-3.5"
+  class="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-dashed border-line-strong bg-surface px-5 py-3.5"
 >
   <span class="inline-flex items-center gap-2 text-[13px] text-muted">
     <Icon name="edit" size={14} class="text-accent-ink" />
     <span>这篇文章可以继续打磨</span>
-    <span class="hidden sm:inline text-subtle">· 仅站点所有者可见</span>
+    <span class="hidden text-subtle sm:inline">· 仅站点所有者可见</span>
   </span>
-  <a
-    href={`/editor/?post=${encodeURIComponent(slug)}`}
-    class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
-  >
+  <a href={`/editor/?post=${encodeURIComponent(slug)}`} class="chip chip--sm">
     <Icon name="edit" size={13} />
     <span>在编辑器中打开</span>
   </a>

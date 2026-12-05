@@ -23,85 +23,51 @@ const categories = getCategories(posts);
 const tags = getTags(posts);
 ---
 
-<section class="space-y-6" data-timeline-root>
-  <header class="timeline-header surface-card reveal-item relative overflow-hidden p-5 md:px-7 md:py-6">
-    <div
-      class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
-      aria-hidden="true"
-    ></div>
-
-    <div class="relative z-[1] flex flex-wrap items-end justify-between gap-4">
-      <div class="min-w-0">
-        <span class="inline-flex items-center gap-1.5 mb-2 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase text-accent-ink">
-          TIMELINE · 时间脉络
-        </span>
-        <h1 class="m-0 mb-1.5 text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] leading-[1.25] text-ink">
-          归档与时间线
-        </h1>
-        <p class="m-0 text-sm leading-relaxed text-muted max-w-[62ch]">
-          按年份与分类梳理全部文章，支持即时分类筛选与视图切换。
-        </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-        <span
-          class="inline-flex items-center h-[34px] px-3 rounded-lg border border-line bg-surface font-mono tabular text-[12.5px] font-medium text-muted shadow-[var(--card-highlight)]"
-          data-timeline-total
-          data-total-all={posts.length}
-        >
+<section class="flex flex-col gap-6" data-timeline-root>
+  <header class="page-head reveal-item">
+    <div class="min-w-0">
+      <h1 class="page-title">归档</h1>
+      <p class="page-desc">
+        <span data-timeline-total data-total-all={posts.length}>
           共 {posts.length} 篇文章
         </span>
-        <a
-          href="/blog/"
-          class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-[13px] font-medium text-muted shadow-[var(--card-highlight)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
-        >
-          <Icon name="book" size={14} />
-          <span>文章列表</span>
-        </a>
-      </div>
+        ，按年份排成一条时间线。
+      </p>
     </div>
+    <a href="/blog/" class="link-arrow">
+      <Icon name="book" size={15} />
+      按列表查看
+    </a>
   </header>
 
   {posts.length > 0 && (
     <div class="flex flex-wrap items-center justify-between gap-3">
       <nav class="flex flex-wrap items-center gap-2" aria-label="按分类筛选时间线">
-        <a
-          href="/archive/"
-          data-timeline-filter="all"
-          aria-current="page"
-          class="timeline-filter-pill is-active inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-lg border border-line bg-elevated text-muted text-[13.5px] font-medium shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-surface hover:text-ink transition-all duration-150"
-        >
+        <a href="/archive/" data-timeline-filter="all" aria-current="page" class="chip is-active">
           <span>全部</span>
-          <span class="font-mono text-[11.5px] opacity-85 tabular">{posts.length}</span>
+          <span class="chip-count">{posts.length}</span>
         </a>
         {categories.map((cat) => {
           const tone = getCategoryTone(cat.name);
           return (
-            <a
-              href={cat.url}
-              data-timeline-filter={cat.name}
-              class="timeline-filter-pill inline-flex items-center gap-1.5 h-[34px] px-3.5 rounded-lg border border-line bg-elevated text-muted text-[13.5px] font-medium shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-surface hover:text-ink transition-all duration-150"
-            >
+            <a href={cat.url} data-timeline-filter={cat.name} class="chip">
               <span
-                class:list={['timeline-filter-dot w-2 h-2 rounded-full shrink-0', tone.dotClass]}
+                class:list={['timeline-filter-dot size-2 shrink-0 rounded-full', tone.dotClass]}
                 aria-hidden="true"
               />
               <span>{cat.name}</span>
-              <span class="font-mono text-[11.5px] opacity-85 tabular">{cat.count}</span>
+              <span class="chip-count">{cat.count}</span>
             </a>
           );
         })}
       </nav>
 
-      <div
-        class="inline-flex items-center p-[3px] gap-0.5 rounded-lg border border-line bg-surface shadow-[var(--card-highlight)]"
-        role="group"
-        aria-label="归档显示模式"
-      >
+      <div class="timeline-modes" role="group" aria-label="归档显示模式">
         <button
           type="button"
           data-timeline-mode="timeline"
           aria-pressed="true"
-          class="timeline-mode-btn is-active px-3 py-1 rounded-md text-[12.5px] font-medium text-subtle hover:text-ink transition-all duration-150"
+          class="timeline-mode-btn is-active"
         >
           时间线
         </button>
@@ -109,7 +75,7 @@ const tags = getTags(posts);
           type="button"
           data-timeline-mode="compact"
           aria-pressed="false"
-          class="timeline-mode-btn px-3 py-1 rounded-md text-[12.5px] font-medium text-subtle hover:text-ink transition-all duration-150"
+          class="timeline-mode-btn"
         >
           紧凑列表
         </button>
@@ -117,10 +83,10 @@ const tags = getTags(posts);
     </div>
   )}
 
-  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-6 lg:gap-8 items-start">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
     <div class="min-w-0">
       {yearGroups.length > 0 ? (
-        <div class="space-y-8" data-timeline-years>
+        <div class="flex flex-col gap-9" data-timeline-years>
           {yearGroups.map((group) => (
             <section
               id={`year-${group.year}`}
@@ -128,120 +94,96 @@ const tags = getTags(posts);
               data-year-group={group.year}
               aria-labelledby={`year-heading-${group.year}`}
             >
-              <div class="flex items-center justify-between pb-3 mb-4 border-b border-line">
-                <h2
-                  id={`year-heading-${group.year}`}
-                  class="m-0 inline-flex items-center gap-2.5 font-mono text-[22px] font-extrabold tracking-[-0.02em] text-ink tabular"
-                >
-                  <span
-                    class="inline-block w-2.5 h-2.5 rounded-full bg-accent ring-4 ring-accent-soft shrink-0"
-                    aria-hidden="true"
-                  ></span>
-                  <a href={`#year-${group.year}`} class="hover:text-accent-ink transition-colors">
-                    {group.year}
-                  </a>
+              <div class="mb-3 flex items-baseline justify-between gap-3 px-1">
+                <h2 id={`year-heading-${group.year}`} class="timeline-year">
+                  <a href={`#year-${group.year}`}>{group.year}</a>
                 </h2>
-                <span class="px-2.5 py-0.5 rounded-full border border-line bg-surface font-mono text-[12px] font-medium text-subtle tabular shadow-[var(--card-highlight)]">
-                  <span data-year-count>{group.posts.length}</span> 篇
+                <span class="text-[13px] text-muted">
+                  <span class="num" data-year-count>
+                    {group.posts.length}
+                  </span>{' '}
+                  篇
                 </span>
               </div>
 
-              <ol class="timeline-list list-none m-0 stagger-enter" data-timeline-list>
-                {group.posts.map((post) => {
-                  const tone = getCategoryTone(post.data.category);
-                  const minutes = readMinutes(post);
-                  return (
-                    <li
-                      class="timeline-item group surface-card-interactive relative grid grid-cols-1 md:grid-cols-[62px_minmax(0,1fr)_auto] gap-1.5 md:gap-4 items-start md:items-center px-4 py-3.5 md:px-5 md:py-4"
-                      data-timeline-item
-                      data-post-cat={post.data.category}
-                    >
-                      <time
-                        class="font-mono text-[13px] font-medium text-subtle group-hover:text-accent-ink whitespace-nowrap tabular transition-colors"
-                        datetime={post.data.pubDate.toISOString()}
+              <div class="glass reveal-item overflow-hidden">
+                <ol class="timeline-list" data-timeline-list>
+                  {group.posts.map((post) => {
+                    const tone = getCategoryTone(post.data.category);
+                    return (
+                      <li
+                        class="timeline-item group"
+                        data-timeline-item
+                        data-post-cat={post.data.category}
                       >
-                        {formatMonthDay(post.data.pubDate)}
-                      </time>
-
-                      <div class="min-w-0">
-                        <a
-                          href={postUrl(post.id)}
-                          class="timeline-item-title block text-[15.5px] font-semibold leading-[1.45] text-ink group-hover:text-accent-ink transition-colors after:content-[''] after:absolute after:inset-0 focus-visible:outline-none focus-visible:underline focus-visible:underline-offset-4"
+                        <time
+                          class="timeline-item-date num"
+                          datetime={post.data.pubDate.toISOString()}
                         >
-                          {post.data.title}
-                        </a>
-                        {post.data.tags.length > 0 && (
-                          <div class="timeline-item-tags mt-1.5 flex flex-wrap gap-x-2.5 gap-y-0.5 text-xs text-subtle relative z-10">
-                            {post.data.tags.map((tag) => (
-                              <a href={tagUrl(tag)} class="hover:text-accent-ink transition-colors">
-                                #{tag}
-                              </a>
-                            ))}
-                          </div>
-                        )}
-                      </div>
+                          {formatMonthDay(post.data.pubDate)}
+                        </time>
 
-                      <div class="flex items-center justify-between md:justify-end gap-2.5 shrink-0 pt-1 md:pt-0 relative z-10">
-                        <a
-                          href={categoryUrl(post.data.category)}
-                          class:list={['cat-badge', tone.badgeClass]}
-                        >
-                          {post.data.category}
-                        </a>
-                        <span class="font-mono text-xs text-subtle whitespace-nowrap tabular">
-                          {minutes} 分钟
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+                        <div class="min-w-0">
+                          <a href={postUrl(post.id)} class="timeline-item-title">
+                            {post.data.title}
+                          </a>
+                          {post.data.tags.length > 0 && (
+                            <div class="timeline-item-tags">
+                              {post.data.tags.map((tag) => (
+                                <a href={tagUrl(tag)}>#{tag}</a>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+
+                        <div class="timeline-item-meta">
+                          <a
+                            href={categoryUrl(post.data.category)}
+                            class:list={['cat-badge', tone.badgeClass]}
+                          >
+                            {post.data.category}
+                          </a>
+                          <span class="whitespace-nowrap text-xs text-subtle">
+                            <span class="num">{readMinutes(post)}</span> 分钟
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
             </section>
           ))}
 
-          <div hidden data-timeline-empty class="surface-card py-10 px-6 text-center">
-            <p class="m-0 text-sm font-medium text-ink">该分类下暂无归档文章</p>
-            <button
-              type="button"
-              data-timeline-reset
-              class="mt-3 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
-            >
+          <div hidden data-timeline-empty class="glass px-6 py-10 text-center">
+            <p class="m-0 font-serif text-[17px] font-bold text-ink">这个分类下还没有文章</p>
+            <button type="button" data-timeline-reset class="chip mt-4">
               显示全部分类
             </button>
           </div>
         </div>
       ) : (
-        <div class="surface-card py-12 px-6 text-center">
-          <div class="inline-flex items-center justify-center w-11 h-11 mb-3 rounded-[10px] border border-line bg-surface text-subtle shadow-[var(--card-highlight)]">
+        <div class="glass reveal-item px-6 py-12 text-center">
+          <div class="mb-3 inline-flex size-11 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-ink">
             <Icon name="calendar" size={20} />
           </div>
-          <p class="m-0 text-[15px] font-semibold text-ink">归档时间线还是空的</p>
-          <p class="mt-1.5 mb-0 text-[13.5px] text-muted">
-            目前还没有公开发布的文章，发布后会按年份自动归档到这里。
-          </p>
+          <p class="m-0 font-serif text-[17px] font-bold text-ink">时间线还是空的</p>
+          <p class="mb-0 mt-1.5 text-[13.5px] text-muted">文章发布后会按年份自动归档到这里。</p>
         </div>
       )}
     </div>
 
-    <aside class="flex flex-col gap-[18px] min-w-0 stagger-enter" aria-label="年份与标签索引">
+    <aside class="glass reveal-item flex min-w-0 flex-col gap-6 p-5" aria-label="年份与标签索引">
       {yearGroups.length > 0 && (
-        <div class="surface-card p-5">
-          <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
-            <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
-              <span class="section-index">YEAR</span>
-              <span>年份跳转</span>
-            </h2>
-          </div>
-          <ul class="list-none m-0 p-0 flex flex-col gap-1.5">
+        <div>
+          <h2 class="panel-title mb-3">年份</h2>
+          <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
             {yearGroups.map((group) => (
               <li data-year-anchor={group.year}>
-                <a
-                  href={`#year-${group.year}`}
-                  class="group flex items-center justify-between px-3 py-2 rounded-lg border border-line/70 bg-surface/65 text-[13.5px] font-medium text-ink shadow-[var(--card-highlight)] hover:border-accent-border hover:bg-accent-soft hover:text-accent-ink transition-all duration-150"
-                >
-                  <span class="font-mono tabular">{group.year} 年</span>
-                  <span class="px-2 py-0.5 rounded-full border border-line bg-elevated font-mono text-xs text-subtle tabular group-hover:border-accent-border group-hover:text-accent-ink transition-colors">
-                    <span data-year-anchor-count>{group.posts.length}</span>
+                <a href={`#year-${group.year}`} class="timeline-year-link">
+                  <span class="font-serif text-[15px] font-bold">{group.year}</span>
+                  <span class="num text-xs" data-year-anchor-count>
+                    {group.posts.length}
                   </span>
                 </a>
               </li>
@@ -250,20 +192,17 @@ const tags = getTags(posts);
         </div>
       )}
 
-      <div class="surface-card p-5">
-        <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-line">
-          <h2 class="m-0 inline-flex items-center gap-2 text-[13.5px] font-bold text-ink">
-            <span class="section-index">TAG</span>
-            <span>标签索引</span>
-          </h2>
-          <span class="font-mono text-xs text-subtle tabular">{tags.length}</span>
+      <div>
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="panel-title">标签</h2>
+          <span class="num text-xs text-subtle">{tags.length}</span>
         </div>
         {tags.length > 0 ? (
           <div class="flex flex-wrap gap-1.5">
             {tags.map((item) => (
               <a href={item.url} class="tag-pill">
                 <span>#{item.name}</span>
-                <span class="font-mono text-[11px] opacity-75 tabular">{item.count}</span>
+                <span class="num text-[11px] opacity-75">{item.count}</span>
               </a>
             ))}
           </div>
@@ -276,142 +215,257 @@ const tags = getTags(posts);
 </section>
 
 <style>
-  .timeline-header {
-    background:
-      radial-gradient(
-        ellipse 58% 92% at 92% 14%,
-        var(--sky-glow-primary) 0%,
-        var(--sky-glow-secondary) 52%,
-        transparent 80%
-      ),
-      var(--surface-elevated);
-  }
-
-  .timeline-filter-pill.is-active {
-    background-color: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
-    font-weight: 600;
-    box-shadow: 0 2px 10px -2px rgba(2, 132, 199, 0.4);
-  }
-
-  .timeline-filter-pill.is-active .timeline-filter-dot {
+  .chip.is-active .timeline-filter-dot {
     background-color: currentColor;
   }
 
+  .timeline-modes {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background-color: var(--chip-bg);
+    box-shadow: 0 0 0 1px var(--glass-edge);
+  }
+
+  .timeline-mode-btn {
+    padding: 5px 14px;
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .timeline-mode-btn:hover {
+    color: var(--ink);
+  }
+
   .timeline-mode-btn.is-active {
-    background-color: var(--surface-elevated);
+    background-color: var(--accent-soft);
     color: var(--accent-ink);
     font-weight: 600;
-    box-shadow: var(--card-highlight), var(--shadow-sm);
+  }
+
+  .timeline-year {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .timeline-year a {
+    transition: color 150ms ease;
+  }
+
+  .timeline-year a:hover {
+    color: var(--accent-ink);
   }
 
   .timeline-list {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding-left: 26px;
-    margin-left: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 8px 0;
   }
 
-  /* Sky gradient vertical axis rail */
+  /* Vertical rail that fades out toward older entries */
   .timeline-list::before {
     content: '';
     position: absolute;
-    left: 0;
-    top: 8px;
-    bottom: 8px;
+    left: 27px;
+    top: 30px;
+    bottom: 30px;
     width: 2px;
     border-radius: 999px;
     background: linear-gradient(
       180deg,
       var(--accent) 0%,
-      var(--accent-border) 34%,
-      var(--border-strong) 78%,
-      color-mix(in srgb, var(--border) 35%, transparent) 100%
+      var(--accent-border) 60%,
+      transparent 100%
     );
   }
 
-  /* Luminous circular node ring aligned to vertical rail */
+  .timeline-item {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 14px 20px 14px 56px;
+    transition: background-color 180ms ease;
+  }
+
+  .timeline-item:hover,
+  .timeline-item:focus-within {
+    background-color: var(--surface);
+  }
+
+  /* Node on the rail */
   .timeline-item::before {
     content: '';
     position: absolute;
-    left: -31.5px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 11px;
-    height: 11px;
-    border-radius: 999px;
-    background-color: var(--bg);
+    left: 22px;
+    top: 21px;
+    width: 12px;
+    height: 12px;
     border: 2px solid var(--accent);
-    box-shadow: 0 0 0 3px var(--bg);
+    border-radius: 999px;
+    background-color: var(--surface-elevated);
     transition:
-      background-color var(--dur-fast) ease,
-      border-color var(--dur-fast) ease,
-      box-shadow var(--dur-base) var(--ease-out-expo),
-      transform var(--dur-base) var(--ease-out-expo);
+      background-color 180ms ease,
+      box-shadow 240ms var(--ease-out-expo);
     pointer-events: none;
   }
 
   .timeline-item:hover::before,
   .timeline-item:focus-within::before {
     background-color: var(--accent);
-    border-color: var(--accent);
-    box-shadow:
-      0 0 0 4px var(--accent-soft),
-      0 0 12px color-mix(in srgb, var(--accent) 42%, transparent);
-    transform: translateY(-50%) scale(1.12);
+    box-shadow: 0 0 0 5px var(--accent-soft);
   }
 
-  /* Compact table-like list mode */
+  .timeline-item-date {
+    font-size: 12.5px;
+    color: var(--subtle);
+    transition: color 180ms ease;
+  }
+
+  .timeline-item:hover .timeline-item-date {
+    color: var(--accent-ink);
+  }
+
+  .timeline-item-title {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+    transition: color 180ms ease;
+  }
+
+  .timeline-item:hover .timeline-item-title,
+  .timeline-item:focus-within .timeline-item-title {
+    color: var(--accent-ink);
+  }
+
+  /* The title link covers the row; tags and the category badge sit above it. */
+  .timeline-item-title::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .timeline-item-title:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .timeline-item-tags {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: var(--subtle);
+    pointer-events: none;
+  }
+
+  .timeline-item-tags a {
+    pointer-events: auto;
+    transition: color 150ms ease;
+  }
+
+  .timeline-item-tags a:hover {
+    color: var(--accent-ink);
+  }
+
+  .timeline-item-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    pointer-events: none;
+  }
+
+  .timeline-item-meta a {
+    pointer-events: auto;
+  }
+
+  @media (min-width: 768px) {
+    .timeline-item {
+      grid-template-columns: 3.25rem minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 24px 16px 60px;
+    }
+
+    .timeline-item::before {
+      top: 50%;
+      margin-top: -6px;
+    }
+
+    .timeline-item-meta {
+      margin-top: 0;
+    }
+  }
+
+  /* Compact mode: a plain dense list without the rail */
   .timeline-list.is-compact {
-    padding-left: 0;
-    margin-left: 0;
-    gap: 0;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background-color: var(--surface-elevated);
-    box-shadow: var(--card-highlight), var(--shadow-card);
-    overflow: hidden;
+    padding: 0;
   }
 
-  .timeline-list.is-compact::before {
-    display: none;
-  }
-
-  .timeline-list.is-compact .timeline-item {
-    border: 0;
-    border-bottom: 1px solid var(--border);
-    border-radius: 0;
-    box-shadow: none;
-    padding-block: 12px;
-  }
-
-  .timeline-list.is-compact .timeline-item:hover {
-    transform: none;
-    background-color: var(--surface);
-    box-shadow: none;
-  }
-
-  .timeline-list.is-compact .timeline-item:last-child {
-    border-bottom: 0;
-  }
-
+  .timeline-list.is-compact::before,
   .timeline-list.is-compact .timeline-item::before,
   .timeline-list.is-compact .timeline-item-tags {
     display: none;
   }
 
-  .timeline-list.is-compact .timeline-item-title {
-    font-size: 14.5px;
+  .timeline-list.is-compact .timeline-item {
+    padding: 12px 20px;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .timeline-item:hover::before,
-    .timeline-item:focus-within::before {
-      transform: translateY(-50%);
+  .timeline-list.is-compact .timeline-item + .timeline-item {
+    border-top: 1px solid var(--border);
+  }
+
+  .timeline-list.is-compact .timeline-item-title {
+    font-size: 15.5px;
+  }
+
+  @media (min-width: 768px) {
+    .timeline-list.is-compact .timeline-item {
+      padding: 12px 24px;
     }
+  }
+
+  .timeline-year-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline: -10px;
+    padding: 7px 10px;
+    border-radius: 12px;
+    color: var(--muted);
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .timeline-year-link:hover {
+    color: var(--accent-ink);
+    background-color: var(--accent-soft);
   }
 </style>
 

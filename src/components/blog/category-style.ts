@@ -41,10 +41,11 @@ const HOBBY_KEYS = [
   'photo',
 ];
 
+// The dot repeats its badge's hue; the site accent is reserved for uncategorised tones.
 export function getCategoryTone(category: string): CategoryTone {
   const normalized = category.trim().toLowerCase();
   if (TECH_KEYS.some((key) => normalized.includes(key))) {
-    return { badgeClass: 'cat-badge--tech', dotClass: 'bg-accent' };
+    return { badgeClass: 'cat-badge--tech', dotClass: 'bg-sky-500' };
   }
   if (ESSAY_KEYS.some((key) => normalized.includes(key))) {
     return { badgeClass: 'cat-badge--essay', dotClass: 'bg-emerald-500' };
