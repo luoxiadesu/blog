@@ -1,156 +1,166 @@
 ---
 import { site } from '../../config';
-import Icon from './Icon.astro';
+import Icon, { type IconName } from './Icon.astro';
 
 export interface Props {
-  variant?: 'pills' | 'cards';
+  /** `pills`: compact chips for the home hero. `tiles`: labelled entries for the about page. */
+  variant?: 'pills' | 'tiles';
   class?: string;
 }
 
 const { variant = 'pills', class: className } = Astro.props;
 
-const githubHandle = site.github.replace(/^https?:\/\//, '');
-const bilibiliUid = site.bilibili.match(/(\d+)/)?.[1] ?? 'Bilibili';
+interface Channel {
+  icon: IconName;
+  label: string;
+  value: string;
+  href: string;
+  external: boolean;
+}
+
+const channels: Channel[] = [];
+if (site.github) {
+  channels.push({
+    icon: 'github',
+    label: 'GitHub',
+    value: site.github.replace(/^https?:\/\//, ''),
+    href: site.github,
+    external: true,
+  });
+}
+if (site.bilibili) {
+  channels.push({
+    icon: 'bilibili',
+    label: 'Bilibili',
+    value: `UID ${site.bilibili.match(/(\d+)/)?.[1] ?? ''}`.trim(),
+    href: site.bilibili,
+    external: true,
+  });
+}
+if (site.email) {
+  channels.push({
+    icon: 'mail',
+    label: 'Email',
+    value: site.email,
+    href: `mailto:${site.email}`,
+    external: false,
+  });
+}
 ---
 
-{variant === 'cards' ? (
-  <div class:list={['grid grid-cols-1 sm:grid-cols-2 gap-3.5', className]}>
-    {site.github && (
-      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
-            <Icon name="github" size={19} />
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-semibold text-subtle mb-0.5">GitHub</div>
-            <div class="text-sm font-semibold text-ink font-mono truncate">{githubHandle}</div>
-          </div>
-        </div>
-        <a
-          href={site.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
-        >
-          <span>访问主页</span>
-          <Icon name="external" size={12} />
-        </a>
-      </div>
-    )}
-
-    {site.bilibili && (
-      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
-            <Icon name="bilibili" size={19} />
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-semibold text-subtle mb-0.5">Bilibili</div>
-            <div class="text-sm font-semibold text-ink font-mono truncate">UID {bilibiliUid}</div>
-          </div>
-        </div>
-        <a
-          href={site.bilibili}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
-        >
-          <span>前往空间</span>
-          <Icon name="external" size={12} />
-        </a>
-      </div>
-    )}
-
-    {site.email && (
-      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
-            <Icon name="mail" size={19} />
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-semibold text-subtle mb-0.5">Email</div>
-            <div class="text-sm font-semibold text-ink font-mono truncate">{site.email}</div>
-          </div>
-        </div>
-        <a
-          href={`mailto:${site.email}`}
-          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
-        >
-          <span>发送邮件</span>
-          <Icon name="external" size={12} />
-        </a>
-      </div>
-    )}
+{variant === 'tiles' ? (
+  <div class:list={['grid grid-cols-1 gap-1.5 sm:grid-cols-2', className]}>
+    {channels.map((channel) => (
+      <a
+        href={channel.href}
+        target={channel.external ? '_blank' : undefined}
+        rel={channel.external ? 'noopener noreferrer' : undefined}
+        class="contact-tile group"
+      >
+        <span class="contact-tile-icon">
+          <Icon name={channel.icon} size={18} />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-xs font-medium text-subtle">{channel.label}</span>
+          <span class="block truncate text-sm font-semibold text-ink">{channel.value}</span>
+        </span>
+        <Icon name="external" size={14} class="contact-tile-action" />
+      </a>
+    ))}
 
     {site.qq && (
-      <div class="group surface-card-interactive flex items-center justify-between gap-3.5 px-4 py-4">
-        <div class="flex items-center gap-3.5 min-w-0">
-          <span class="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-accent-soft border border-accent-border text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50">
-            <Icon name="qq" size={19} />
-          </span>
-          <div class="min-w-0">
-            <div class="text-xs font-semibold text-subtle mb-0.5">QQ</div>
-            <div class="text-sm font-semibold text-ink font-mono tabular truncate">{site.qq}</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          data-copy-qq={site.qq}
-          aria-label={`复制 QQ 号 ${site.qq}`}
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-line bg-surface text-muted text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:border-accent hover:bg-accent hover:text-on-accent transition-all duration-150"
-        >
+      <button
+        type="button"
+        data-copy-qq={site.qq}
+        aria-label={`复制 QQ 号 ${site.qq}`}
+        class="contact-tile group text-left"
+      >
+        <span class="contact-tile-icon">
+          <Icon name="qq" size={18} />
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block text-xs font-medium text-subtle">QQ</span>
+          <span class="num block truncate text-sm font-semibold text-ink">{site.qq}</span>
+        </span>
+        <span class="contact-tile-action inline-flex items-center gap-1 text-xs font-medium">
           <Icon name="copy" size={13} class="copy-icon-default" />
           <Icon name="check" size={13} class="copy-icon-done" />
-          <span data-copy-qq-label>复制 QQ</span>
-        </button>
-      </div>
+          <span data-copy-qq-label>复制</span>
+        </span>
+      </button>
     )}
   </div>
 ) : (
-  <nav aria-label="快捷社交入口" class:list={['flex flex-wrap items-center gap-2', className]}>
-    {site.github && (
+  <nav aria-label="社交与联系方式" class:list={['flex flex-wrap items-center gap-2', className]}>
+    {channels.map((channel) => (
       <a
-        href={site.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
+        href={channel.href}
+        target={channel.external ? '_blank' : undefined}
+        rel={channel.external ? 'noopener noreferrer' : undefined}
+        class="chip"
       >
-        <Icon name="github" size={14} />
-        <span>GitHub</span>
+        <Icon name={channel.icon} size={15} />
+        <span>{channel.label}</span>
       </a>
-    )}
-    {site.bilibili && (
-      <a
-        href={site.bilibili}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
-      >
-        <Icon name="bilibili" size={14} />
-        <span>Bilibili</span>
-      </a>
-    )}
-    {site.email && (
-      <a
-        href={`mailto:${site.email}`}
-        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
-      >
-        <Icon name="mail" size={14} />
-        <span>Email</span>
-      </a>
-    )}
+    ))}
     {site.qq && (
       <button
         type="button"
         data-copy-qq={site.qq}
         title={`点击复制 QQ：${site.qq}`}
         aria-label={`复制 QQ 号 ${site.qq}`}
-        class="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-lg border border-line bg-elevated text-muted text-[13px] font-medium shadow-[var(--card-highlight),var(--shadow-sm)] hover:border-accent-border hover:text-accent-ink hover:bg-accent-soft transition-all duration-150"
+        class="chip"
       >
-        <Icon name="copy" size={14} class="copy-icon-default" />
-        <Icon name="check" size={14} class="copy-icon-done" />
+        <Icon name="qq" size={15} class="copy-icon-default" />
+        <Icon name="check" size={15} class="copy-icon-done" />
         <span data-copy-qq-label>QQ</span>
       </button>
     )}
+    <a href="/rss.xml" class="chip">
+      <Icon name="rss" size={15} />
+      <span>RSS</span>
+    </a>
   </nav>
 )}
+
+<style>
+  .contact-tile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .contact-tile:hover {
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+
+  .contact-tile-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .contact-tile-action {
+    flex-shrink: 0;
+    color: var(--subtle);
+    transition: color 150ms ease;
+  }
+
+  .contact-tile:hover .contact-tile-action {
+    color: var(--accent-ink);
+  }
+</style>

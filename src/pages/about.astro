@@ -7,38 +7,25 @@ import { site } from '../config';
 ---
 
 <BaseLayout title="关于" description={`关于 ${site.name} —— ${site.description}`}>
-  <div class="flex flex-col gap-8 md:gap-9">
-    <header class="about-hero surface-card reveal-item relative overflow-hidden grid grid-cols-1 sm:grid-cols-[auto_minmax(0,1fr)] gap-5 sm:gap-6 items-center p-6 md:px-8 md:py-8">
-      <div
-        class="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-accent via-accent-border to-transparent"
-        aria-hidden="true"
-      ></div>
-      <div class="relative z-[1] inline-flex items-center justify-center w-16 h-16 rounded-[14px] border border-accent-border bg-elevated shadow-[var(--card-highlight),var(--shadow-sm)] shrink-0">
-        <BrandMark size={40} />
-      </div>
-      <div class="relative z-[1] min-w-0">
-        <span class="inline-flex items-center gap-1.5 mb-1.5 font-mono text-[11px] font-semibold tracking-[0.06em] uppercase text-accent-ink">
-          ABOUT · 关于本站
-        </span>
-        <h1 class="m-0 mb-2 text-[24px] md:text-[28px] font-extrabold tracking-[-0.025em] leading-[1.25] text-ink">
-          关于 {site.name}
-        </h1>
-        <p class="m-0 text-[15px] leading-[1.75] text-muted max-w-[60ch]">{site.description}</p>
+  <div class="mx-auto flex max-w-[880px] flex-col gap-9 pt-1 md:pt-4">
+    <header class="about-hero glass reveal-item">
+      <span class="about-avatar">
+        <BrandMark size={84} />
+      </span>
+      <div class="min-w-0">
+        <h1 class="page-title">关于 {site.name}</h1>
+        <!-- 这一段是关于页的自我介绍，可以直接在这里改写成更长的文字。 -->
+        <p class="page-desc">{site.description}</p>
       </div>
     </header>
 
     <section aria-labelledby="about-contact-title">
-      <div class="section-bar">
-        <h2
-          id="about-contact-title"
-          class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
-        >
-          <span class="section-index">01</span>
-          <span>联系方式</span>
-        </h2>
-        <span class="text-[12.5px] text-subtle">GitHub · Bilibili · Email · QQ</span>
+      <h2 id="about-contact-title" class="section-title mb-3 px-1">
+        联系方式
+      </h2>
+      <div class="glass reveal-item p-2">
+        <SocialLinks variant="tiles" />
       </div>
-      <SocialLinks variant="cards" class="stagger-enter" />
     </section>
 
     <FriendLinks />
@@ -47,13 +34,30 @@ import { site } from '../config';
 
 <style>
   .about-hero {
-    background:
-      radial-gradient(
-        ellipse 60% 92% at 92% 14%,
-        var(--sky-glow-primary) 0%,
-        var(--sky-glow-secondary) 52%,
-        transparent 80%
-      ),
-      var(--surface-elevated);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 28px 24px;
+    border-radius: 28px;
+  }
+
+  .about-avatar {
+    display: inline-flex;
+    flex-shrink: 0;
+    border-radius: 999px;
+    box-shadow:
+      0 0 0 4px var(--glass-border),
+      0 0 0 5px var(--accent-border),
+      0 16px 30px -14px rgba(88, 70, 200, 0.5);
+  }
+
+  @media (min-width: 640px) {
+    .about-hero {
+      flex-direction: row;
+      align-items: center;
+      gap: 30px;
+      padding: 38px 44px;
+    }
   }
 </style>

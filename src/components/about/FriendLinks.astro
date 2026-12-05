@@ -26,67 +26,106 @@ function formatHost(url: string): string {
 ---
 
 <section aria-labelledby="friend-links-title">
-  <div class="section-bar">
-    <h2
-      id="friend-links-title"
-      class="m-0 inline-flex items-center gap-2 text-[13px] font-semibold text-ink tracking-[0.02em]"
-    >
-      <span class="section-index">02</span>
-      <span>友情链接</span>
-    </h2>
-    <span class="text-[12.5px] text-subtle">欢迎通过邮件交换独立博客友链</span>
-  </div>
+  <h2 id="friend-links-title" class="section-title mb-3 px-1">
+    友情链接
+  </h2>
 
   {friends.length > 0 ? (
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 stagger-enter">
-      {friends.map((friend) => (
-        <a
-          href={friend.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="group surface-card-interactive flex items-start gap-3.5 p-4 md:px-[18px]"
-        >
-          <span
-            class="inline-flex items-center justify-center w-10 h-10 rounded-lg border border-accent-border bg-accent-soft font-mono text-[13px] font-bold text-accent-ink shadow-[var(--card-highlight)] shrink-0 transition-colors group-hover:border-accent/50"
-            aria-hidden="true"
-          >
-            {friendInitials(friend.name)}
-          </span>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2 text-[14.5px] font-bold text-ink group-hover:text-accent-ink transition-colors mb-1">
-              <span class="truncate">{friend.name}</span>
-              <Icon
-                name="external"
-                size={14}
-                class="text-subtle group-hover:text-accent-ink transition-transform duration-200 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              />
-            </div>
-            {friend.description && (
-              <p class="m-0 text-[13px] leading-[1.58] text-muted">{friend.description}</p>
-            )}
-            <span class="block mt-1.5 font-mono text-[11.5px] text-subtle truncate">
-              {formatHost(friend.url)}
+    <div class="glass reveal-item p-2">
+      <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        {friends.map((friend) => (
+          <a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-tile group">
+            <span class="friend-tile-mark" aria-hidden="true">
+              {friendInitials(friend.name)}
             </span>
-          </div>
-        </a>
-      ))}
+            <span class="min-w-0 flex-1">
+              <span class="flex items-center justify-between gap-2">
+                <span class="friend-tile-name truncate">{friend.name}</span>
+                <Icon name="external" size={14} class="friend-tile-action" />
+              </span>
+              {friend.description && (
+                <span class="mt-0.5 block text-[13px] leading-[1.6] text-muted">
+                  {friend.description}
+                </span>
+              )}
+              <span class="num mt-1 block truncate text-[11.5px] text-subtle">
+                {formatHost(friend.url)}
+              </span>
+            </span>
+          </a>
+        ))}
+      </div>
     </div>
   ) : (
-    <div class="surface-card p-3.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-4 rounded-lg border border-dashed border-line-strong bg-surface/65">
-        <p class="m-0 text-[13.5px] leading-relaxed text-muted">
-          暂无友链。如果你也在维护独立博客，欢迎发邮件联系交换链接。
-        </p>
-        {site.email && (
-          <a
-            href={`mailto:${site.email}?subject=${encodeURIComponent('友链交换')}`}
-            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg border border-accent-border bg-accent-soft text-accent-ink text-xs font-semibold whitespace-nowrap shrink-0 shadow-[var(--card-highlight)] hover:bg-accent hover:text-on-accent hover:border-accent transition-all duration-150"
-          >
-            <Icon name="mail" size={13} />
-            <span>联系交换</span>
-          </a>
-        )}
-      </div>
+    <div class="glass reveal-item flex flex-col justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
+      <p class="m-0 text-[14px] leading-relaxed text-muted">
+        还没有友链。如果你也在维护独立博客，欢迎来信交换链接。
+      </p>
+      {site.email && (
+        <a
+          href={`mailto:${site.email}?subject=${encodeURIComponent('友链交换')}`}
+          class="chip shrink-0"
+        >
+          <Icon name="mail" size={14} />
+          <span>联系交换</span>
+        </a>
+      )}
     </div>
   )}
 </section>
+
+<style>
+  .friend-tile {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .friend-tile:hover {
+    background-color: var(--surface);
+    border-color: var(--border);
+  }
+
+  .friend-tile-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border: 1px solid var(--accent-border);
+    border-radius: 999px;
+    background-color: var(--accent-soft);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .friend-tile-name {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    transition: color 150ms ease;
+  }
+
+  .friend-tile:hover .friend-tile-name {
+    color: var(--accent-ink);
+  }
+
+  .friend-tile-action {
+    flex-shrink: 0;
+    color: var(--subtle);
+    transition: color 150ms ease;
+  }
+
+  .friend-tile:hover .friend-tile-action {
+    color: var(--accent-ink);
+  }
+</style>
