@@ -1,0 +1,209 @@
+---
+import Icon from '../ui/Icon.astro';
+import {
+  type Post,
+  categoryUrl,
+  formatDate,
+  postUrl,
+  readMinutes,
+  tagUrl,
+} from '../../lib/content';
+import { getCategoryTone } from './category-style';
+
+export interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { data } = post;
+const tone = getCategoryTone(data.category);
+const showDescription = data.description.trim() !== data.title.trim();
+---
+
+<article class="featured glass glass--interactive reveal-item">
+  <div class="featured-top">
+    <span class="featured-label">最新</span>
+    <time class="num featured-date" datetime={data.pubDate.toISOString()}>
+      {formatDate(data.pubDate)}
+    </time>
+  </div>
+
+  <h3 class="featured-title">
+    <a href={postUrl(post.id)} class="featured-link">
+      {data.title}
+    </a>
+  </h3>
+
+  {showDescription && <p class="featured-desc">{data.description}</p>}
+
+  <div class="featured-meta">
+    <a href={categoryUrl(data.category)} class:list={['cat-badge', tone.badgeClass]}>
+      {data.category}
+    </a>
+    <span>
+      <span class="num">{readMinutes(post)}</span> 分钟阅读
+    </span>
+    {data.draft && <span class="featured-flag">草稿预览</span>}
+    {data.tags.map((tag) => (
+      <a href={tagUrl(tag)} class="featured-tag">
+        #{tag}
+      </a>
+    ))}
+    <span class="featured-cta">
+      阅读全文 <Icon name="arrow" size={15} />
+    </span>
+  </div>
+</article>
+
+<style>
+  .featured {
+    position: relative;
+    overflow: hidden;
+    padding: 26px 24px 22px;
+    border-radius: 26px;
+  }
+
+  /* A warm corner light, so the newest piece reads as the one lit from behind. */
+  .featured::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 55% 80% at 0% 0%, var(--warm-soft) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .featured > * {
+    position: relative;
+  }
+
+  .featured-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .featured-label {
+    padding: 1px 10px;
+    border: 1px solid var(--warm-border);
+    border-radius: 999px;
+    background-color: var(--warm-soft);
+    color: var(--warm-ink);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .featured-date {
+    font-size: 12.5px;
+    color: var(--subtle);
+  }
+
+  .featured-title {
+    margin: 16px 0 0;
+    font-family: var(--font-serif);
+    font-size: clamp(24px, 4.4vw, 34px);
+    font-weight: 800;
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    transition: color 180ms ease;
+  }
+
+  .featured:hover .featured-title,
+  .featured:focus-within .featured-title {
+    color: var(--accent-ink);
+  }
+
+  /* The title link covers the whole card; badges and tags sit above it. */
+  .featured-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .featured-link:focus-visible {
+    outline: none;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .featured-desc {
+    margin: 12px 0 0;
+    max-width: 62ch;
+    font-size: 15.5px;
+    line-height: 1.8;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .featured-meta {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin-top: 20px;
+    font-size: 12.5px;
+    color: var(--subtle);
+    pointer-events: none;
+  }
+
+  .featured-meta a {
+    pointer-events: auto;
+  }
+
+  .featured-flag {
+    padding: 1px 8px;
+    border: 1px solid var(--warm-border);
+    border-radius: 999px;
+    background-color: var(--warm-soft);
+    color: var(--warm-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .featured-tag {
+    color: var(--subtle);
+    transition: color 150ms ease;
+  }
+
+  .featured-tag:hover {
+    color: var(--accent-ink);
+  }
+
+  .featured-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    color: var(--accent-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  .featured-cta :global(svg) {
+    transition: transform 240ms var(--ease-out-expo);
+  }
+
+  .featured:hover .featured-cta :global(svg),
+  .featured:focus-within .featured-cta :global(svg) {
+    transform: translateX(4px);
+  }
+
+  @media (min-width: 640px) {
+    .featured {
+      padding: 34px 38px 28px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .featured:hover .featured-cta :global(svg),
+    .featured:focus-within .featured-cta :global(svg) {
+      transform: none;
+    }
+  }
+</style>

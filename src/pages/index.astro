@@ -4,106 +4,164 @@ import BrandMark from '../components/ui/BrandMark.astro';
 import Icon from '../components/ui/Icon.astro';
 import SocialLinks from '../components/ui/SocialLinks.astro';
 import PostList from '../components/blog/PostList.astro';
+import FeaturedPost from '../components/blog/FeaturedPost.astro';
+import { getCategoryTone } from '../components/blog/category-style';
 import { site } from '../config';
-import { getPosts } from '../lib/content';
+import { formatDate, getCategories, getPosts, getTags } from '../lib/content';
 
-const latestPosts = (await getPosts()).slice(0, 6);
+const posts = await getPosts();
+const [newest, ...older] = posts.slice(0, 6);
+const categories = getCategories(posts).slice(0, 3);
+const tagCount = getTags(posts).length;
+const stats = [
+  { label: '文章', value: String(posts.length) },
+  { label: '分类', value: String(getCategories(posts).length) },
+  { label: '标签', value: String(tagCount) },
+  ...(newest ? [{ label: '最近更新', value: formatDate(newest.data.pubDate) }] : []),
+];
 const snowflakeArms = [0, 60, 120, 180, 240, 300];
 ---
 
 <BaseLayout>
-  <div class="mx-auto flex max-w-[880px] flex-col gap-10 pt-3 md:gap-12 md:pt-8">
-    <section class="home-hero glass reveal-item" aria-labelledby="home-title">
-      <svg class="home-hero-flake" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-        {snowflakeArms.map((angle) => (
-          <path
-            transform={`rotate(${angle} 50 50)`}
-            d="M50 50V7M50 18l-8-8M50 18l8-8M50 31l-7-7M50 31l7-7"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-          />
-        ))}
-      </svg>
+  <div class="home mx-auto flex max-w-[960px] flex-col gap-14 pt-2 md:gap-20 md:pt-10">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-copy reveal-item">
+        <p class="home-eyebrow">
+          <span class="home-eyebrow-dot"></span>个人空间
+        </p>
+        <h1 id="home-title" class="home-name">
+          {site.name}
+        </h1>
+        <p class="home-tagline">{site.tagline}</p>
+        <SocialLinks class="mt-6" />
 
-      <div class="home-hero-inner">
+        <dl class="home-stats">
+          {stats.map((item) => (
+            <div>
+              <dt>{item.label}</dt>
+              <dd class="num">{item.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+
+      <div class="home-figure reveal-item" style="--reveal-delay: 120ms" aria-hidden="true">
         <span class="home-avatar">
-          <BrandMark size={104} />
+          <BrandMark size={148} />
         </span>
-        <div class="min-w-0">
-          <p class="home-eyebrow">个人空间</p>
-          <h1 id="home-title" class="home-name">
-            {site.name}
-          </h1>
-          <p class="home-tagline">{site.tagline}</p>
-          <SocialLinks class="mt-5" />
-        </div>
+        <span class="home-badge">
+          <svg viewBox="0 0 24 24" fill="none">
+            {snowflakeArms.map((angle) => (
+              <path
+                transform={`rotate(${angle} 12 12)`}
+                d="M12 12V4.2M12 7l-2-1.9M12 7l2-1.9"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            ))}
+          </svg>
+        </span>
       </div>
     </section>
 
+    <section aria-labelledby="home-explore-heading">
+      <div class="section-head">
+        <span class="section-kicker num">Explore</span>
+        <h2 id="home-explore-heading" class="section-title">
+          从这里开始
+        </h2>
+        <span class="section-rule"></span>
+      </div>
+      <ul class="explore stagger-enter">
+        {categories.map((cat) => {
+          const tone = getCategoryTone(cat.name);
+          return (
+            <li>
+              <a href={cat.url} class="explore-card glass glass--interactive">
+                <span class="explore-top">
+                  <span class:list={['size-2.5 rounded-full', tone.dotClass]} aria-hidden="true" />
+                  <Icon name="arrow" size={16} class="explore-arrow" />
+                </span>
+                <span class="explore-name">{cat.name}</span>
+                <span class="explore-count">
+                  <span class="num">{cat.count}</span> 篇文章
+                </span>
+              </a>
+            </li>
+          );
+        })}
+        <li>
+          <a href="/archive/" class="explore-card glass glass--interactive">
+            <span class="explore-top">
+              <Icon name="calendar" size={16} class="explore-icon" />
+              <Icon name="arrow" size={16} class="explore-arrow" />
+            </span>
+            <span class="explore-name">时间线</span>
+            <span class="explore-count">按年份回看全部</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
     <section aria-labelledby="home-latest-heading">
-      <div class="mb-4 flex items-end justify-between gap-4 px-1">
-        <h2 id="home-latest-heading" class="section-title !text-[22px]">
+      <div class="section-head">
+        <span class="section-kicker num">Latest</span>
+        <h2 id="home-latest-heading" class="section-title">
           最新文章
         </h2>
-        <a href="/blog/" class="link-arrow">
+        <span class="section-rule"></span>
+        <a href="/blog/" class="link-arrow shrink-0">
           全部文章 <Icon name="arrow" size={15} />
         </a>
       </div>
-      <PostList
-        posts={latestPosts}
-        headingLevel="h3"
-        emptyTitle="还没有已发布的文章"
-        emptyDescription="第一篇文章发布后会出现在这里。"
-      />
+
+      {newest ? (
+        <div class="flex flex-col gap-5">
+          <FeaturedPost post={newest} />
+          {older.length > 0 && <PostList posts={older} headingLevel="h3" variant="quiet" />}
+        </div>
+      ) : (
+        <PostList
+          posts={[]}
+          headingLevel="h3"
+          emptyTitle="还没有已发布的文章"
+          emptyDescription="第一篇文章发布后会出现在这里。"
+        />
+      )}
     </section>
   </div>
 </BaseLayout>
 
 <style>
+  /* The hero sits straight on the sky: no panel, just type and a quiet portrait. */
   .home-hero {
-    overflow: hidden;
-    border-radius: 28px;
-    padding: 28px 24px;
-  }
-
-  /* A lavender bloom inside the glass, as if lit from the upper right. */
-  .home-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(ellipse 70% 90% at 96% 0%, var(--accent-soft) 0%, transparent 68%);
-    pointer-events: none;
-  }
-
-  .home-hero-flake {
-    position: absolute;
-    right: -34px;
-    top: -42px;
-    width: 230px;
-    height: 230px;
-    color: var(--accent);
-    opacity: 0.13;
-    transform: rotate(12deg);
-    pointer-events: none;
-  }
-
-  .home-hero-inner {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 26px;
   }
 
+  .home-figure {
+    --band: 10px;
+    position: relative;
+    order: -1;
+    width: fit-content;
+    margin: var(--band) 0 0 var(--band);
+  }
+
+  /* White rim, a hairline of accent, then a soft band of frost around the portrait. */
   .home-avatar {
     display: inline-flex;
-    flex-shrink: 0;
     border-radius: 999px;
     box-shadow:
       0 0 0 4px var(--glass-border),
       0 0 0 5px var(--accent-border),
-      0 18px 34px -14px rgba(88, 70, 200, 0.55);
+      0 0 0 var(--band) var(--glass-quiet),
+      0 0 0 calc(var(--band) + 1px) var(--glass-edge),
+      0 18px 36px -18px color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
   .home-avatar :global(img) {
@@ -111,54 +169,191 @@ const snowflakeArms = [0, 60, 120, 180, 240, 300];
     height: 84px;
   }
 
+  /* A small snowflake pinned to the rim, the same mark as the site icon. */
+  .home-badge {
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background-color: var(--glass-solid);
+    box-shadow:
+      0 0 0 1px var(--glass-edge),
+      var(--shadow-card);
+    color: var(--accent);
+  }
+
+  .home-badge svg {
+    width: 64%;
+    height: 64%;
+  }
+
   .home-eyebrow {
-    margin: 0 0 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
     font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.22em;
     color: var(--accent-ink);
+  }
+
+  .home-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background-color: var(--warm);
+    box-shadow: 0 0 0 4px var(--warm-soft);
   }
 
   .home-name {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: clamp(34px, 7vw, 52px);
+    font-size: clamp(42px, 11.5vw, 76px);
     font-weight: 700;
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    color: var(--ink);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
     overflow-wrap: anywhere;
+    color: var(--ink);
+    background: linear-gradient(100deg, var(--ink) 52%, var(--accent) 118%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
   }
 
   .home-tagline {
-    margin: 12px 0 0;
-    max-width: 44ch;
-    font-size: 16px;
-    line-height: 1.8;
+    margin: 18px 0 0;
+    max-width: 22em;
+    text-wrap: balance;
+    font-size: clamp(16px, 2.2vw, 19px);
+    line-height: 1.85;
     color: var(--muted);
   }
 
+  .home-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 34px;
+    margin: 34px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--border-strong);
+  }
+
+  .home-stats dt {
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    color: var(--subtle);
+  }
+
+  .home-stats dd {
+    margin: 2px 0 0;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .explore {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .explore-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 16px 16px 18px;
+    border-radius: 20px;
+  }
+
+  .explore-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    color: var(--subtle);
+  }
+
+  .explore-arrow {
+    color: var(--accent-ink);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 180ms ease,
+      transform 240ms var(--ease-out-expo);
+  }
+
+  .explore-card:hover .explore-arrow,
+  .explore-card:focus-visible .explore-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .explore-name {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  .explore-count {
+    font-size: 13px;
+    color: var(--subtle);
+  }
+
   @media (min-width: 640px) {
-    .home-hero {
-      padding: 44px 48px;
+    .explore {
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
     }
 
-    .home-hero-inner {
-      flex-direction: row;
-      align-items: center;
-      gap: 36px;
+    .explore-card {
+      padding: 20px 22px;
+      border-radius: 22px;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 56px;
+    }
+
+    .home-figure {
+      --band: 18px;
+      order: 0;
+      align-self: start;
+      margin: 44px 52px 0 0;
     }
 
     .home-avatar :global(img) {
-      width: 104px;
-      height: 104px;
+      width: 148px;
+      height: 148px;
     }
 
-    .home-hero-flake {
-      right: -30px;
-      top: -50px;
-      width: 300px;
-      height: 300px;
+    .home-badge {
+      right: -2px;
+      bottom: 2px;
+      width: 38px;
+      height: 38px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .explore-arrow {
+      transform: none;
     }
   }
 </style>

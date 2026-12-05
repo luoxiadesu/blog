@@ -17,6 +17,8 @@ export interface Props {
   emptyTitle?: string;
   emptyDescription?: string;
   showResetLink?: boolean;
+  /** `quiet` drops the panel weight for lists that sit below a more prominent block. */
+  variant?: 'default' | 'quiet';
 }
 
 const {
@@ -25,11 +27,12 @@ const {
   emptyTitle = '暂无已发布文章',
   emptyDescription = '新的内容正在整理中，稍后再来看看吧。',
   showResetLink = false,
+  variant = 'default',
 } = Astro.props;
 ---
 
 {posts.length > 0 ? (
-  <div class="glass overflow-hidden reveal-item">
+  <div class:list={['glass overflow-hidden reveal-item', variant === 'quiet' && 'glass--quiet']}>
     <ul class="row-list">
       {posts.map((post) => {
         const { data } = post;
@@ -173,10 +176,10 @@ const {
 
   .post-row-flag {
     padding: 1px 8px;
-    border: 1px solid var(--accent-border);
+    border: 1px solid var(--warm-border);
     border-radius: 999px;
-    background-color: var(--accent-soft);
-    color: var(--accent-ink);
+    background-color: var(--warm-soft);
+    color: var(--warm-ink);
     font-size: 11.5px;
     font-weight: 600;
   }
