@@ -1,6 +1,6 @@
 # luoxiadesu
 
-luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用 V1「晴空网格 · Sky Editorial」编辑部风格，部署于 GitHub Pages。
+luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用「雪夜玻璃」视觉风格：雪青紫强调色、飘雪天空之上的磨砂玻璃面板、衬线标题配黑体正文，部署于 GitHub Pages。
 
 **网站地址：[blog.luoxiadesu.com](https://blog.luoxiadesu.com)**
 
@@ -61,10 +61,12 @@ npm run dev
 | --------------------------------- | ----------------------------------------------- |
 | 文章源文件（Markdown / MDX）      | `src/content/posts/`                            |
 | 新文章模板                        | `templates/post.md`                             |
-| 站点信息与编辑器配置 | `src/config.ts`                                 |
+| 站点信息（含首页简介 `tagline`）与编辑器配置 | `src/config.ts`                     |
 | 友情链接列表                      | `src/data/friends.ts`                           |
 | 关于页内容                        | `src/pages/about.astro`                         |
 | 全站主题变量与正文排版样式        | `src/styles/global.css`、`src/styles/prose.css` |
+| 分享图源文件（1200×630 截图后存为 `public/og.png`） | `scripts/share-card.html`           |
+| 站点图标（`apple-touch-icon.png` 为其 180×180 直角满版导出） | `public/favicon.svg`     |
 | GitHub Pages 自定义域名           | `public/CNAME`                                  |
 
 ## 文章评论
@@ -137,4 +139,10 @@ export const editor: EditorConfig = {
 
 ## 开源字体与许可说明
 
-本站中文字体采用本地打包的 **Noto Sans SC Variable**（`@fontsource-variable/noto-sans-sc`），开源字体授权协议详见 [`public/fonts/licenses/NotoSansSC-OFL.txt`](public/fonts/licenses/NotoSansSC-OFL.txt)。
+本站字体全部本地打包，均以 SIL Open Font License 1.1 授权：
+
+| 用途         | 字体                       | npm 包                                 | 许可文本                                                                               |
+| ------------ | -------------------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
+| 正文与界面   | Noto Sans SC Variable      | `@fontsource-variable/noto-sans-sc`    | [`NotoSansSC-OFL.txt`](public/fonts/licenses/NotoSansSC-OFL.txt)                       |
+| 标题         | Noto Serif SC Variable     | `@fontsource-variable/noto-serif-sc`   | [`NotoSerifSC-OFL.txt`](public/fonts/licenses/NotoSerifSC-OFL.txt)                     |
+| 代码与数字   | JetBrains Mono Variable    | `@fontsource-variable/jetbrains-mono`  | [`JetBrainsMono-OFL.txt`](public/fonts/licenses/JetBrainsMono-OFL.txt)                 |
