@@ -57,7 +57,8 @@ export interface Props {
   class?: string;
 }
 
-const { name = 'arrow', size = 18, strokeWidth = 1.8, class: className } = Astro.props;
+// `rest` carries the parent's scoped-style attribute, so a page's scoped CSS can target the icon.
+const { name = 'arrow', size = 18, strokeWidth = 1.8, class: className, ...rest } = Astro.props;
 ---
 
 <svg
@@ -73,6 +74,7 @@ const { name = 'arrow', size = 18, strokeWidth = 1.8, class: className } = Astro
   focusable="false"
   data-icon={name}
   class:list={['shrink-0', className]}
+  {...rest}
 >
   <path d={paths[name]} />
 </svg>

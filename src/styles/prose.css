@@ -1,11 +1,19 @@
-/* V1 Sky Editorial — Article Prose Typography */
+/* 雪夜玻璃 — Article Prose Typography */
 
 .prose {
-  font-size: 15.5px;
-  line-height: 1.85;
+  font-size: 16px;
+  line-height: 1.9;
   color: var(--ink);
   overflow-wrap: break-word;
   min-width: 0;
+  /* Automatic spacing between Chinese and Latin runs where the browser supports it */
+  text-autospace: normal;
+}
+
+@media (min-width: 768px) {
+  .prose {
+    font-size: 17px;
+  }
 }
 
 .prose > :first-child {
@@ -17,43 +25,44 @@
 }
 
 /* Headings */
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
 .prose h1 {
   margin: 0 0 20px;
-  font-size: 28px;
-  font-weight: 800;
+  font-size: 1.7em;
   line-height: 1.3;
-  letter-spacing: -0.025em;
-  color: var(--ink);
+  letter-spacing: -0.015em;
 }
 
 .prose h2 {
-  margin: 38px 0 14px;
-  padding-bottom: 9px;
-  border-bottom: 1px solid var(--border);
-  font-size: 21px;
-  font-weight: 700;
+  margin: 2.3em 0 0.75em;
+  font-size: 1.5em;
   line-height: 1.38;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  scroll-margin-top: 84px;
+  letter-spacing: -0.012em;
+  scroll-margin-top: 88px;
 }
 
 .prose h3 {
-  margin: 28px 0 10px;
-  font-size: 17.5px;
-  font-weight: 700;
+  margin: 1.9em 0 0.6em;
+  font-size: 1.2em;
   line-height: 1.45;
-  color: var(--ink);
-  scroll-margin-top: 84px;
+  scroll-margin-top: 88px;
 }
 
 .prose h4 {
-  margin: 22px 0 8px;
-  font-size: 15.5px;
+  margin: 1.6em 0 0.5em;
+  font-size: 1em;
   font-weight: 700;
   line-height: 1.5;
   color: var(--ink);
-  scroll-margin-top: 84px;
+  scroll-margin-top: 88px;
 }
 
 /* Hover Heading Anchor Copy Button (H2/H3) */
@@ -70,7 +79,7 @@
   margin-left: 8px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 999px;
   background-color: transparent;
   color: var(--subtle);
   font-family: var(--font-mono);
@@ -122,8 +131,9 @@
 
 /* Paragraphs & Inline Elements */
 .prose p {
-  margin: 0 0 16px;
+  margin: 0 0 1.15em;
   color: var(--ink);
+  text-wrap: pretty;
 }
 
 .prose strong {
@@ -173,7 +183,7 @@
   padding: 1px 6px;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
-  border-radius: 5px;
+  border-radius: 6px;
   background-color: var(--surface);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -229,17 +239,11 @@
 /* Blockquotes */
 .prose blockquote {
   position: relative;
-  margin: 24px 0;
-  padding: 15px 20px;
-  border: 1px solid var(--border);
+  margin: 1.6em 0;
+  padding: 14px 22px;
   border-left: 3px solid var(--accent);
-  background: linear-gradient(
-    90deg,
-    var(--surface) 0%,
-    color-mix(in srgb, var(--surface) 55%, var(--bg)) 100%
-  );
-  border-radius: 0 10px 10px 0;
-  box-shadow: var(--card-highlight), var(--shadow-sm);
+  background: linear-gradient(90deg, var(--accent-soft) 0%, transparent 100%);
+  border-radius: 0 14px 14px 0;
   color: var(--muted);
 }
 
@@ -263,26 +267,21 @@
 /* Callouts (GitHub Alerts: NOTE / TIP / IMPORTANT / WARNING / CAUTION) */
 .prose .callout {
   position: relative;
-  margin: 24px 0;
-  padding: 15px 18px 15px 21px;
+  margin: 1.6em 0;
+  padding: 16px 20px 16px 24px;
   border: 1px solid var(--callout-ring, var(--border));
-  border-radius: 10px;
-  background: linear-gradient(
-    135deg,
-    var(--callout-surface, var(--surface)) 0%,
-    color-mix(in srgb, var(--callout-surface, var(--surface)) 44%, var(--surface-elevated)) 100%
-  );
-  box-shadow: var(--card-highlight), var(--shadow-sm);
-  font-size: 14.5px;
-  line-height: 1.75;
+  border-radius: 16px;
+  background-color: var(--callout-surface, var(--surface));
+  font-size: 0.92em;
+  line-height: 1.8;
 }
 
 .prose .callout::before {
   content: '';
   position: absolute;
-  left: 6px;
-  top: 11px;
-  bottom: 11px;
+  left: 8px;
+  top: 14px;
+  bottom: 14px;
   width: 3px;
   border-radius: 999px;
   background-color: var(--callout-accent, var(--accent));
@@ -293,7 +292,7 @@
   align-items: center;
   gap: 8px;
   margin: 0 0 7px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -402,22 +401,22 @@
 /* Inline Code Pills */
 .prose :not(pre) > code {
   font-family: var(--font-mono);
-  font-size: 0.86em;
+  font-size: 0.84em;
   padding: 2px 6px;
-  border-radius: 5px;
-  background-color: color-mix(in srgb, var(--accent-soft) 42%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--accent-border) 58%, var(--border));
+  border-radius: 7px;
+  background-color: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent-border) 55%, transparent);
   color: var(--accent-ink);
   overflow-wrap: anywhere;
 }
 
-/* Code Blocks (Shiki Dual Theme + Elevated Header Chrome + Copy Button) */
+/* Code Blocks (Shiki Dual Theme + Header Bar + Copy Button) */
 .prose .code-block {
-  margin: 24px 0;
+  margin: 1.6em 0;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: var(--code-bg);
-  box-shadow: var(--card-highlight), var(--shadow-card);
+  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
 
@@ -426,14 +425,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 14px;
-  background: linear-gradient(
-    180deg,
-    var(--code-header) 0%,
-    color-mix(in srgb, var(--code-header) 68%, var(--code-bg)) 100%
-  );
+  padding: 8px 10px 8px 16px;
+  background-color: var(--code-header);
   border-bottom: 1px solid var(--border);
-  box-shadow: var(--card-highlight);
   font-size: 12px;
 }
 
@@ -445,16 +439,11 @@
 }
 
 .prose .code-lang-badge {
-  padding: 1px 7px;
-  border-radius: 5px;
-  background-color: var(--accent-soft);
-  border: 1px solid var(--accent-border);
   color: var(--accent-ink);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
-  letter-spacing: 0.03em;
-  box-shadow: var(--card-highlight);
+  letter-spacing: 0.06em;
   flex-shrink: 0;
 }
 
@@ -471,14 +460,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background-color: var(--surface-elevated);
+  border-radius: 999px;
+  background-color: var(--chip-bg);
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
-  box-shadow: var(--card-highlight), var(--shadow-sm);
   transition:
     border-color 0.15s ease,
     color 0.15s ease,
@@ -509,15 +497,15 @@
 }
 
 .prose pre {
-  margin: 24px 0;
+  margin: 1.6em 0;
   padding: 16px 18px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: var(--code-bg) !important;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: 13.2px;
-  line-height: 1.68;
+  font-size: 13.5px;
+  line-height: 1.72;
   tab-size: 2;
 }
 
@@ -525,6 +513,7 @@
   margin: 0;
   border: 0;
   border-radius: 0;
+  background-color: transparent !important;
 }
 
 .prose pre code {
@@ -548,6 +537,10 @@
   background-color: var(--code-bg) !important;
 }
 
+:root[data-theme='dark'] .prose .code-block pre.astro-code {
+  background-color: transparent !important;
+}
+
 /* KaTeX Math */
 .prose .katex {
   font-size: 1.06em;
@@ -555,12 +548,11 @@
 }
 
 .prose .katex-display {
-  margin: 24px 0;
+  margin: 1.6em 0;
   padding: 16px 20px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 16px;
   background-color: var(--surface);
-  box-shadow: var(--card-highlight), var(--shadow-sm);
   overflow-x: auto;
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
@@ -573,25 +565,24 @@
 
 /* Tables */
 .prose .table-wrap {
-  margin: 24px 0;
+  margin: 1.6em 0;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background-color: var(--surface-elevated);
-  box-shadow: var(--card-highlight), var(--shadow-sm);
+  border-radius: 16px;
+  background-color: var(--code-bg);
 }
 
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.88em;
   text-align: left;
-  margin: 24px 0;
+  margin: 1.6em 0;
   display: block;
   overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background-color: var(--surface-elevated);
+  border-radius: 16px;
+  background-color: var(--code-bg);
 }
 
 .prose .table-wrap table {
@@ -628,7 +619,7 @@
 }
 
 .prose tbody tr:nth-child(even) {
-  background-color: color-mix(in srgb, var(--surface) 46%, transparent);
+  background-color: color-mix(in srgb, var(--surface) 55%, transparent);
 }
 
 .prose tbody tr:last-child td {
@@ -644,8 +635,8 @@
   display: block;
   max-width: 100%;
   height: auto;
-  margin: 24px auto;
-  border-radius: 12px;
+  margin: 1.6em auto;
+  border-radius: 16px;
   border: 1px solid var(--border);
   box-shadow: var(--shadow-card);
   transition:
@@ -654,7 +645,7 @@
 }
 
 .prose figure {
-  margin: 24px 0;
+  margin: 1.6em 0;
 }
 
 .prose figcaption {
@@ -670,9 +661,9 @@
   width: fit-content;
   max-width: 100%;
   padding: 0;
-  margin: 24px auto;
+  margin: 1.6em auto;
   border: 0;
-  border-radius: 12px;
+  border-radius: 16px;
   background: transparent;
   cursor: zoom-in;
   transition: transform 220ms var(--ease-out-expo);
@@ -731,18 +722,8 @@
 }
 
 @media (max-width: 640px) {
-  .prose {
-    font-size: 15px;
-    line-height: 1.82;
-  }
-
   .prose h2 {
-    font-size: 19px;
-    margin-top: 28px;
-  }
-
-  .prose h3 {
-    font-size: 16.5px;
+    font-size: 1.36em;
   }
 
   .prose pre {
