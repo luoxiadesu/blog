@@ -59,7 +59,7 @@ const SAMPLE_OFFLINE_POSTS: Array<{
   {
     slug: 'sky-editorial-demo',
     frontmatter: {
-      title: '晴空网格写作台：Markdown、Callout 与数学公式预览',
+      title: '写作台示例：Markdown、Callout 与数学公式预览',
       description:
         '离线排版试用示例：实时预览 GFM 表格、任务列表、Callout 提示框、代码块与 KaTeX 公式。',
       pubDate: formatDateInput(),
@@ -70,7 +70,7 @@ const SAMPLE_OFFLINE_POSTS: Array<{
     },
     body: `## 欢迎使用在线文章编辑器
 
-你可以在左侧编辑 Markdown，右侧实时查看与站点完全一致的 **V1 Sky Editorial** 排版效果。修改内容会自动缓存在浏览器本地，避免刷新丢失。
+你可以在左侧编辑 Markdown，右侧实时查看与站点**完全一致**的排版效果。修改内容会自动缓存在浏览器本地，避免刷新丢失。
 
 > [!TIP] 快捷键与拖拽传图
 > 支持 \`Ctrl/Cmd + B\` 加粗、\`Ctrl/Cmd + I\` 斜体、\`Ctrl/Cmd + S\` 快捷保存，以及直接**拖拽或粘贴图片**到编辑区。
@@ -456,7 +456,7 @@ export function initEditorApp(): void {
 
     const titleEl = document.createElement('h2');
     titleEl.className =
-      'text-2xl md:text-[26px] font-extrabold tracking-[-0.025em] text-ink leading-snug mb-2';
+      'font-serif text-2xl md:text-[28px] font-bold tracking-[-0.015em] text-ink leading-snug mb-2';
     titleEl.textContent = currentFrontmatter.title.trim() || '未命名文章';
 
     previewMetaHeader.append(metaTop, titleEl);

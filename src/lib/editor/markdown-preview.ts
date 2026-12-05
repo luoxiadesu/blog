@@ -364,7 +364,7 @@ export function renderMarkdownPreview(
 ): string {
   const trimmed = String(markdown ?? '');
   if (!trimmed.trim()) {
-    return '<p class="text-subtle">开始输入 Markdown 正文，右侧将实时同步 V1 Sky Editorial 排版效果……</p>';
+    return '<p class="text-subtle">开始输入 Markdown 正文，右侧将实时同步站点的排版效果……</p>';
   }
 
   const { source, placeholders } = extractMathAndRender(trimmed);
