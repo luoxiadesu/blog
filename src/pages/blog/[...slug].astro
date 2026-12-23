@@ -7,7 +7,6 @@ import RidgeScene from '../../components/ui/RidgeScene.astro';
 import ReadingTools from '../../components/blog/ReadingTools.astro';
 import ImageViewer from '../../components/blog/ImageViewer.astro';
 import Comments from '../../components/blog/Comments.astro';
-import OwnerEditLink from '../../components/blog/OwnerEditLink.astro';
 import { getCategoryTone } from '../../components/blog/category-style';
 import {
   type Post,
@@ -259,7 +258,6 @@ const showDescription = post.data.description.trim() !== post.data.title.trim();
           </section>
         )}
 
-        <OwnerEditLink slug={post.id} />
         <Comments slug={post.id} />
       </div>
 

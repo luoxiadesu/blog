@@ -15,7 +15,6 @@ export interface Props {
   article?: { pubDate: Date; updatedDate?: Date; tags: string[] };
   noindex?: boolean;
   fullWidth?: boolean;
-  hideFooter?: boolean;
   overlayHeader?: boolean;
 }
 
@@ -26,7 +25,6 @@ const {
   article,
   noindex,
   fullWidth = false,
-  hideFooter = false,
   overlayHeader = false,
 } = Astro.props;
 ---
@@ -93,7 +91,7 @@ const {
     <main id="main" class:list={['flex-1', !fullWidth && 'site-container pb-14']}>
       <slot />
     </main>
-    {!hideFooter && <Footer />}
+    <Footer />
     <Search />
     <div
       id="site-toast-region"

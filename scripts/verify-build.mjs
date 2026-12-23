@@ -13,7 +13,7 @@ const REQUIRED_FILES = [
   'og.png',
   'archive/index.html',
   'about/index.html',
-  'editor/index.html',
+  'auth/github/index.html',
 ];
 
 // Encoded denylist for legacy / off-brand strings that must never appear in dist/ output.
@@ -118,17 +118,14 @@ if (!missingRequired.has('rss.xml')) {
   }
 }
 
-if (!missingRequired.has('editor/index.html')) {
-  const editorHtml = await readFile(join(root, 'editor/index.html'), 'utf8');
+if (!missingRequired.has('auth/github/index.html')) {
+  const loginHtml = await readFile(join(root, 'auth/github/index.html'), 'utf8');
   const hasNoindex =
     /<meta\b(?=[^>]*\bname=["']robots["'])(?=[^>]*\bcontent=["'][^"']*\bnoindex\b[^"']*["'])[^>]*>/i.test(
-      editorHtml,
+      loginHtml,
     );
   if (!hasNoindex) {
-    errors.push('editor/index.html: missing robots noindex meta tag');
-  }
-  if (!editorHtml.includes('data-pagefind-ignore')) {
-    errors.push('editor/index.html: missing data-pagefind-ignore attribute');
+    errors.push('auth/github/index.html: missing robots noindex meta tag');
   }
 }
 
@@ -144,5 +141,5 @@ for (const file of textFiles) {
 
 assert.equal(errors.length, 0, errors.join('\n'));
 console.log(
-  `Verified ${htmlFiles.length} HTML pages, ${checkedLinks.size} local links/assets, ${textFiles.length} text outputs clean, RSS, sitemap, editor isolation, and search bundle.`,
+  `Verified ${htmlFiles.length} HTML pages, ${checkedLinks.size} local links/assets, ${textFiles.length} text outputs clean, RSS, sitemap, reader login noindex, and search bundle.`,
 );

@@ -100,9 +100,6 @@ const themeOptions = [
           </div>
           <div class="account">
             <ReaderLogin />
-            <a hidden data-owner-edit data-pagefind-ignore href="/editor/">
-              <Icon name="edit" size={15} /> 写文章
-            </a>
           </div>
         </div>
       </details>
@@ -143,9 +140,7 @@ const themeOptions = [
   .brand,
   .tools,
   .tool,
-  .themes,
-  .account,
-  .account a {
+  .themes {
     display: flex;
     align-items: center;
   }
@@ -258,17 +253,9 @@ const themeOptions = [
   }
 
   .account {
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    justify-content: space-between;
     margin-top: 12px;
     border-top: 1px solid var(--border);
     padding: 12px 4px 0;
-  }
-
-  .account a {
-    color: var(--accent-ink);
-    gap: 6px;
   }
 
   .desktop-links,
@@ -343,26 +330,8 @@ const themeOptions = [
 </style>
 
 <script>
-  import { editor } from '../../config';
-  import { loadStoredSession } from '../../lib/editor/oauth';
-  import { readerSession } from '../../lib/reader';
-
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   let headerAbort: AbortController | undefined;
-
-  function syncOwnerEdit() {
-    const links = document.querySelectorAll<HTMLElement>('[data-owner-edit]');
-    if (!links.length) return;
-    let isOwner = false;
-    try {
-      isOwner = [readerSession(), loadStoredSession()].some(
-        (session) => session?.user.login.toLowerCase() === editor.owner.toLowerCase(),
-      );
-    } catch {}
-    links.forEach((link) => {
-      link.hidden = !isOwner;
-    });
-  }
 
   function applyTheme(mode: string, emit = false) {
     const theme = mode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : mode;
@@ -413,7 +382,6 @@ const themeOptions = [
       );
     });
 
-    syncOwnerEdit();
     applyTheme(document.documentElement.dataset.themeMode || 'system');
     menu.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
       btn.addEventListener(
@@ -432,12 +400,6 @@ const themeOptions = [
 
   systemTheme.addEventListener('change', () => {
     if (document.documentElement.dataset.themeMode === 'system') applyTheme('system', true);
-  });
-  for (const event of ['editor-session-change', 'reader-change', 'storage', 'pageshow']) {
-    window.addEventListener(event, syncOwnerEdit);
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') syncOwnerEdit();
   });
   document.addEventListener('astro:before-swap', () => headerAbort?.abort());
   document.addEventListener('astro:page-load', initHeader);
