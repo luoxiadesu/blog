@@ -31,7 +31,7 @@ function formatHost(url: string): string {
   </h2>
 
   {friends.length > 0 ? (
-    <div class="glass reveal-item p-2">
+    <div class="reveal-item border-y border-line py-3">
       <div class="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
         {friends.map((friend) => (
           <a href={friend.url} target="_blank" rel="noopener noreferrer" class="friend-tile group">
@@ -57,7 +57,7 @@ function formatHost(url: string): string {
       </div>
     </div>
   ) : (
-    <div class="glass reveal-item flex flex-col justify-between gap-3 px-6 py-5 sm:flex-row sm:items-center">
+    <div class="reveal-item border-y border-line flex flex-col justify-between gap-3 py-5 sm:flex-row sm:items-center">
       <p class="m-0 text-[14px] leading-relaxed text-muted">
         还没有友链。如果你也在维护独立博客，欢迎来信交换链接。
       </p>

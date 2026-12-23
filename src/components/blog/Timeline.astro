@@ -1,17 +1,9 @@
 ---
 import Icon from '../ui/Icon.astro';
-import {
-  type Post,
-  categoryUrl,
-  formatMonthDay,
-  getCategories,
-  getTags,
-  groupPostsByYear,
-  postUrl,
-  readMinutes,
-  tagUrl,
-} from '../../lib/content';
-import { getCategoryTone } from './category-style';
+import { type Post, getCategories, getTags, groupPostsByYear } from '../../lib/content';
+import ArchiveHeading from './ArchiveHeading.astro';
+import PostList from './PostList.astro';
+import TagIndex from './TagIndex.astro';
 
 export interface Props {
   posts: Post[];
@@ -23,553 +15,301 @@ const categories = getCategories(posts);
 const tags = getTags(posts);
 ---
 
-<section class="flex flex-col gap-6" data-timeline-root>
-  <header class="page-head reveal-item">
-    <div class="min-w-0">
-      <h1 class="page-title">归档</h1>
-      <p class="page-desc">
-        <span data-timeline-total data-total-all={posts.length}>
-          共 {posts.length} 篇文章
-        </span>
-        ，按年份排成一条时间线。
-      </p>
-    </div>
-    <a href="/blog/" class="link-arrow">
-      <Icon name="book" size={15} />
-      按列表查看
-    </a>
-  </header>
+<section data-timeline-root>
+  <ArchiveHeading title="归档">
+    <span aria-live="polite">
+      <span data-timeline-total>{posts.length}</span> 篇文章
+    </span>
+    <span class="mx-2" aria-hidden="true">
+      ·
+    </span>
+    {tags.length} 个标签
+  </ArchiveHeading>
 
-  {posts.length > 0 && (
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <nav class="flex flex-wrap items-center gap-2" aria-label="按分类筛选时间线">
-        <a href="/archive/" data-timeline-filter="all" aria-current="page" class="chip is-active">
-          <span>全部</span>
-          <span class="chip-count">{posts.length}</span>
-        </a>
-        {categories.map((cat) => {
-          const tone = getCategoryTone(cat.name);
-          return (
-            <a href={cat.url} data-timeline-filter={cat.name} class="chip">
-              <span
-                class:list={['timeline-filter-dot size-2 shrink-0 rounded-full', tone.dotClass]}
-                aria-hidden="true"
-              />
-              <span>{cat.name}</span>
-              <span class="chip-count">{cat.count}</span>
+  {posts.length > 0 ? (
+    <>
+      <div class="timeline-toolbar">
+        <div class="timeline-modes" role="group" aria-label="归档显示模式">
+          <button type="button" data-timeline-mode="timeline" aria-pressed="true">
+            时间线
+          </button>
+          <button type="button" data-timeline-mode="compact" aria-pressed="false">
+            紧凑列表
+          </button>
+        </div>
+        <details class="categories">
+          <summary>
+            <Icon name="chevron-down" size={16} />
+            <span class="truncate" data-filter-label>
+              全部分类
+            </span>
+          </summary>
+          <nav aria-label="按分类筛选时间线">
+            <a href="/archive/" data-timeline-filter="" aria-current="true">
+              全部分类 <span class="num">{posts.length}</span>
             </a>
-          );
-        })}
-      </nav>
-
-      <div class="timeline-modes" role="group" aria-label="归档显示模式">
-        <button
-          type="button"
-          data-timeline-mode="timeline"
-          aria-pressed="true"
-          class="timeline-mode-btn is-active"
-        >
-          时间线
-        </button>
-        <button
-          type="button"
-          data-timeline-mode="compact"
-          aria-pressed="false"
-          class="timeline-mode-btn"
-        >
-          紧凑列表
-        </button>
-      </div>
-    </div>
-  )}
-
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
-    <div class="min-w-0">
-      {yearGroups.length > 0 ? (
-        <div class="flex flex-col gap-9" data-timeline-years>
-          {yearGroups.map((group) => (
-            <section
-              id={`year-${group.year}`}
-              class="scroll-mt-24"
-              data-year-group={group.year}
-              aria-labelledby={`year-heading-${group.year}`}
-            >
-              <div class="mb-3 flex items-baseline justify-between gap-3 px-1">
-                <h2 id={`year-heading-${group.year}`} class="timeline-year">
-                  <a href={`#year-${group.year}`}>{group.year}</a>
-                </h2>
-                <span class="text-[13px] text-muted">
-                  <span class="num" data-year-count>
-                    {group.posts.length}
-                  </span>{' '}
-                  篇
-                </span>
-              </div>
-
-              <div class="glass reveal-item overflow-hidden">
-                <ol class="timeline-list" data-timeline-list>
-                  {group.posts.map((post) => {
-                    const tone = getCategoryTone(post.data.category);
-                    return (
-                      <li
-                        class="timeline-item group"
-                        data-timeline-item
-                        data-post-cat={post.data.category}
-                      >
-                        <time
-                          class="timeline-item-date num"
-                          datetime={post.data.pubDate.toISOString()}
-                        >
-                          {formatMonthDay(post.data.pubDate)}
-                        </time>
-
-                        <div class="min-w-0">
-                          <a href={postUrl(post.id)} class="timeline-item-title">
-                            {post.data.title}
-                          </a>
-                          {post.data.tags.length > 0 && (
-                            <div class="timeline-item-tags">
-                              {post.data.tags.map((tag) => (
-                                <a href={tagUrl(tag)}>#{tag}</a>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-
-                        <div class="timeline-item-meta">
-                          <a
-                            href={categoryUrl(post.data.category)}
-                            class:list={['cat-badge', tone.badgeClass]}
-                          >
-                            {post.data.category}
-                          </a>
-                          <span class="whitespace-nowrap text-xs text-subtle">
-                            <span class="num">{readMinutes(post)}</span> 分钟
-                          </span>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            </section>
-          ))}
-
-          <div hidden data-timeline-empty class="glass px-6 py-10 text-center">
-            <p class="m-0 font-serif text-[17px] font-bold text-ink">这个分类下还没有文章</p>
-            <button type="button" data-timeline-reset class="chip mt-4">
-              显示全部分类
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div class="glass reveal-item px-6 py-12 text-center">
-          <div class="mb-3 inline-flex size-11 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-ink">
-            <Icon name="calendar" size={20} />
-          </div>
-          <p class="m-0 font-serif text-[17px] font-bold text-ink">时间线还是空的</p>
-          <p class="mb-0 mt-1.5 text-[13.5px] text-muted">文章发布后会按年份自动归档到这里。</p>
-        </div>
-      )}
-    </div>
-
-    <aside
-      class="glass glass--quiet reveal-item flex min-w-0 flex-col gap-6 p-5"
-      aria-label="年份与标签索引"
-    >
-      {yearGroups.length > 0 && (
-        <div>
-          <h2 class="panel-title mb-3">年份</h2>
-          <ul class="m-0 flex list-none flex-col gap-0.5 p-0">
-            {yearGroups.map((group) => (
-              <li data-year-anchor={group.year}>
-                <a href={`#year-${group.year}`} class="timeline-year-link">
-                  <span class="font-serif text-[15px] font-bold">{group.year}</span>
-                  <span class="num text-xs" data-year-anchor-count>
-                    {group.posts.length}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <div>
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="panel-title">标签</h2>
-          <span class="num text-xs text-subtle">{tags.length}</span>
-        </div>
-        {tags.length > 0 ? (
-          <div class="flex flex-wrap gap-1.5">
-            {tags.map((item) => (
-              <a href={item.url} class="tag-pill">
-                <span>#{item.name}</span>
-                <span class="num text-[11px] opacity-75">{item.count}</span>
+            {categories.map(({ name, count, url }) => (
+              <a href={url} data-timeline-filter={name}>
+                <span>{name}</span>
+                <span class="num">{count}</span>
               </a>
             ))}
-          </div>
-        ) : (
-          <p class="m-0 text-[13px] text-subtle">暂无标签。</p>
-        )}
+          </nav>
+        </details>
       </div>
-    </aside>
-  </div>
+
+      {yearGroups.length > 1 && (
+        <nav class="years" aria-label="按年份跳转">
+          {yearGroups.map(({ year, posts }) => (
+            <a href={`#year-${year}`} data-year-anchor={year}>
+              {year}
+              <span data-year-anchor-count>{posts.length}</span>
+            </a>
+          ))}
+        </nav>
+      )}
+
+      <div class="timeline-groups">
+        {yearGroups.map(({ year, posts }) => (
+          <section
+            id={`year-${year}`}
+            class="timeline-group"
+            data-year-group={year}
+            aria-labelledby={`year-heading-${year}`}
+          >
+            <h2 id={`year-heading-${year}`}>
+              <a href={`#year-${year}`}>{year}</a>
+            </h2>
+            <PostList posts={posts} timeline />
+          </section>
+        ))}
+      </div>
+    </>
+  ) : (
+    <p class="my-12 text-center text-muted">文章发布后会按年份自动归档到这里。</p>
+  )}
+  <TagIndex tags={tags} />
 </section>
 
 <style>
-  .chip.is-active .timeline-filter-dot {
-    background-color: currentColor;
+  .timeline-toolbar,
+  .timeline-modes,
+  summary {
+    display: flex;
+    align-items: center;
+    color: var(--muted);
+  }
+
+  .timeline-toolbar {
+    position: relative;
+    z-index: 2;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
   }
 
   .timeline-modes {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 3px;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background-color: var(--chip-bg);
-    box-shadow: 0 0 0 1px var(--glass-edge);
+    gap: clamp(16px, 6.9vw, 50px);
+    flex-shrink: 0;
   }
 
-  .timeline-mode-btn {
-    padding: 5px 14px;
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 12.5px;
-    font-weight: 500;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease;
+  .timeline-modes button {
+    position: relative;
+    min-height: 48px;
+    font-size: 15px;
+    letter-spacing: 0.03em;
   }
 
-  .timeline-mode-btn:hover {
-    color: var(--ink);
-  }
-
-  .timeline-mode-btn.is-active {
-    background-color: var(--accent-soft);
-    color: var(--accent-ink);
+  .timeline-modes button[aria-pressed='true'] {
+    font-size: 16px;
     font-weight: 600;
-  }
-
-  .timeline-year {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-  }
-
-  .timeline-year a {
-    transition: color 150ms ease;
-  }
-
-  .timeline-year a:hover {
     color: var(--accent-ink);
   }
 
-  .timeline-list {
-    position: relative;
+  .timeline-modes button[aria-pressed='true']::after {
+    position: absolute;
+    inset: auto 0 -1px;
+    content: '';
+    height: 2px;
+    background-color: currentColor;
+  }
+
+  .categories {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  summary {
+    gap: 9px;
+    min-height: 45px;
     list-style: none;
-    margin: 0;
-    padding: 8px 0;
+    cursor: pointer;
   }
 
-  /* Vertical rail that fades out toward older entries */
-  .timeline-list::before {
-    content: '';
-    position: absolute;
-    left: 27px;
-    top: 30px;
-    bottom: 30px;
-    width: 2px;
-    border-radius: 999px;
-    background: linear-gradient(
-      180deg,
-      var(--accent) 0%,
-      var(--accent-border) 60%,
-      transparent 100%
-    );
-  }
-
-  .timeline-item {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-    padding: 14px 20px 14px 56px;
-    transition: background-color 180ms ease;
-  }
-
-  .timeline-item:hover,
-  .timeline-item:focus-within {
-    background-color: var(--surface);
-  }
-
-  /* Node on the rail */
-  .timeline-item::before {
-    content: '';
-    position: absolute;
-    left: 22px;
-    top: 21px;
-    width: 12px;
-    height: 12px;
-    border: 2px solid var(--accent);
-    border-radius: 999px;
-    background-color: var(--surface-elevated);
-    transition:
-      background-color 180ms ease,
-      box-shadow 240ms var(--ease-out-expo);
-    pointer-events: none;
-  }
-
-  .timeline-item:hover::before,
-  .timeline-item:focus-within::before {
-    background-color: var(--accent);
-    box-shadow: 0 0 0 5px var(--accent-soft);
-  }
-
-  .timeline-item-date {
-    font-size: 12.5px;
-    color: var(--subtle);
-    transition: color 180ms ease;
-  }
-
-  .timeline-item:hover .timeline-item-date {
-    color: var(--accent-ink);
-  }
-
-  .timeline-item-title {
-    display: block;
-    font-family: var(--font-serif);
-    font-size: 17px;
-    font-weight: 700;
-    line-height: 1.45;
-    color: var(--ink);
-    transition: color 180ms ease;
-  }
-
-  .timeline-item:hover .timeline-item-title,
-  .timeline-item:focus-within .timeline-item-title {
-    color: var(--accent-ink);
-  }
-
-  /* The title link covers the row; tags and the category badge sit above it. */
-  .timeline-item-title::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-
-  .timeline-item-title:focus-visible {
-    outline: none;
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-
-  .timeline-item-tags {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-    margin-top: 4px;
-    font-size: 12.5px;
-    color: var(--subtle);
-    pointer-events: none;
-  }
-
-  .timeline-item-tags a {
-    pointer-events: auto;
-    transition: color 150ms ease;
-  }
-
-  .timeline-item-tags a:hover {
-    color: var(--accent-ink);
-  }
-
-  .timeline-item-meta {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 6px;
-    pointer-events: none;
-  }
-
-  .timeline-item-meta a {
-    pointer-events: auto;
-  }
-
-  @media (min-width: 768px) {
-    .timeline-item {
-      grid-template-columns: 3.25rem minmax(0, 1fr) auto;
-      align-items: center;
-      gap: 16px;
-      padding: 16px 24px 16px 60px;
-    }
-
-    .timeline-item::before {
-      top: 50%;
-      margin-top: -6px;
-    }
-
-    .timeline-item-meta {
-      margin-top: 0;
-    }
-  }
-
-  /* Compact mode: a plain dense list without the rail */
-  .timeline-list.is-compact {
-    padding: 0;
-  }
-
-  .timeline-list.is-compact::before,
-  .timeline-list.is-compact .timeline-item::before,
-  .timeline-list.is-compact .timeline-item-tags {
+  summary::-webkit-details-marker {
     display: none;
   }
-
-  .timeline-list.is-compact .timeline-item {
-    padding: 12px 20px;
+  .categories[open] :global(svg) {
+    transform: rotate(180deg);
   }
 
-  .timeline-list.is-compact .timeline-item + .timeline-item {
-    border-top: 1px solid var(--border);
+  .categories nav {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    width: min(100%, 16rem);
+    max-height: min(360px, 45vh);
+    overflow-y: auto;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 10px 24px -8px rgb(9 17 54 / 20%);
+    padding: 6px;
   }
 
-  .timeline-list.is-compact .timeline-item-title {
-    font-size: 15.5px;
+  .categories a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    border-radius: 7px;
+    padding: 10px 12px;
+    overflow-wrap: anywhere;
+  }
+
+  .categories a:hover,
+  .categories a[aria-current] {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+  }
+
+  .years {
+    display: flex;
+    gap: 10px 28px;
+    flex-wrap: wrap;
+    margin-top: 25px;
+    color: var(--muted);
+  }
+
+  .years span,
+  .categories .num {
+    flex-shrink: 0;
+    margin-left: 7px;
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  .timeline-groups {
+    display: grid;
+    gap: 52px;
+    margin-block: 32px 72px;
+  }
+
+  .timeline-group {
+    display: grid;
+    gap: 18px;
+    padding-left: 7px;
+    scroll-margin-top: 20px;
+  }
+
+  h2 {
+    margin: 0 0 0 -7px;
+    font: 500 42px/1.16 var(--font-serif);
+    letter-spacing: -0.03em;
+  }
+
+  .timeline-modes button:hover,
+  summary:hover,
+  .years a:hover,
+  h2 a:hover {
+    color: var(--accent-ink);
   }
 
   @media (min-width: 768px) {
-    .timeline-list.is-compact .timeline-item {
-      padding: 12px 24px;
+    .timeline-modes button {
+      font-size: 16px;
     }
-  }
+    .timeline-modes button[aria-pressed='true'] {
+      font-size: 18px;
+    }
+    .categories {
+      font-size: 15px;
+    }
 
-  .timeline-year-link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-inline: -10px;
-    padding: 7px 10px;
-    border-radius: 12px;
-    color: var(--muted);
-    transition:
-      color 150ms ease,
-      background-color 150ms ease;
-  }
+    .timeline-groups {
+      margin-block: 56px 94px;
+      gap: 70px;
+    }
 
-  .timeline-year-link:hover {
-    color: var(--accent-ink);
-    background-color: var(--accent-soft);
+    .timeline-group {
+      grid-template-columns: 25% minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: clamp(48px, 5vw, 69px);
+      align-self: start;
+      position: sticky;
+      top: 110px;
+    }
   }
 </style>
 
 <script>
-  declare global {
-    interface Window {
-      __skyTimelineBound?: boolean;
-    }
-  }
+  function setupTimeline(root: HTMLElement, signal: AbortSignal) {
+    const menu = root.querySelector<HTMLDetailsElement>('.categories');
+    if (!menu) return;
 
-  let timelineAbort: AbortController | null = null;
+    const summary = menu.querySelector('summary')!;
+    const label = menu.querySelector<HTMLElement>('[data-filter-label]')!;
+    const filters = [...menu.querySelectorAll<HTMLAnchorElement>('[data-timeline-filter]')];
+    const modes = root.querySelectorAll<HTMLButtonElement>('[data-timeline-mode]');
+    const lists = root.querySelectorAll<HTMLElement>('[data-timeline-list]');
+    const total = root.querySelector<HTMLElement>('[data-timeline-total]')!;
+    const groups = [...root.querySelectorAll<HTMLElement>('[data-year-group]')].map((group) => {
+      const anchor = root.querySelector<HTMLElement>(
+        `[data-year-anchor="${group.dataset.yearGroup}"]`,
+      );
+      const items = group.querySelectorAll<HTMLElement>('[data-timeline-item]');
+      return { group, anchor, items };
+    });
 
-  function cleanupTimeline() {
-    timelineAbort?.abort();
-    timelineAbort = null;
-  }
-
-  function initTimeline() {
-    cleanupTimeline();
-    const root = document.querySelector<HTMLElement>('[data-timeline-root]');
-    if (!root) return;
-
-    const controller = new AbortController();
-    timelineAbort = controller;
-    const { signal } = controller;
-
-    const filterLinks = [...root.querySelectorAll<HTMLAnchorElement>('[data-timeline-filter]')];
-    const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-timeline-mode]')];
-    const yearGroups = [...root.querySelectorAll<HTMLElement>('[data-year-group]')];
-    const lists = [...root.querySelectorAll<HTMLElement>('[data-timeline-list]')];
-    const totalEl = root.querySelector<HTMLElement>('[data-timeline-total]');
-    const emptyEl = root.querySelector<HTMLElement>('[data-timeline-empty]');
-    const resetBtn = root.querySelector<HTMLButtonElement>('[data-timeline-reset]');
-
-    let activeCategory = 'all';
-
-    function applyFilter(category: string, syncUrl = false) {
-      const valid = filterLinks.some((link) => link.dataset.timelineFilter === category);
-      activeCategory = valid ? category : 'all';
-
-      filterLinks.forEach((link) => {
-        const isCurrent = link.dataset.timelineFilter === activeCategory;
-        link.classList.toggle('is-active', isCurrent);
-        if (isCurrent) link.setAttribute('aria-current', 'page');
-        else link.removeAttribute('aria-current');
+    function applyFilter(category: string) {
+      label.textContent = category || '全部分类';
+      filters.forEach((filter) => {
+        if (filter.dataset.timelineFilter === category) filter.setAttribute('aria-current', 'true');
+        else filter.removeAttribute('aria-current');
       });
-
-      let visibleTotal = 0;
-      yearGroups.forEach((group) => {
-        const year = group.dataset.yearGroup || '';
-        const items = [...group.querySelectorAll<HTMLElement>('[data-timeline-item]')];
-        let visibleInYear = 0;
-
+      let visible = 0;
+      for (const { group, anchor, items } of groups) {
+        let count = 0;
         items.forEach((item) => {
-          const match = activeCategory === 'all' || item.dataset.postCat === activeCategory;
-          item.hidden = !match;
-          if (match) visibleInYear++;
+          item.hidden = !!category && item.dataset.postCat !== category;
+          if (!item.hidden) count++;
         });
-
-        group.hidden = visibleInYear === 0;
-        const countEl = group.querySelector<HTMLElement>('[data-year-count]');
-        if (countEl) countEl.textContent = String(visibleInYear);
-
-        const anchorItem = root?.querySelector<HTMLElement>(`[data-year-anchor="${year}"]`);
-        if (anchorItem) {
-          anchorItem.hidden = visibleInYear === 0;
-          const anchorCount = anchorItem.querySelector<HTMLElement>('[data-year-anchor-count]');
-          if (anchorCount) anchorCount.textContent = String(visibleInYear);
+        group.hidden = count === 0;
+        if (anchor) {
+          anchor.hidden = group.hidden;
+          anchor.querySelector('[data-year-anchor-count]')!.textContent = String(count);
         }
-
-        visibleTotal += visibleInYear;
-      });
-
-      if (totalEl) {
-        totalEl.textContent =
-          activeCategory === 'all'
-            ? `共 ${visibleTotal} 篇文章`
-            : `${activeCategory} · 共 ${visibleTotal} 篇文章`;
+        visible += count;
       }
-
-      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
-
-      if (syncUrl && window.history?.replaceState) {
-        const url = new URL(window.location.href);
-        if (activeCategory === 'all') url.searchParams.delete('category');
-        else url.searchParams.set('category', activeCategory);
-        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
-      }
+      total.textContent = String(visible);
     }
 
-    function applyMode(mode: string) {
-      const compact = mode === 'compact';
-      lists.forEach((list) => list.classList.toggle('is-compact', compact));
-      modeButtons.forEach((btn) => {
-        const active = btn.dataset.timelineMode === (compact ? 'compact' : 'timeline');
-        btn.classList.toggle('is-active', active);
-        btn.setAttribute('aria-pressed', String(active));
-      });
+    function dismiss() {
+      menu!.open = false;
+      summary.focus({ preventScroll: true });
     }
 
-    filterLinks.forEach((link) => {
+    const current = new URL(location.href);
+    const category = current.searchParams.get('category');
+    if (category && filters.some((link) => link.dataset.timelineFilter === category))
+      applyFilter(category);
+
+    filters.forEach((link) => {
       link.addEventListener(
         'click',
         (event) => {
@@ -579,31 +319,57 @@ const tags = getTags(posts);
             event.shiftKey ||
             event.altKey ||
             event.button !== 0
-          ) {
+          )
             return;
-          }
           event.preventDefault();
-          applyFilter(link.dataset.timelineFilter || 'all', true);
+          const selected = link.dataset.timelineFilter || '';
+          applyFilter(selected);
+          const url = new URL(location.href);
+          if (selected) url.searchParams.set('category', selected);
+          else url.searchParams.delete('category');
+          if (groups.some(({ group }) => group.hidden && '#' + group.id === url.hash))
+            url.hash = '';
+          history.replaceState(history.state, '', url);
+          dismiss();
         },
         { signal },
       );
     });
 
-    resetBtn?.addEventListener('click', () => applyFilter('all', true), { signal });
-
-    modeButtons.forEach((btn) => {
-      btn.addEventListener('click', () => applyMode(btn.dataset.timelineMode || 'timeline'), {
-        signal,
-      });
+    modes.forEach((button) => {
+      button.addEventListener(
+        'click',
+        () => {
+          const compact = button.dataset.timelineMode === 'compact';
+          lists.forEach((list) => list.classList.toggle('is-compact', compact));
+          modes.forEach((item) => item.setAttribute('aria-pressed', String(button === item)));
+        },
+        { signal },
+      );
     });
 
-    const initialCategory = new URLSearchParams(window.location.search).get('category');
-    if (initialCategory) applyFilter(initialCategory, false);
+    menu.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'Escape' && menu.open) dismiss();
+      },
+      { signal },
+    );
+    const closeOutside = (event: Event) => {
+      if (menu.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener('click', closeOutside, { signal });
+    document.addEventListener('focusin', closeOutside, { signal });
   }
 
-  if (!window.__skyTimelineBound) {
-    window.__skyTimelineBound = true;
-    document.addEventListener('astro:before-swap', cleanupTimeline);
-    document.addEventListener('astro:page-load', initTimeline);
-  }
+  let controller: AbortController | undefined;
+  document.addEventListener('astro:before-swap', () => controller?.abort());
+  document.addEventListener('astro:page-load', () => {
+    controller?.abort();
+    const root = document.querySelector<HTMLElement>('[data-timeline-root]');
+    if (root) {
+      controller = new AbortController();
+      setupTimeline(root, controller.signal);
+    }
+  });
 </script>

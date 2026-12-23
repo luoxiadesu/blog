@@ -1,450 +1,343 @@
 ---
 import { site } from '../../config';
-import BrandMark from './BrandMark.astro';
 import ReaderLogin from './ReaderLogin.astro';
 import Icon from './Icon.astro';
 
+interface Props {
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
 const path = Astro.url.pathname;
-
 const navLinks = [
   { href: '/', label: '首页', active: path === '/' },
   { href: '/blog/', label: '文章', active: path.startsWith('/blog/') },
   { href: '/archive/', label: '归档', active: path.startsWith('/archive/') },
   { href: '/about/', label: '关于', active: path.startsWith('/about/') },
 ];
-
 const themeOptions = [
-  { mode: 'system', title: '跟随系统', label: '跟随系统主题', icon: 'monitor' },
-  { mode: 'light', title: '浅色模式', label: '浅色主题', icon: 'sun' },
-  { mode: 'dark', title: '深色模式', label: '深色主题', icon: 'moon' },
+  { mode: 'system', label: '跟随系统', icon: 'monitor' },
+  { mode: 'light', label: '浅色', icon: 'sun' },
+  { mode: 'dark', label: '深色', icon: 'moon' },
 ] as const;
 ---
 
-<header id="site-header" data-scrolled="false" class="site-header sticky top-0 z-50 h-16">
-  <div class="site-container relative h-full pt-2">
-    <!-- The transition name sits on the capsule itself: a named ancestor would become the
-         backdrop root and the capsule could no longer blur the page scrolling beneath it. -->
-    <div
-      transition:name="site-header"
-      class="site-header-bar flex h-[50px] items-center justify-between gap-2 pl-2 pr-2 md:pr-2.5"
-    >
-      <div class="flex min-w-0 items-center gap-1 md:gap-3">
-        <a
-          href="/"
-          aria-label={`返回 ${site.name} 首页`}
-          class="group inline-flex min-w-0 items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-ink transition-colors hover:text-accent-ink"
-        >
-          <BrandMark
-            size={34}
-            class="brand-avatar transition-transform duration-300 ease-out group-hover:scale-[1.06]"
-          />
-          <span class="truncate font-serif text-[17px] font-bold tracking-[-0.01em]">
-            {site.name}
-          </span>
+<header id="site-header" class:list={['site-header', { overlay }]} transition:name="site-header">
+  <div class="bar">
+    <a href="/" aria-label={`返回 ${site.name} 首页`} class="brand">
+      <Icon name="snowflake" size={30} strokeWidth={1.3} />
+      <span>{site.journalTitle}</span>
+    </a>
+    <nav class="desktop-links" aria-label="主导航">
+      {navLinks.map(({ href, label, active }) => (
+        <a href={href} aria-current={active ? 'page' : undefined}>
+          {label}
         </a>
-
-        <nav class="hidden items-center gap-0.5 md:flex" aria-label="主导航">
-          {navLinks.map((item) => (
-            <a href={item.href} aria-current={item.active ? 'page' : undefined} class="nav-link">
-              {item.label}
-            </a>
-          ))}
-          <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="nav-link nav-link--owner">
-            <Icon name="edit" size={15} />
-            写文章
-          </a>
-        </nav>
-      </div>
-
-      <div class="flex shrink-0 items-center gap-1 md:gap-1.5">
-        <div class="hidden md:flex"><ReaderLogin /></div>
-        <label class="snow-control" title="暂停或继续飘雪" transition:persist="snow-control">
-          <input id="pause-snow" class="peer sr-only" type="checkbox" aria-label="暂停飘雪" />
-          <span aria-hidden="true" class="snow-pause-mark"></span>
-        </label>
-        <button
-          type="button"
-          data-search-open
-          aria-label="搜索文章（Ctrl 或 Command + K）"
-          class="search-btn"
-        >
-          <Icon name="search" size={16} />
-          <span class="hidden lg:inline">搜索</span>
-          <kbd id="search-kbd-hint" class="search-btn-kbd hidden lg:inline-flex">⌘K</kbd>
-        </button>
-
-        <div
-          class="theme-switcher relative hidden grid-cols-3 items-center md:inline-grid"
-          role="group"
-          aria-label="主题模式切换"
-          data-theme-switcher
-          data-theme-ready="false"
-        >
-          <span class="theme-pill-indicator" aria-hidden="true"></span>
-          {themeOptions.map((option) => (
-            <button
-              type="button"
-              data-theme-set={option.mode}
-              title={option.title}
-              aria-label={option.label}
-              aria-pressed="false"
-              class="theme-opt"
+      ))}
+    </nav>
+    <div class="tools">
+      <button
+        type="button"
+        class="tool"
+        data-search-open
+        aria-label="搜索文章（Ctrl 或 Command + K）"
+        title="搜索文章（Ctrl / ⌘ + K）"
+      >
+        <Icon name="search" size={25} strokeWidth={1.5} />
+      </button>
+      <details id="header-menu">
+        <summary class="tool" id="mobile-menu-btn" aria-controls="mobile-drawer">
+          <span class="mobile-trigger">
+            <span class="sr-only">导航、外观与账号</span>
+            <svg
+              width="28"
+              height="24"
+              viewBox="0 0 28 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              aria-hidden="true"
             >
-              <Icon name={option.icon} size={14} />
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          id="mobile-menu-btn"
-          aria-label="展开导航菜单"
-          aria-expanded="false"
-          aria-controls="mobile-drawer"
-          class="icon-btn"
-        >
-          <Icon name="menu" size={18} />
-        </button>
-      </div>
-    </div>
-
-    <div id="mobile-drawer" hidden class="mobile-drawer md:hidden">
-      <nav class="flex flex-col gap-1" aria-label="移动端导航">
-        <div class="px-1 pb-2"><ReaderLogin /></div>
-        {navLinks.map((item) => (
-          <a
-            href={item.href}
-            aria-current={item.active ? 'page' : undefined}
-            class="drawer-link"
-          >
-            {item.label}
-          </a>
-        ))}
-
-        <a hidden data-owner-edit data-pagefind-ignore href="/editor/" class="drawer-link drawer-link--owner">
-          <Icon name="edit" size={15} />
-          写文章
-        </a>
-
-        <div class="mt-2 flex items-center justify-between gap-3 border-t border-line px-2 pt-3 text-[13px] text-subtle">
-          <span>
-            外观主题：
-            <strong id="mobile-theme-label" class="font-semibold text-ink">
-              跟随系统
-            </strong>
+              <path d="M1 7h25M6 16h20" stroke-linecap="round" />
+            </svg>
           </span>
-          <div
-            class="theme-switcher relative inline-grid grid-cols-3 items-center"
-            role="group"
-            aria-label="移动端主题切换"
-            data-theme-switcher
-            data-theme-ready="false"
-          >
-            <span class="theme-pill-indicator" aria-hidden="true"></span>
-            {themeOptions.map((option) => (
-              <button
-                type="button"
-                data-theme-set={option.mode}
-                title={option.title}
-                aria-label={option.label}
-                aria-pressed="false"
-                class="theme-opt"
-              >
-                <Icon name={option.icon} size={14} />
+          <span class="desktop-trigger" title="外观与账号">
+            <span class="sr-only">外观与账号</span>
+            <svg
+              class="moon"
+              width="25"
+              height="25"
+              viewBox="0 0 25 25"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.55"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 15a9.9 9.9 0 1 1-12-12 9.4 9.4 0 0 0 12 12Z" />
+              <path d="M18 4v5m-2.5-2.5h5" />
+            </svg>
+            <span class="sun">
+              <Icon name="sun" size={25} strokeWidth={1.5} />
+            </span>
+          </span>
+        </summary>
+        <div id="mobile-drawer" class="panel">
+          <nav class="mobile-links" aria-label="移动端导航">
+            {navLinks.map(({ href, label, active }) => (
+              <a href={href} aria-current={active ? 'page' : undefined}>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div class="themes" role="group" aria-label="外观主题">
+            {themeOptions.map(({ mode, icon, label }) => (
+              <button type="button" data-theme-set={mode} aria-pressed="false">
+                <Icon name={icon} size={17} />
+                {label}
               </button>
             ))}
           </div>
+          <div class="account">
+            <ReaderLogin />
+            <a hidden data-owner-edit data-pagefind-ignore href="/editor/">
+              <Icon name="edit" size={15} /> 写文章
+            </a>
+          </div>
         </div>
-      </nav>
+      </details>
     </div>
   </div>
 </header>
 
 <style>
-  /* The header is a transparent strip; only the floating glass capsule is solid to the pointer. */
   .site-header {
-    pointer-events: none;
-  }
-
-  .site-header-bar {
-    pointer-events: auto;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background-color: var(--header-bg);
-    -webkit-backdrop-filter: blur(20px) saturate(170%);
-    backdrop-filter: blur(20px) saturate(170%);
-    box-shadow:
-      var(--glass-highlight),
-      0 0 0 1px var(--glass-edge),
-      var(--shadow-sm);
-    transition:
-      background-color 200ms ease,
-      box-shadow 240ms var(--ease-out-expo);
-  }
-
-  .site-header[data-scrolled='true'] .site-header-bar {
-    background-color: var(--header-bg-scrolled);
-    box-shadow:
-      var(--glass-highlight),
-      0 0 0 1px var(--header-border-scrolled),
-      var(--shadow-nav);
-  }
-
-  .site-header :global(.brand-avatar) {
-    box-shadow:
-      0 0 0 2px var(--glass-border),
-      0 0 0 3px var(--accent-border);
-  }
-
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 34px;
-    padding: 0 14px;
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease;
-  }
-
-  .nav-link:hover {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    flex: none;
     color: var(--ink);
-    background-color: var(--surface);
-  }
-
-  .nav-link[aria-current='page'],
-  .nav-link--owner {
-    color: var(--accent-ink);
-    font-weight: 600;
-  }
-
-  .nav-link[aria-current='page'] {
-    background-color: var(--accent-soft);
-  }
-
-  .icon-btn,
-  .snow-control {
-    display: inline-grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    color: var(--muted);
-    cursor: pointer;
+    background-color: var(--bg);
     transition:
-      color 150ms ease,
-      background-color 150ms ease;
+      background-color 180ms,
+      color 180ms,
+      box-shadow 180ms;
   }
 
-  .icon-btn:hover,
-  .snow-control:hover {
-    color: var(--ink);
-    background-color: var(--surface);
+  .overlay {
+    margin-bottom: calc(-1 * var(--header-h));
   }
 
-  /* Scoped rules outrank the `md:hidden` utility, so the breakpoint lives here. */
-  @media (min-width: 768px) {
-    #mobile-menu-btn {
-      display: none;
-    }
+  .overlay:not([data-scrolled]) {
+    color: #fffefa;
+    background-color: transparent;
+    --nav-indicator: #ffe0a2;
   }
 
-  .snow-control:has(:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  .site-header[data-scrolled] {
+    box-shadow: 0 1px 0 var(--border);
   }
 
-  .snow-pause-mark {
-    width: 10px;
-    height: 12px;
-    border-inline: 3px solid;
-  }
-
-  input:checked + .snow-pause-mark {
-    width: 0;
-    border: solid transparent;
-    border-width: 6px 0 6px 10px;
-    border-left-color: currentColor;
-  }
-
-  .search-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    color: var(--muted);
-    font-size: 13px;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      border-color 150ms ease;
-  }
-
-  .search-btn:hover {
-    color: var(--ink);
-    background-color: var(--surface);
-  }
-
-  .search-btn-kbd {
-    align-items: center;
-    padding: 2px 6px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    color: var(--subtle);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    line-height: 1.3;
-  }
-
-  @media (min-width: 1024px) {
-    .search-btn {
-      width: auto;
-      padding: 0 8px 0 12px;
-      border: 1px solid var(--border);
-      background-color: var(--surface);
-    }
-
-    .search-btn:hover {
-      border-color: var(--accent-border);
-      background-color: var(--surface-hover);
-    }
-  }
-
-  .theme-switcher {
-    padding: 3px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background-color: var(--surface);
-  }
-
-  .theme-opt {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 28px;
-    border-radius: 999px;
-    color: var(--subtle);
-    transition: color 150ms ease;
-  }
-
-  .theme-opt:hover {
-    color: var(--ink);
-  }
-
-  .theme-pill-indicator {
-    position: absolute;
-    top: 3px;
-    bottom: 3px;
-    left: 3px;
-    width: calc((100% - 6px) / 3);
-    border-radius: 9999px;
-    background-color: var(--chip-bg-hover);
-    border: 1px solid var(--accent-border);
-    box-shadow: var(--shadow-sm);
-    transform: translateX(calc(var(--theme-index, 0) * 100%));
-    pointer-events: none;
-  }
-
-  .theme-switcher[data-theme-ready='true'] .theme-pill-indicator {
-    transition:
-      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      background-color 180ms ease,
-      border-color 180ms ease;
-  }
-
-  :global([data-theme-mode='system']) .theme-pill-indicator {
-    --theme-index: 0;
-  }
-
-  :global([data-theme-mode='light']) .theme-pill-indicator {
-    --theme-index: 1;
-  }
-
-  :global([data-theme-mode='dark']) .theme-pill-indicator {
-    --theme-index: 2;
-  }
-
-  :global([data-theme-mode='system']) .theme-opt[data-theme-set='system'],
-  :global([data-theme-mode='light']) .theme-opt[data-theme-set='light'],
-  :global([data-theme-mode='dark']) .theme-opt[data-theme-set='dark'],
-  .theme-opt.is-active {
-    color: var(--accent-ink);
-  }
-
-  .mobile-drawer {
-    pointer-events: auto;
-    position: absolute;
-    top: 64px;
-    left: 1rem;
-    right: 1rem;
-    padding: 12px;
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    background-color: var(--glass-solid);
-    -webkit-backdrop-filter: blur(24px) saturate(170%);
-    backdrop-filter: blur(24px) saturate(170%);
-    box-shadow:
-      var(--glass-highlight),
-      0 0 0 1px var(--glass-edge),
-      var(--shadow-popover);
-  }
-
-  .drawer-link {
+  .bar,
+  .brand,
+  .tools,
+  .tool,
+  .themes,
+  .account,
+  .account a {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: 14px;
-    color: var(--muted);
-    font-size: 15px;
-    font-weight: 500;
-    transition:
-      color 150ms ease,
-      background-color 150ms ease;
   }
 
-  .drawer-link:hover {
+  .bar {
+    max-width: 1252px;
+    width: calc(100% - 40px);
+    margin-inline: auto;
+    height: 100%;
+    gap: 4px;
+  }
+
+  .brand {
+    margin-right: auto;
+    min-width: 0;
+    height: 44px;
+    gap: 9px;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: 2px;
+  }
+
+  .brand span {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .tools {
+    position: relative;
+    gap: 4px;
+    margin-right: -4px;
+  }
+
+  .tool {
+    cursor: pointer;
+    justify-content: center;
+    list-style: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  .tool::-webkit-details-marker {
+    display: none;
+  }
+
+  .tool:hover,
+  details[open] .tool {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .brand:focus-visible,
+  .desktop-links a:focus-visible,
+  .tool:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    width: min(300px, calc(100vw - 32px));
+    max-height: calc(100dvh - var(--header-h) - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 14px;
+    border-radius: 16px;
     color: var(--ink);
+    background-color: var(--surface-elevated);
+    box-shadow:
+      0 0 0 1px var(--border),
+      var(--shadow-popover);
+    font-size: 14px;
+  }
+
+  .mobile-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-links a,
+  .themes button {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 9px;
+  }
+
+  .themes button {
+    flex: 1 0 auto;
+  }
+
+  .mobile-links a:hover,
+  .themes button:hover {
     background-color: var(--surface);
   }
 
-  .drawer-link[aria-current='page'],
-  .drawer-link--owner {
+  .mobile-links [aria-current],
+  .themes [aria-pressed='true'] {
     color: var(--accent-ink);
+    background-color: var(--accent-soft);
     font-weight: 600;
   }
 
-  .drawer-link[aria-current='page'] {
-    background-color: var(--accent-soft);
+  .account {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    justify-content: space-between;
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+    padding: 12px 4px 0;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .snow-control {
+  .account a {
+    color: var(--accent-ink);
+    gap: 6px;
+  }
+
+  .desktop-links,
+  .desktop-trigger,
+  .sun,
+  :global([data-theme='dark']) .moon {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .sun {
+    display: block;
+  }
+
+  @media (min-width: 768px) {
+    .desktop-links,
+    .desktop-trigger {
+      display: flex;
+    }
+
+    .mobile-trigger,
+    .mobile-links {
       display: none;
     }
 
-    .theme-switcher[data-theme-ready='true'] .theme-pill-indicator {
-      transition: none;
+    .tools {
+      margin-right: -8px;
+      padding-left: 26px;
+    }
+
+    .tools::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      height: 22px;
+      border-left: 1px solid currentColor;
+      opacity: 0.35;
+    }
+
+    .desktop-links a {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 80px;
+      min-height: 44px;
+      font-size: 15px;
+      letter-spacing: 2px;
+      font-weight: 500;
+    }
+
+    .desktop-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 5px;
+      width: 29px;
+      height: 1.5px;
+      transform: scaleX(0);
+      background-color: var(--nav-indicator, var(--accent-ink));
+    }
+
+    .desktop-links a[aria-current]::after,
+    .desktop-links a:hover::after,
+    .desktop-links a:focus-visible::after {
+      transform: scaleX(1);
     }
   }
 
-  @media (prefers-reduced-transparency: reduce) {
-    .site-header-bar,
-    .mobile-drawer {
-      background-color: var(--glass-solid);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
+  @media (prefers-reduced-motion: no-preference) {
+    .desktop-links a::after {
+      transition: transform 160ms ease;
     }
   }
 </style>
@@ -454,171 +347,75 @@ const themeOptions = [
   import { loadStoredSession } from '../../lib/editor/oauth';
   import { readerSession } from '../../lib/reader';
 
-  declare global {
-    interface Window {
-      __ownerEditBound?: boolean;
-    }
-  }
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+  let headerAbort: AbortController | undefined;
 
   function syncOwnerEdit() {
-    const panels = document.querySelectorAll<HTMLElement>('[data-owner-edit]');
-    if (panels.length === 0) return;
-
+    const links = document.querySelectorAll<HTMLElement>('[data-owner-edit]');
+    if (!links.length) return;
     let isOwner = false;
     try {
       isOwner = [readerSession(), loadStoredSession()].some(
         (session) => session?.user.login.toLowerCase() === editor.owner.toLowerCase(),
       );
-    } catch {
-      isOwner = false;
-    }
-
-    panels.forEach((panel) => {
-      panel.hidden = !isOwner;
+    } catch {}
+    links.forEach((link) => {
+      link.hidden = !isOwner;
     });
-  }
-
-  if (!window.__ownerEditBound) {
-    window.__ownerEditBound = true;
-    document.addEventListener('astro:page-load', syncOwnerEdit);
-    window.addEventListener('editor-session-change', syncOwnerEdit);
-    window.addEventListener('reader-change', syncOwnerEdit);
-    window.addEventListener('pageshow', syncOwnerEdit);
-    window.addEventListener('storage', syncOwnerEdit);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') syncOwnerEdit();
-    });
-    syncOwnerEdit();
-  }
-
-  const MODE_LABELS: Record<string, string> = {
-    system: '跟随系统',
-    light: '浅色模式',
-    dark: '深色模式',
-  };
-
-  const MODE_INDICES: Record<string, string> = {
-    system: '0',
-    light: '1',
-    dark: '2',
-  };
-
-  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
-  let headerAbort: AbortController | null = null;
-
-  function syncThemeUI(mode: string) {
-    const valid = mode === 'light' || mode === 'dark' || mode === 'system' ? mode : 'system';
-    const index = MODE_INDICES[valid] ?? '0';
-
-    document.querySelectorAll<HTMLElement>('[data-theme-switcher]').forEach((switcher) => {
-      const indicator = switcher.querySelector<HTMLElement>('.theme-pill-indicator');
-      if (indicator) indicator.style.setProperty('--theme-index', index);
-    });
-
-    document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
-      const active = btn.dataset.themeSet === valid;
-      btn.classList.toggle('is-active', active);
-      btn.setAttribute('aria-pressed', String(active));
-    });
-
-    const mobileThemeLabel = document.querySelector<HTMLElement>('#mobile-theme-label');
-    if (mobileThemeLabel) {
-      mobileThemeLabel.textContent = MODE_LABELS[valid] ?? '跟随系统';
-    }
   }
 
   function applyTheme(mode: string, emit = false) {
-    const valid = mode === 'light' || mode === 'dark' || mode === 'system' ? mode : 'system';
-    const resolved = valid === 'system' ? (colorSchemeMedia.matches ? 'dark' : 'light') : valid;
-    document.documentElement.dataset.themeMode = valid;
-    document.documentElement.dataset.theme = resolved;
-    syncThemeUI(valid);
-
+    const theme = mode === 'system' ? (systemTheme.matches ? 'dark' : 'light') : mode;
+    document.documentElement.dataset.themeMode = mode;
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.themeSet === mode));
+    });
     if (emit) {
-      window.dispatchEvent(
-        new CustomEvent('theme-change', { detail: { mode: valid, theme: resolved } }),
-      );
+      window.dispatchEvent(new CustomEvent('theme-change', { detail: { mode, theme } }));
     }
-  }
-
-  function cleanupHeader() {
-    headerAbort?.abort();
-    headerAbort = null;
   }
 
   function initHeader() {
-    cleanupHeader();
-    const controller = new AbortController();
-    headerAbort = controller;
-    const { signal } = controller;
-
-    // Platform keyboard shortcut label
-    const kbdHint = document.querySelector<HTMLElement>('#search-kbd-hint');
-    if (kbdHint) {
-      const isApple = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
-      kbdHint.textContent = isApple ? '⌘K' : 'Ctrl K';
-    }
-
-    // Sticky scrolled elevation state
+    headerAbort?.abort();
     const header = document.querySelector<HTMLElement>('#site-header');
-    if (header) {
-      const updateScrolled = () => {
-        header.dataset.scrolled = window.scrollY > 8 ? 'true' : 'false';
-      };
-      updateScrolled();
-      window.addEventListener('scroll', updateScrolled, { passive: true, signal });
-    }
+    const menu = document.querySelector<HTMLDetailsElement>('#header-menu');
+    if (!header || !menu) return;
+    headerAbort = new AbortController();
+    const { signal } = headerAbort;
 
-    // Mobile drawer controls
-    const menuBtn = document.querySelector<HTMLButtonElement>('#mobile-menu-btn');
-    const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
-    const closeDrawer = () => {
-      if (!drawer || !menuBtn) return;
-      drawer.hidden = true;
-      menuBtn.setAttribute('aria-expanded', 'false');
-      menuBtn.setAttribute('aria-label', '展开导航菜单');
+    const updateScrolled = () => header.toggleAttribute('data-scrolled', window.scrollY > 8);
+    updateScrolled();
+    window.addEventListener('scroll', updateScrolled, { passive: true, signal });
+
+    const dismiss = (event: Event) => {
+      if (menu.open && !event.composedPath().includes(menu)) menu.open = false;
     };
-
-    menuBtn?.addEventListener(
-      'click',
-      () => {
-        if (!drawer) return;
-        const nextOpen = drawer.hidden;
-        drawer.hidden = !nextOpen;
-        menuBtn.setAttribute('aria-expanded', String(nextOpen));
-        menuBtn.setAttribute('aria-label', nextOpen ? '收起导航菜单' : '展开导航菜单');
-      },
-      { signal },
-    );
-
-    drawer?.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeDrawer, { signal });
-    });
-
+    document.addEventListener('pointerdown', dismiss, { signal });
+    document.addEventListener('focusin', dismiss, { signal });
     document.addEventListener(
       'keydown',
       (event) => {
-        if (event.key === 'Escape' && drawer && !drawer.hidden) {
-          closeDrawer();
-          menuBtn?.focus();
+        if (event.key === 'Escape' && menu.open) {
+          menu.open = false;
+          menu.querySelector('summary')?.focus();
         }
       },
       { signal },
     );
-
-    // 3-state sliding pill theme switcher
-    const currentMode = document.documentElement.dataset.themeMode || 'system';
-    applyTheme(currentMode, false);
-
-    // Enable smooth sliding transition only after initial position has painted
-    requestAnimationFrame(() => {
-      if (signal.aborted) return;
-      document.querySelectorAll<HTMLElement>('[data-theme-switcher]').forEach((switcher) => {
-        switcher.dataset.themeReady = 'true';
-      });
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener(
+        'click',
+        () => {
+          menu.open = false;
+        },
+        { signal },
+      );
     });
 
-    document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
+    syncOwnerEdit();
+    applyTheme(document.documentElement.dataset.themeMode || 'system');
+    menu.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((btn) => {
       btn.addEventListener(
         'click',
         () => {
@@ -633,16 +430,15 @@ const themeOptions = [
     });
   }
 
-  colorSchemeMedia.addEventListener('change', () => {
-    const mode = document.documentElement.dataset.themeMode || 'system';
-    if (mode === 'system') applyTheme('system', true);
+  systemTheme.addEventListener('change', () => {
+    if (document.documentElement.dataset.themeMode === 'system') applyTheme('system', true);
   });
-
-  document.addEventListener('astro:before-swap', () => {
-    const drawer = document.querySelector<HTMLElement>('#mobile-drawer');
-    if (drawer) drawer.hidden = true;
-    cleanupHeader();
+  for (const event of ['editor-session-change', 'reader-change', 'storage', 'pageshow']) {
+    window.addEventListener(event, syncOwnerEdit);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') syncOwnerEdit();
   });
-
+  document.addEventListener('astro:before-swap', () => headerAbort?.abort());
   document.addEventListener('astro:page-load', initHeader);
 </script>

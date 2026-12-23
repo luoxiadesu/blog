@@ -8,7 +8,7 @@ import { site } from '../config';
 
 <BaseLayout title="关于" description={`关于 ${site.name} —— ${site.description}`}>
   <div class="mx-auto flex max-w-[880px] flex-col gap-9 pt-1 md:pt-4">
-    <header class="about-hero glass reveal-item">
+    <header class="about-hero reveal-item">
       <span class="about-avatar">
         <BrandMark size={84} />
       </span>
@@ -23,7 +23,7 @@ import { site } from '../config';
       <h2 id="about-contact-title" class="section-title mb-3 px-1">
         联系方式
       </h2>
-      <div class="glass reveal-item p-2">
+      <div class="reveal-item border-y border-line py-3">
         <SocialLinks variant="tiles" />
       </div>
     </section>
@@ -38,8 +38,7 @@ import { site } from '../config';
     flex-direction: column;
     align-items: flex-start;
     gap: 20px;
-    padding: 28px 24px;
-    border-radius: 28px;
+    padding: 28px 0;
   }
 
   .about-avatar {
@@ -57,7 +56,7 @@ import { site } from '../config';
       flex-direction: row;
       align-items: center;
       gap: 30px;
-      padding: 38px 44px;
+      padding: 38px 0;
     }
   }
 </style>

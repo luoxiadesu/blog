@@ -1,8 +1,9 @@
 ---
 import Icon from '../ui/Icon.astro';
 import PostList from './PostList.astro';
+import ArchiveHeading from './ArchiveHeading.astro';
+import TagIndex from './TagIndex.astro';
 import { type Post, getCategories, getPosts, getTags } from '../../lib/content';
-import { getCategoryTone } from './category-style';
 
 export interface Props {
   posts: Post[];
@@ -12,102 +13,99 @@ export interface Props {
   tag?: string;
 }
 
-const { posts, title = '全部文章', category, tag } = Astro.props;
-const description = Astro.props.description ?? `共 ${posts.length} 篇，按分类与标签浏览。`;
-
-const allPosts = await getPosts();
+const { posts, title = '全部文章', category, tag, description } = Astro.props;
+const isFiltered = Boolean(category || tag);
+const allPosts = isFiltered ? await getPosts() : posts;
 const categories = getCategories(allPosts);
 const tags = getTags(allPosts);
-const isFiltered = Boolean(category || tag);
 ---
 
-<section class="flex flex-col gap-6">
-  <header class="page-head reveal-item">
-    <div class="min-w-0">
-      <h1 class="page-title">{title}</h1>
-      <p class="page-desc">{description}</p>
-    </div>
-    <a href="/archive/" class="link-arrow">
-      <Icon name="calendar" size={15} />
-      按时间线查看
-    </a>
-  </header>
-
-  {categories.length > 0 && (
-    <nav class="flex flex-wrap items-center gap-2" aria-label="按分类筛选文章">
-      <a
-        href="/blog/"
-        aria-current={!isFiltered ? 'page' : undefined}
-        class:list={['chip', !isFiltered && 'is-active']}
-      >
-        <span>全部</span>
-        <span class="chip-count">{allPosts.length}</span>
-      </a>
-
-      {categories.map((cat) => {
-        const active = category === cat.name;
-        const tone = getCategoryTone(cat.name);
-        return (
-          <a
-            href={cat.url}
-            aria-current={active ? 'page' : undefined}
-            class:list={['chip', active && 'is-active']}
-          >
-            <span
-              class:list={['size-2 shrink-0 rounded-full', active ? 'bg-current' : tone.dotClass]}
-              aria-hidden="true"
-            />
-            <span>{cat.name}</span>
-            <span class="chip-count">{cat.count}</span>
-          </a>
-        );
-      })}
-
-      {tag && (
-        <a href="/blog/" class="chip is-active" aria-label={`清除标签筛选 #${tag}`}>
-          <span>#{tag}</span>
-          <Icon name="close" size={13} />
+<section>
+  <ArchiveHeading title={title}>
+    {description ?? `${posts.length} 篇文章　·　${tags.length} 个标签`}
+  </ArchiveHeading>
+  <div class="article-toolbar">
+    {categories.length > 0 && (
+      <nav aria-label="按分类筛选文章">
+        <a href="/blog/" aria-current={!isFiltered ? 'page' : undefined}>
+          全部 <span class="num">{allPosts.length}</span>
         </a>
-      )}
-    </nav>
-  )}
-
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
-    <div class="min-w-0">
-      <PostList
-        posts={posts}
-        emptyTitle={isFiltered ? '当前筛选条件下暂无文章' : '暂无已发布文章'}
-        emptyDescription={
-          isFiltered ? '可以切换其他分类或标签继续浏览。' : '还没有公开发布的文章，内容正在整理中。'
-        }
-        showResetLink={isFiltered}
-      />
-    </div>
-
-    <aside class="glass glass--quiet reveal-item min-w-0 p-5" aria-labelledby="tag-index-title">
-      <div class="mb-3.5 flex items-center justify-between">
-        <h2 id="tag-index-title" class="panel-title">
-          标签
-        </h2>
-        <span class="num text-xs text-subtle">{tags.length}</span>
-      </div>
-
-      {tags.length > 0 ? (
-        <div class="flex flex-wrap gap-1.5">
-          {tags.map((item) => (
-            <a
-              href={item.url}
-              aria-current={tag === item.name ? 'page' : undefined}
-              class:list={['tag-pill', tag === item.name && 'is-active']}
-            >
-              <span>#{item.name}</span>
-              <span class="num text-[11px] opacity-75">{item.count}</span>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <p class="m-0 text-[13px] text-subtle">暂无标签。</p>
-      )}
-    </aside>
+        {categories.map(({ name, url, count }) => (
+          <a href={url} aria-current={category === name ? 'page' : undefined}>
+            {name} <span class="num">{count}</span>
+          </a>
+        ))}
+        {tag && (
+          <a href="/blog/" class="clear-filter" aria-label={`清除标签筛选 #${tag}`}>
+            #{tag} <Icon name="close" size={14} />
+          </a>
+        )}
+      </nav>
+    )}
+    <a href="/archive/" class="timeline-link">
+      时间线 <Icon name="arrow" size={18} />
+    </a>
   </div>
+  <PostList posts={posts} showResetLink={isFiltered} />
+  <TagIndex tags={tags} current={tag} />
 </section>
+
+<style>
+  .article-toolbar,
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 0 clamp(16px, 4vw, 42px);
+    color: var(--muted);
+  }
+
+  .article-toolbar {
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+  }
+
+  nav {
+    flex-wrap: wrap;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 48px;
+    overflow-wrap: anywhere;
+    position: relative;
+    font-size: clamp(15px, 1.5vw, 17px);
+  }
+
+  .num {
+    font-size: 12px;
+    color: var(--subtle);
+  }
+
+  a:hover,
+  a[aria-current],
+  .clear-filter {
+    color: var(--accent-ink);
+  }
+  a[aria-current],
+  .clear-filter {
+    font-weight: 600;
+  }
+
+  a[aria-current]::after,
+  .clear-filter::after {
+    position: absolute;
+    content: '';
+    inset: auto 0 -1px;
+    height: 2px;
+    background-color: currentColor;
+  }
+
+  .timeline-link {
+    flex-shrink: 0;
+    font-size: 14px;
+    margin-left: auto;
+  }
+</style>

@@ -4,152 +4,139 @@ import {
   type Post,
   categoryUrl,
   formatDate,
+  formatMonthDay,
   postUrl,
   readMinutes,
   tagUrl,
 } from '../../lib/content';
-import { getCategoryTone } from './category-style';
 
 export interface Props {
   posts: Post[];
-  /** Heading level of each post title, so the list nests correctly under its page. */
-  headingLevel?: 'h2' | 'h3';
-  emptyTitle?: string;
-  emptyDescription?: string;
+  timeline?: boolean;
   showResetLink?: boolean;
-  /** `quiet` drops the panel weight for lists that sit below a more prominent block. */
-  variant?: 'default' | 'quiet';
 }
 
-const {
-  posts,
-  headingLevel: Heading = 'h2',
-  emptyTitle = '暂无已发布文章',
-  emptyDescription = '新的内容正在整理中，稍后再来看看吧。',
-  showResetLink = false,
-  variant = 'default',
-} = Astro.props;
+const { posts, timeline = false, showResetLink = false } = Astro.props;
+const Heading = timeline ? 'h3' : 'h2';
 ---
 
 {posts.length > 0 ? (
-  <div class:list={['glass overflow-hidden reveal-item', variant === 'quiet' && 'glass--quiet']}>
-    <ul class="row-list">
-      {posts.map((post) => {
-        const { data } = post;
-        const tone = getCategoryTone(data.category);
-        // A description that only repeats the title adds nothing to the row.
-        const showDescription = data.description.trim() !== data.title.trim();
-        return (
-          <li>
-            <article class="post-row group">
-              <time class="post-row-date num" datetime={data.pubDate.toISOString()}>
-                {formatDate(data.pubDate)}
-              </time>
-
-              <div class="min-w-0">
-                <Heading class="post-row-title">
-                  <a href={postUrl(post.id)} class="post-row-link">
-                    {data.title}
+  <ol class:list={['entries', { timeline }]} data-timeline-list={timeline ? '' : undefined}>
+    {posts.map((post) => {
+      const { data } = post;
+      const description = data.description.trim();
+      const date = timeline
+        ? formatMonthDay(data.pubDate).replace('-', '.')
+        : formatDate(data.pubDate).replaceAll('-', '.');
+      return (
+        <li
+          class="entry"
+          data-timeline-item={timeline ? '' : undefined}
+          data-post-cat={timeline ? data.category : undefined}
+        >
+          <time datetime={data.pubDate.toISOString()} class="num">
+            {date}
+          </time>
+          <div class="entry-copy">
+            <Heading>
+              <a href={postUrl(post.id)} class="entry-title">
+                {data.title}
+              </a>
+            </Heading>
+            {!timeline && description !== data.title.trim() && <p>{description}</p>}
+            <div class="entry-meta">
+              <a href={categoryUrl(data.category)}>{data.category}</a>
+              <span aria-hidden="true">·</span>
+              <span>{readMinutes(post)} 分钟阅读</span>
+              {!timeline && data.featured && <span class="entry-flag">置顶</span>}
+              {data.draft && <span class="entry-flag">草稿预览</span>}
+              {(!timeline || posts.length > 1) &&
+                data.tags.map((tag) => (
+                  <a class="entry-tag" href={tagUrl(tag)}>
+                    #{tag}
                   </a>
-                </Heading>
-
-                {showDescription && <p class="post-row-desc">{data.description}</p>}
-
-                <div class="post-row-meta">
-                  <a href={categoryUrl(data.category)} class:list={['cat-badge', tone.badgeClass]}>
-                    {data.category}
-                  </a>
-                  <span>
-                    <span class="num">{readMinutes(post)}</span> 分钟阅读
-                  </span>
-                  {data.featured && <span class="post-row-flag">置顶</span>}
-                  {data.draft && <span class="post-row-flag">草稿预览</span>}
-                  {data.tags.map((tag) => (
-                    <a href={tagUrl(tag)} class="post-row-tag">
-                      #{tag}
-                    </a>
-                  ))}
-                </div>
-              </div>
-
-              <Icon name="arrow" size={18} class="post-row-arrow" />
-            </article>
-          </li>
-        );
-      })}
-    </ul>
-  </div>
+                ))}
+            </div>
+          </div>
+          <span class="entry-arrow" aria-hidden="true"></span>
+        </li>
+      );
+    })}
+  </ol>
 ) : (
-  <div class="glass reveal-item px-6 py-12 text-center">
-    <div class="mb-3 inline-flex size-11 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-ink">
-      <Icon name="book" size={20} />
-    </div>
-    <p class="m-0 font-serif text-[17px] font-bold text-ink">{emptyTitle}</p>
-    <p class="mb-0 mt-1.5 text-[13.5px] text-muted">{emptyDescription}</p>
+  <div class="py-12 text-center">
+    <p class="font-serif text-lg font-bold">
+      {showResetLink ? '当前筛选条件下暂无文章' : '暂无已发布文章'}
+    </p>
     {showResetLink && (
-      <div class="mt-5">
-        <a href="/blog/" class="chip">
-          <span>查看全部文章</span>
-          <Icon name="arrow" size={14} />
-        </a>
-      </div>
+      <a href="/blog/" class="link-arrow mt-3">
+        查看全部文章 <Icon name="arrow" size={14} />
+      </a>
     )}
   </div>
 )}
 
 <style>
-  .post-row {
+  .entries {
+    --mark: 16px;
+    --line-center: 38px;
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .entry {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 6px;
-    padding: 20px;
-    transition: background-color 180ms ease;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px 18px;
+    padding-block: 28px;
+    overflow-wrap: anywhere;
   }
 
-  .post-row:hover,
-  .post-row:focus-within {
-    background-color: var(--surface);
+  .entries:not(.timeline) .entry + .entry {
+    border-top: 1px solid var(--border);
   }
 
-  .post-row-date {
-    font-size: 12.5px;
-    color: var(--subtle);
+  time {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
   }
 
-  .post-row-title {
+  .entry-copy {
+    grid-column: 1;
+  }
+
+  h2,
+  h3 {
     margin: 0;
-    font-family: var(--font-serif);
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.4;
-    letter-spacing: -0.008em;
+    font: 700 24px/1.45 var(--font-serif);
+    letter-spacing: 0.035em;
     color: var(--ink);
-    transition: color 180ms ease;
   }
 
-  .post-row:hover .post-row-title,
-  .post-row:focus-within .post-row-title {
-    color: var(--accent-ink);
+  .entry-title {
+    transition: color 0.18s ease;
   }
 
-  /* The title link covers the whole row; badges and tags sit above it. */
-  .post-row-link::after {
+  .entry-title::after {
     content: '';
     position: absolute;
     inset: 0;
   }
 
-  .post-row-link:focus-visible {
-    outline: none;
-    text-decoration: underline;
-    text-underline-offset: 5px;
+  .entry:hover .entry-title,
+  .entry:focus-within .entry-title,
+  .entry-meta a:hover {
+    color: var(--accent-ink);
   }
 
-  .post-row-desc {
-    margin: 6px 0 0;
-    font-size: 14.5px;
-    line-height: 1.75;
+  p {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.8;
     color: var(--muted);
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -157,83 +144,177 @@ const {
     overflow: hidden;
   }
 
-  .post-row-meta {
-    position: relative;
-    z-index: 1;
+  .entry-meta {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
+    align-items: baseline;
+    gap: 5px 14px;
     margin-top: 12px;
-    font-size: 12.5px;
-    color: var(--subtle);
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .entry-meta a {
+    position: relative;
+  }
+
+  .entry-flag {
+    font-weight: 600;
+    color: var(--warm-ink);
+  }
+
+  .entry-arrow {
+    grid-area: 2 / 2;
+    align-self: start;
+    width: 29px;
+    height: 1.5px;
+    margin-top: 17px;
+    color: var(--accent-ink);
+    background-color: currentColor;
     pointer-events: none;
   }
 
-  .post-row-meta a {
-    pointer-events: auto;
+  .entry-arrow::after {
+    content: '';
+    display: block;
+    width: 14px;
+    height: 14px;
+    margin-left: auto;
+    border-top: 1.5px solid;
+    border-right: 1.5px solid;
+    transform: translateY(calc(-50% + 0.75px)) rotate(45deg);
+    transform-origin: center;
+    margin-right: 2px;
   }
 
-  .post-row-flag {
-    padding: 1px 8px;
-    border: 1px solid var(--warm-border);
-    border-radius: 999px;
-    background-color: var(--warm-soft);
-    color: var(--warm-ink);
-    font-size: 11.5px;
-    font-weight: 600;
+  .timeline:not(.is-compact)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--border);
   }
 
-  .post-row-tag {
-    color: var(--subtle);
-    transition: color 150ms ease;
+  .timeline .entry {
+    grid-template-columns: 49px minmax(0, 1fr) auto;
+    padding: calc(var(--line-center) - 17px) 0 13px 25px;
   }
 
-  .post-row-tag:hover {
-    color: var(--accent-ink);
+  .timeline:not(.is-compact) .entry::before {
+    content: '';
+    position: absolute;
+    top: var(--line-center);
+    left: 0.5px;
+    width: var(--mark);
+    height: var(--mark);
+    transform: translate(-50%, -50%);
+    background: var(--accent-ink);
+    clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
   }
 
-  .post-row-arrow {
+  .timeline time {
+    padding-top: 7px;
+  }
+  .timeline .entry-copy {
+    grid-column: 2;
+  }
+  .timeline .entry-arrow {
+    grid-area: 1 / 3;
+  }
+  .timeline .entry-meta {
+    margin-top: 14px;
+  }
+
+  @media (min-width: 768px) {
+    .entries {
+      --mark: 21px;
+    }
+
+    .entry {
+      grid-template-columns: clamp(128px, 14vw, 200px) minmax(0, 1fr) auto;
+      gap: 0;
+      padding-block: 40px;
+    }
+
+    .entry-copy {
+      grid-column: 2;
+      padding-right: 32px;
+    }
+
+    .entry-arrow {
+      grid-area: 1 / 3;
+      width: 54px;
+      margin-top: 23px;
+    }
+
+    .entry-arrow::after {
+      width: 17px;
+      height: 17px;
+      margin-right: 3px;
+    }
+
+    h2,
+    h3 {
+      font-size: clamp(27px, 2.4vw, 33px);
+    }
+    .entry-meta {
+      font-size: 14px;
+    }
+    time {
+      font-size: 16px;
+      padding-top: 11px;
+    }
+    .timeline .entry {
+      grid-template-columns: clamp(94px, 10vw, 135px) minmax(0, 1fr) auto;
+      padding-top: calc(var(--line-center) - 24px);
+    }
+    .timeline time {
+      font-size: 18px;
+      padding-top: 11px;
+    }
+    .timeline .entry-meta {
+      margin-top: 9px;
+    }
+  }
+
+  .is-compact .entry {
+    grid-template-columns: 65px minmax(0, 1fr);
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .is-compact h3 {
+    font-size: 18px;
+  }
+  .is-compact time {
+    padding-top: 3px;
+    font-size: 14px;
+  }
+  .is-compact .entry-tag,
+  .is-compact .entry-arrow {
     display: none;
-    color: var(--accent-ink);
-    opacity: 0;
-    transform: translateX(-6px);
-    transition:
-      opacity 180ms ease,
-      transform 240ms var(--ease-out-expo);
+  }
+  .is-compact .entry-meta {
+    margin-top: 3px;
   }
 
-  .post-row:hover .post-row-arrow,
-  .post-row:focus-within .post-row-arrow {
-    opacity: 1;
-    transform: translateX(0);
-  }
-
-  @media (min-width: 640px) {
-    .post-row {
-      grid-template-columns: 6.75rem minmax(0, 1fr) auto;
-      align-items: start;
-      gap: 20px;
-      padding: 24px 28px;
+  @media (min-width: 768px) {
+    .is-compact .entry {
+      grid-template-columns: 96px minmax(0, 1fr);
     }
 
-    .post-row-date {
-      padding-top: 7px;
+    .is-compact .entry-copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: baseline;
+      padding-right: 0;
     }
 
-    .post-row-title {
-      font-size: 22px;
-    }
-
-    .post-row-arrow {
-      display: block;
-      margin-top: 7px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .post-row-arrow {
-      transform: none;
+    .is-compact .entry-meta {
+      max-width: 190px;
+      margin: 0;
     }
   }
 </style>

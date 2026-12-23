@@ -2,7 +2,8 @@ export interface SiteConfig {
   name: string;
   timeZone: string;
   title: string;
-  /** 首页头像旁的一句话简介 */
+  journalTitle: string;
+  /** 首页简介 */
   tagline: string;
   description: string;
   url: string;
@@ -24,6 +25,7 @@ export interface EditorConfig {
 
 export const site: SiteConfig = {
   name: 'luoxiadesu',
+  journalTitle: '雪见手记',
   timeZone: 'Asia/Tokyo',
   title: 'luoxiadesu',
   tagline: '分享技术探索、思考随笔与兴趣记录。',

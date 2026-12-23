@@ -1,0 +1,95 @@
+---
+export interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<header class="index-heading">
+  <h1>{title}</h1>
+  <p>
+    <slot />
+  </p>
+</header>
+
+<style>
+  .index-heading {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 185px;
+    gap: 15px;
+    padding-block: 28px 14px;
+    overflow-wrap: anywhere;
+  }
+
+  /* Crop the same ridgeline as the homepage and soften it against the page. */
+  .index-heading::before {
+    content: '';
+    position: absolute;
+    top: 26px;
+    right: calc(50% - 50vw);
+    z-index: -1;
+    width: 92vw;
+    height: 143px;
+    pointer-events: none;
+    background: #a7aff2 url('/images/ridge-mobile.webp') center 86% / 100% 180% no-repeat;
+    background-blend-mode: screen;
+    opacity: 0.63;
+    mask-image:
+      linear-gradient(to right, transparent 30%, black 70%),
+      linear-gradient(transparent, black 25% 78%, transparent);
+    mask-composite: intersect;
+  }
+
+  :global([data-theme='dark']) .index-heading::before {
+    background-color: transparent;
+    background-blend-mode: normal;
+    opacity: 0.87;
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 75%;
+    font: 700 39px/1.28 var(--font-serif);
+    letter-spacing: 0.065em;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0;
+    max-width: 68%;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (min-width: 768px) {
+    .index-heading {
+      min-height: 253px;
+      padding-block: 49px 28px;
+      gap: 16px;
+    }
+
+    .index-heading::before {
+      top: 9px;
+      width: min(59vw, 850px);
+      height: 250px;
+      background-image: url('/images/ridge.webp');
+      mask-image:
+        linear-gradient(to right, transparent, black 26%),
+        linear-gradient(transparent, black 25% 78%, transparent);
+    }
+
+    h1 {
+      max-width: 55%;
+      font-size: clamp(46px, 4vw, 57px);
+    }
+
+    p {
+      max-width: 52%;
+      font-size: 16px;
+    }
+  }
+</style>

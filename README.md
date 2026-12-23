@@ -1,6 +1,6 @@
 # luoxiadesu
 
-luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用「雪夜玻璃」视觉风格：浅色模式是清透的冰蓝白、深色模式是雪夜，配冰蓝强调色、飘雪天空之上的磨砂玻璃面板，以及衬线标题与黑体正文，部署于 GitHub Pages。
+luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。基于 Astro 7 与 Tailwind CSS v4 构建，采用「星点山脊」视觉设计。首页以蓝紫色星空和起伏的山脊为背景，文章与归档使用静态题头，部署于 GitHub Pages。
 
 **网站地址：[blog.luoxiadesu.com](https://blog.luoxiadesu.com)**
 
@@ -8,7 +8,7 @@ luoxiadesu 的个人空间，分享技术探索、思考随笔与兴趣记录。
 
 ## 特性
 
-- 全站飘雪支持从导航栏暂停，自动适配深浅主题与系统减少动态效果偏好。
+- 首页山脊动效可在右下角暂停，浏览器会记住选择。启用系统减少动态效果或浏览器省流模式时默认显示静态背景。
 
 - **现代技术栈**：Astro 7 + Tailwind CSS v4，全站静态构建，零外部字体服务依赖。
 - **主题与响应式**：支持浅色、深色及跟随系统三种主题，无闪烁切换，适配桌面与移动端。
@@ -61,12 +61,13 @@ npm run dev
 | --------------------------------- | ----------------------------------------------- |
 | 文章源文件（Markdown / MDX）      | `src/content/posts/`                            |
 | 新文章模板                        | `templates/post.md`                             |
-| 站点信息（含首页简介 `tagline`）与编辑器配置 | `src/config.ts`                     |
+| 站点信息（含刊名 `journalTitle` 和首页简介 `tagline`）与编辑器配置 | `src/config.ts`                     |
 | 友情链接列表                      | `src/data/friends.ts`                           |
 | 关于页内容                        | `src/pages/about.astro`                         |
 | 全站主题变量与正文排版样式        | `src/styles/global.css`、`src/styles/prose.css` |
+| 首页动效和静态背景（桌面与手机版） | `public/images/ridge*.mp4`、`public/images/ridge*.webp` |
 | 分享图源文件（1200×630 截图后存为 `public/og.png`） | `scripts/share-card.html`           |
-| 站点图标（`apple-touch-icon.png` 为其 180×180 直角满版导出） | `public/favicon.svg`     |
+| iOS 主屏幕图标（180×180） | `public/apple-touch-icon.png` |
 | GitHub Pages 自定义域名           | `public/CNAME`                                  |
 
 ## 文章评论

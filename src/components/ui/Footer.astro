@@ -1,81 +1,68 @@
 ---
 import { site } from '../../config';
-import BrandMark from './BrandMark.astro';
-import Icon from './Icon.astro';
-
 const year = new Date().getFullYear();
 ---
 
-<footer class="site-footer pb-8 pt-2 text-[13px] text-muted">
-  <div class="site-container">
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6">
-      <div class="inline-flex items-center gap-2.5">
-        <BrandMark size={22} />
-        <span>
-          © <span class="num">{year}</span>{' '}
-          <strong class="font-serif font-bold text-ink">{site.name}</strong>
-        </span>
-      </div>
-
-      <div class="-mx-2 flex flex-wrap items-center gap-0.5">
-        <a href="/rss.xml" class="footer-link">
-          <Icon name="rss" size={14} />
-          <span>订阅 RSS</span>
+<footer class="site-container">
+  <div class="foot">
+    <span>
+      © {year} {site.name}
+    </span>
+    <nav aria-label="站外链接">
+      {site.github && (
+        <a href={site.github} target="_blank" rel="noopener noreferrer">
+          GitHub
         </a>
-        {site.github && (
-          <a href={site.github} target="_blank" rel="noopener noreferrer" class="footer-link">
-            <Icon name="github" size={14} />
-            <span>GitHub</span>
-          </a>
-        )}
-        {site.bilibili && (
-          <a href={site.bilibili} target="_blank" rel="noopener noreferrer" class="footer-link">
-            <Icon name="bilibili" size={14} />
-            <span>Bilibili</span>
-          </a>
-        )}
-        {site.email && (
-          <a href={`mailto:${site.email}`} class="footer-link">
-            <Icon name="mail" size={14} />
-            <span>Email</span>
-          </a>
-        )}
-        {site.qq && (
-          <button
-            type="button"
-            data-copy-qq={site.qq}
-            title={`点击复制 QQ：${site.qq}`}
-            aria-label={`复制 QQ 号 ${site.qq}`}
-            class="footer-link"
-          >
-            <Icon name="qq" size={14} class="copy-icon-default" />
-            <Icon name="check" size={14} class="copy-icon-done" />
-            <span data-copy-qq-label>QQ</span>
-          </button>
-        )}
-      </div>
-    </div>
+      )}
+      {site.bilibili && (
+        <a class="extra" href={site.bilibili} target="_blank" rel="noopener noreferrer">
+          Bilibili
+        </a>
+      )}
+      {site.email && (
+        <a class="extra" href={`mailto:${site.email}`}>
+          Email
+        </a>
+      )}
+      <a href="/rss.xml">RSS</a>
+    </nav>
   </div>
 </footer>
-
 <style>
-  .footer-link {
-    display: inline-flex;
+  .foot,
+  nav {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border: 1px solid transparent;
-    border-radius: 999px;
-    color: var(--muted);
-    transition:
-      color 150ms ease,
-      background-color 150ms ease,
-      border-color 150ms ease;
+    flex-wrap: wrap;
+    gap: 8px 28px;
   }
-
-  .footer-link:hover {
+  .foot {
+    min-height: 88px;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 14px;
+    padding-block: 16px;
+  }
+  a {
+    padding-block: 8px;
+    font-weight: 500;
+  }
+  a:hover {
     color: var(--accent-ink);
-    background-color: var(--chip-bg);
-    border-color: var(--glass-border);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 639px) {
+    .extra {
+      display: none;
+    }
+    .foot {
+      font-size: 13px;
+      min-height: 77px;
+    }
+    nav {
+      gap: 16px;
+    }
   }
 </style>

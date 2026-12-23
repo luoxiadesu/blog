@@ -9,7 +9,6 @@ const REQUIRED_FILES = [
   'sitemap-index.xml',
   'robots.txt',
   'pagefind/pagefind.js',
-  'favicon.svg',
   'apple-touch-icon.png',
   'og.png',
   'archive/index.html',

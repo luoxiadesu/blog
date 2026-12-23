@@ -1,0 +1,203 @@
+---
+interface Props {
+  variant: 'home' | 'article';
+}
+const home = Astro.props.variant === 'home';
+---
+
+<div class:list={['ridge', { 'ridge-article': !home }]} aria-hidden="true">
+  <picture>
+    <source media="(max-width: 639px)" srcset="/images/ridge-mobile.webp" />
+    <img src="/images/ridge.webp" alt="" fetchpriority="high" width="1440" height="600" />
+  </picture>
+  {home && <video muted loop playsinline preload="none" disablepictureinpicture></video>}
+  <svg viewBox="0 0 1440 90" preserveAspectRatio="none">
+    <path d="M0 19C204 49 309 89 615 68C932 41 1177 92 1440 8V90H0Z" />
+  </svg>
+</div>
+{home && (
+  <button type="button" class="motion" hidden aria-label="暂停山脊动效" title="暂停山脊动效">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path class="pause" d="M4 3h2.5v10H4zm5.5 0H12v10H9.5z" />
+      <path class="play" d="M4 2l9 6-9 6z" />
+    </svg>
+  </button>
+)}
+<style>
+  .ridge,
+  .ridge img,
+  .ridge video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .ridge {
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(#101838, #39489a 64%, #0e1533);
+    pointer-events: none;
+  }
+  .ridge img,
+  .ridge video {
+    object-fit: fill;
+  }
+  .ridge video {
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .ridge video.ready {
+    opacity: 1;
+  }
+  .ridge svg {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 15%;
+    fill: var(--bg);
+  }
+  .ridge-article::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(ellipse 65% 65% at 25% 55%, rgba(8, 13, 45, 0.7), transparent);
+  }
+  .ridge-article svg {
+    height: 10%;
+    z-index: 1;
+  }
+  .motion {
+    position: absolute;
+    bottom: 17%;
+    right: max(5%, (100% - 1250px) / 2);
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    color: #fff;
+    background: rgba(9, 15, 42, 0.52);
+    border: 1px solid #ffffff61;
+  }
+  .motion:hover,
+  .motion:focus-visible {
+    background: #182858;
+    outline-color: white;
+  }
+  .motion:not(.paused) .play,
+  .motion.paused .pause {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .ridge svg {
+      height: 8%;
+    }
+    .motion {
+      bottom: 11%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ridge video {
+      transition: none;
+    }
+  }
+</style>
+<script>
+  let dispose: (() => void) | undefined;
+  function initScene() {
+    dispose?.();
+    const video = document.querySelector<HTMLVideoElement>('.ridge video');
+    const toggle = document.querySelector<HTMLButtonElement>('.ridge + .motion');
+    if (!video || !toggle) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const mobile = matchMedia('(max-width: 639px)');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData;
+    let visible = false;
+    let paused = false;
+    try {
+      paused = localStorage.getItem('ridgePaused') === 'true';
+    } catch {}
+    let permitted = !reduced.matches && !saveData;
+    function sync() {
+      if (!video || !toggle) return;
+      const stop = paused || !permitted;
+      toggle.hidden = false;
+      toggle.classList.toggle('paused', stop);
+      toggle.title = stop ? '播放山脊动效' : '暂停山脊动效';
+      toggle.setAttribute('aria-label', toggle.title);
+      if (stop || !visible || document.hidden) {
+        video.pause();
+        return;
+      }
+      const url = mobile.matches ? '/images/ridge-mobile.mp4' : '/images/ridge.mp4';
+      if (video.getAttribute('src') !== url) {
+        video.classList.remove('ready');
+        video.src = url;
+      }
+      video.muted = true;
+      video.play().catch((e) => {
+        if (signal.aborted || e.name === 'AbortError') return;
+        if (e.name === 'NotAllowedError') {
+          paused = true;
+          sync();
+        } else toggle.hidden = true;
+      });
+    }
+    video.addEventListener('playing', () => video.classList.add('ready'), { signal });
+    video.addEventListener(
+      'error',
+      () => {
+        video.classList.remove('ready');
+        toggle.hidden = true;
+      },
+      { signal },
+    );
+    toggle.addEventListener(
+      'click',
+      () => {
+        paused = permitted && !paused;
+        permitted = true;
+        try {
+          localStorage.setItem('ridgePaused', String(paused));
+        } catch {}
+        sync();
+      },
+      { signal },
+    );
+    reduced.addEventListener(
+      'change',
+      () => {
+        permitted = !reduced.matches && !saveData;
+        sync();
+      },
+      { signal },
+    );
+    mobile.addEventListener(
+      'change',
+      () => {
+        video.classList.remove('ready');
+        sync();
+      },
+      { signal },
+    );
+    document.addEventListener('visibilitychange', sync, { signal });
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(video);
+    dispose = () => {
+      observer.disconnect();
+      controller.abort();
+      video.pause();
+      dispose = undefined;
+    };
+  }
+  document.addEventListener('astro:before-swap', () => dispose?.());
+  document.addEventListener('astro:page-load', initScene);
+</script>

@@ -1,359 +1,309 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BrandMark from '../components/ui/BrandMark.astro';
+import RidgeScene from '../components/ui/RidgeScene.astro';
 import Icon from '../components/ui/Icon.astro';
-import SocialLinks from '../components/ui/SocialLinks.astro';
-import PostList from '../components/blog/PostList.astro';
-import FeaturedPost from '../components/blog/FeaturedPost.astro';
-import { getCategoryTone } from '../components/blog/category-style';
 import { site } from '../config';
-import { formatDate, getCategories, getPosts, getTags } from '../lib/content';
-
-const posts = await getPosts();
-const [newest, ...older] = posts.slice(0, 6);
-const categories = getCategories(posts).slice(0, 3);
-const tagCount = getTags(posts).length;
-const stats = [
-  { label: '文章', value: String(posts.length) },
-  { label: '分类', value: String(getCategories(posts).length) },
-  { label: '标签', value: String(tagCount) },
-  ...(newest ? [{ label: '最近更新', value: formatDate(newest.data.pubDate) }] : []),
-];
-const snowflakeArms = [0, 60, 120, 180, 240, 300];
+import { formatDate, getPosts, categoryUrl, tagUrl, postUrl, readMinutes } from '../lib/content';
+const posts = (await getPosts()).slice(0, 6);
+const month = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: site.timeZone,
+});
 ---
 
-<BaseLayout>
-  <div class="home mx-auto flex max-w-[960px] flex-col gap-14 pt-2 md:gap-20 md:pt-10">
-    <section class="home-hero" aria-labelledby="home-title">
-      <div class="home-copy reveal-item">
-        <p class="home-eyebrow">
-          <span class="home-eyebrow-dot"></span>个人空间
-        </p>
-        <h1 id="home-title" class="home-name">
-          {site.name}
-        </h1>
-        <p class="home-tagline">{site.tagline}</p>
-        <SocialLinks class="mt-6" />
-
-        <dl class="home-stats">
-          {stats.map((item) => (
-            <div>
-              <dt>{item.label}</dt>
-              <dd class="num">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
-
-      <div class="home-figure reveal-item" style="--reveal-delay: 120ms" aria-hidden="true">
-        <span class="home-avatar">
-          <BrandMark size={148} />
-        </span>
-        <span class="home-badge">
-          <svg viewBox="0 0 24 24" fill="none">
-            {snowflakeArms.map((angle) => (
-              <path
-                transform={`rotate(${angle} 12 12)`}
-                d="M12 12V4.2M12 7l-2-1.9M12 7l2-1.9"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-            ))}
-          </svg>
-        </span>
-      </div>
-    </section>
-
-    <section aria-labelledby="home-explore-heading">
-      <div class="section-head">
-        <span class="section-kicker num">Explore</span>
-        <h2 id="home-explore-heading" class="section-title">
-          从这里开始
-        </h2>
-        <span class="section-rule"></span>
-      </div>
-      <ul class="explore stagger-enter">
-        {categories.map((cat) => {
-          const tone = getCategoryTone(cat.name);
-          return (
-            <li>
-              <a href={cat.url} class="explore-card glass glass--interactive">
-                <span class="explore-top">
-                  <span class:list={['size-2.5 rounded-full', tone.dotClass]} aria-hidden="true" />
-                  <Icon name="arrow" size={16} class="explore-arrow" />
-                </span>
-                <span class="explore-name">{cat.name}</span>
-                <span class="explore-count">
-                  <span class="num">{cat.count}</span> 篇文章
-                </span>
-              </a>
-            </li>
-          );
-        })}
-        <li>
-          <a href="/archive/" class="explore-card glass glass--interactive">
-            <span class="explore-top">
-              <Icon name="calendar" size={16} class="explore-icon" />
-              <Icon name="arrow" size={16} class="explore-arrow" />
+<BaseLayout fullWidth overlayHeader>
+  <section class="intro" aria-labelledby="home-title">
+    <RidgeScene variant="home" />
+    <div class="intro-text">
+      <h1 id="home-title">{site.name}</h1>
+      <p>{site.tagline}</p>
+    </div>
+  </section>
+  <section class="site-container latest" aria-labelledby="latest-heading">
+    <div class="latest-heading">
+      <Icon name="snowflake" size={22} strokeWidth={1.3} />
+      <h2 id="latest-heading">最新文章</h2>
+      <span lang="en" aria-hidden="true">
+        Latest entries
+      </span>
+      <a href="/blog/">
+        全部文章 <Icon name="arrow" size={24} strokeWidth={1.4} />
+      </a>
+    </div>
+    {posts.map((post) => {
+      const { title, pubDate, category, tags, draft } = post.data;
+      const date = formatDate(pubDate);
+      return (
+        <article class="entry">
+          <time datetime={pubDate.toISOString()}>
+            <span class="full-date">{date}</span>
+            <span class="day" aria-hidden="true">
+              {date.slice(-2)}
             </span>
-            <span class="explore-name">时间线</span>
-            <span class="explore-count">按年份回看全部</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-
-    <section aria-labelledby="home-latest-heading">
-      <div class="section-head">
-        <span class="section-kicker num">Latest</span>
-        <h2 id="home-latest-heading" class="section-title">
-          最新文章
-        </h2>
-        <span class="section-rule"></span>
-        <a href="/blog/" class="link-arrow shrink-0">
-          全部文章 <Icon name="arrow" size={15} />
-        </a>
-      </div>
-
-      {newest ? (
-        <div class="flex flex-col gap-5">
-          <FeaturedPost post={newest} />
-          {older.length > 0 && <PostList posts={older} headingLevel="h3" variant="quiet" />}
-        </div>
-      ) : (
-        <PostList
-          posts={[]}
-          headingLevel="h3"
-          emptyTitle="还没有已发布的文章"
-          emptyDescription="第一篇文章发布后会出现在这里。"
-        />
-      )}
-    </section>
-  </div>
+            <span class="month" aria-hidden="true">
+              {month.format(pubDate)}
+            </span>
+          </time>
+          <div class="entry-main">
+            <h3>
+              <a href={postUrl(post.id)}>{title}</a>
+            </h3>
+            <div class="meta">
+              <a href={categoryUrl(category)}>{category}</a>
+              <span>·</span>
+              <span>{readMinutes(post)} 分钟阅读</span>
+              {draft && <span>草稿预览</span>}
+              {tags.map((tag) => (
+                <a href={tagUrl(tag)}>#{tag}</a>
+              ))}
+            </div>
+          </div>
+          <span class="read" aria-hidden="true">
+            <span>阅读全文</span>
+            <svg
+              viewBox="0 0 60 20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.55"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 10h55l-10-8m10 8-10 8" />
+            </svg>
+          </span>
+        </article>
+      );
+    })}
+    {!posts.length && <p class="py-12 text-muted">第一篇文章发布后会出现在这里。</p>}
+  </section>
 </BaseLayout>
-
 <style>
-  /* The hero sits straight on the sky: no panel, just type and a quiet portrait. */
-  .home-hero {
+  @font-face {
+    font-family: 'Crimson Pro';
+    font-style: normal;
+    font-weight: 500;
+    src: url('/fonts/crimson-pro.woff2') format('woff2');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    src: url('/fonts/instrument-serif.woff2') format('woff2');
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Instrument Serif';
+    font-style: italic;
+    src: url('/fonts/instrument-serif-italic.woff2') format('woff2');
+    font-display: swap;
+  }
+  .intro {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
+    color: #fffefa;
+    min-height: clamp(450px, 41.667vw, 760px);
+    padding: clamp(132px, 11.25vw, 217px) 0 125px;
+  }
+  .intro-text {
+    width: min(80%, 1148px);
+    margin-inline: auto;
+  }
+  h1 {
+    font:
+      500 clamp(68px, 7.78vw, 134px)/1.14 'Crimson Pro',
+      Georgia,
+      serif;
+    letter-spacing: -0.036em;
+    overflow-wrap: anywhere;
+  }
+  .intro p {
+    font-size: clamp(16px, 1.32vw, 22px);
+    letter-spacing: 0.1em;
+    line-height: 1.7;
+    margin: 8px 0 0 0.32em;
+    font-weight: 420;
+    text-wrap: balance;
+  }
+  .latest {
+    padding-top: clamp(12px, 1.9vw, 32px);
+    padding-bottom: 3rem;
+  }
+  .latest-heading,
+  .latest-heading a,
+  .meta,
+  .entry,
+  .read {
+    display: flex;
     align-items: center;
-    gap: 26px;
   }
-
-  .home-figure {
-    --band: 10px;
-    position: relative;
-    order: -1;
-    width: fit-content;
-    margin: var(--band) 0 0 var(--band);
+  .latest-heading {
+    gap: 11px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
   }
-
-  /* White rim, a hairline of accent, then a soft band of frost around the portrait. */
-  .home-avatar {
-    display: inline-flex;
-    border-radius: 999px;
-    box-shadow:
-      0 0 0 4px var(--glass-border),
-      0 0 0 5px var(--accent-border),
-      0 0 0 var(--band) var(--glass-quiet),
-      0 0 0 calc(var(--band) + 1px) var(--glass-edge),
-      0 18px 36px -18px color-mix(in srgb, var(--accent) 45%, transparent);
-  }
-
-  .home-avatar :global(img) {
-    width: 84px;
-    height: 84px;
-  }
-
-  /* A small snowflake pinned to the rim, the same mark as the site icon. */
-  .home-badge {
-    position: absolute;
-    right: -5px;
-    bottom: -3px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border: 1px solid var(--glass-border);
-    border-radius: 999px;
-    background-color: var(--glass-solid);
-    box-shadow:
-      0 0 0 1px var(--glass-edge),
-      var(--shadow-card);
-    color: var(--accent);
-  }
-
-  .home-badge svg {
-    width: 64%;
-    height: 64%;
-  }
-
-  .home-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 0 14px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.22em;
+  .latest-heading :global([data-icon='snowflake']) {
     color: var(--accent-ink);
   }
-
-  .home-eyebrow-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background-color: var(--warm);
-    box-shadow: 0 0 0 4px var(--warm-soft);
+  h2 {
+    font: 680 17px/1.4 var(--font-serif);
+    letter-spacing: 0.055em;
   }
-
-  .home-name {
-    margin: 0;
-    font-family: var(--font-serif);
-    font-size: clamp(42px, 11.5vw, 76px);
-    font-weight: 700;
-    line-height: 1.06;
-    letter-spacing: -0.03em;
-    overflow-wrap: anywhere;
-    color: var(--ink);
-    background: linear-gradient(100deg, var(--ink) 52%, var(--accent) 118%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .latest-heading span {
+    font:
+      italic 22px/1 'Instrument Serif',
+      serif;
+    color: var(--subtle);
+    margin-left: 18px;
   }
-
-  .home-tagline {
-    margin: 18px 0 0;
-    max-width: 22em;
-    text-wrap: balance;
-    font-size: clamp(16px, 2.2vw, 19px);
-    line-height: 1.85;
+  .latest-heading a {
+    gap: 5px;
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--muted);
+    min-height: 34px;
+  }
+  .entry {
+    position: relative;
+    gap: 40px;
+    border-bottom: 1px solid var(--border);
+    min-height: 166px;
+    padding-block: 32px;
+  }
+  time {
+    width: 14.05%;
+    border-right: 1px solid var(--border);
+    flex-shrink: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .day {
+    font:
+      50px/1 'Instrument Serif',
+      serif;
+  }
+  .month,
+  .full-date {
+    font: 13px/1.4 var(--font-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--muted);
   }
-
-  .home-stats {
-    display: flex;
+  .full-date {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .entry-main {
+    min-width: 0;
+    flex: 1;
+    overflow-wrap: anywhere;
+  }
+  h3 {
+    font: 750 clamp(28px, 2.64vw, 38px)/1.4 var(--font-serif);
+    letter-spacing: 0.05em;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .meta {
     flex-wrap: wrap;
-    gap: 18px 34px;
-    margin: 34px 0 0;
-    padding: 18px 0 0;
-    border-top: 1px solid var(--border-strong);
+    gap: 4px 15px;
+    margin-top: 10px;
+    color: var(--muted);
   }
-
-  .home-stats dt {
-    font-size: 11.5px;
-    letter-spacing: 0.12em;
-    color: var(--subtle);
+  .meta a {
+    position: relative;
   }
-
-  .home-stats dd {
-    margin: 2px 0 0;
-    font-size: 22px;
-    font-weight: 600;
-    line-height: 1.3;
-    color: var(--ink);
+  .meta a:nth-of-type(2) {
+    margin-left: 10px;
   }
-
-  .explore {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .read {
+    gap: 17px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    pointer-events: none;
   }
-
-  .explore-card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    height: 100%;
-    padding: 16px 16px 18px;
-    border-radius: 20px;
+  .read svg {
+    width: 58px;
+    transition: transform 0.2s;
   }
-
-  .explore-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-    color: var(--subtle);
-  }
-
-  .explore-arrow {
+  .latest a:hover,
+  .entry:has(h3 a:hover) .read {
     color: var(--accent-ink);
-    opacity: 0;
-    transform: translateX(-6px);
-    transition:
-      opacity 180ms ease,
-      transform 240ms var(--ease-out-expo);
   }
-
-  .explore-card:hover .explore-arrow,
-  .explore-card:focus-visible .explore-arrow {
-    opacity: 1;
-    transform: translateX(0);
+  .entry:has(h3 a:hover) .read svg {
+    transform: translateX(5px);
   }
-
-  .explore-name {
-    font-family: var(--font-serif);
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1.3;
-    color: var(--ink);
-  }
-
-  .explore-count {
-    font-size: 13px;
-    color: var(--subtle);
-  }
-
-  @media (min-width: 640px) {
-    .explore {
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
+  @media (max-width: 767px) {
+    .entry {
+      align-items: flex-start;
+      display: block;
+      padding: 31px 0 35px;
     }
-
-    .explore-card {
-      padding: 20px 22px;
-      border-radius: 22px;
+    .latest {
+      padding-top: 14px;
+      padding-bottom: 0;
     }
-  }
-
-  @media (min-width: 860px) {
-    .home-hero {
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 56px;
+    .latest-heading {
+      padding-bottom: 13px;
     }
-
-    .home-figure {
-      --band: 18px;
-      order: 0;
-      align-self: start;
-      margin: 44px 52px 0 0;
+    .latest-heading span,
+    .day,
+    .month,
+    .read span {
+      display: none;
     }
-
-    .home-avatar :global(img) {
-      width: 148px;
-      height: 148px;
+    .read {
+      position: absolute;
+      right: 0;
+      top: 83px;
     }
-
-    .home-badge {
-      right: -2px;
-      bottom: 2px;
-      width: 38px;
-      height: 38px;
+    .read svg {
+      width: 39px;
+    }
+    time {
+      display: block;
+      border: 0;
+      width: auto;
+    }
+    .full-date {
+      position: static;
+      clip-path: none;
+      width: auto;
+      height: auto;
+    }
+    h3 {
+      font-size: clamp(28px, 8.7vw, 35px);
+      margin-top: 16px;
+      padding-right: 49px;
+    }
+    .meta {
+      font-size: 14px;
+      gap: 4px 10px;
+      margin-top: 12px;
     }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .explore-arrow {
-      transform: none;
+  @media (max-width: 639px) {
+    .intro {
+      min-height: clamp(420px, 61.61svh, 570px);
+      padding: clamp(104px, 15.05svh, 140px) 0 125px;
+      text-align: center;
+    }
+    .intro-text {
+      width: 94%;
+    }
+    h1 {
+      font-size: min(19.23vw, 88px);
+      letter-spacing: -0.04em;
+    }
+    .intro p {
+      font-size: clamp(13px, 3.85vw, 17px);
+      letter-spacing: 0.065em;
+      margin: 5px 0 0;
     }
   }
 </style>

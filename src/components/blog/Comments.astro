@@ -10,16 +10,18 @@ const endpoint = commentsOrigin + '/comments';
 
 <article-comments
   id="comments"
-  class="glass mt-8 block scroll-mt-24 p-5 md:p-7"
+  class="mt-16 block scroll-mt-24"
   data-url={endpoint}
   data-post={slug}
   data-pagefind-ignore
 >
-  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-    <h2 class="section-title">文章评论</h2>
+  <h2 class="comment-title">评论</h2>
+  <div class="comment-identity">
+    <p data-guest class="m-0 text-muted">
+      登录 GitHub 后可以发表评论。
+    </p>
     <ReaderLogin />
   </div>
-  <p data-guest class="m-0 text-sm text-muted">登录 GitHub 后即可发表评论。</p>
   <form hidden class="grid gap-3">
     <label class="grid gap-2">
       <span class="sr-only">留言</span>
@@ -50,6 +52,65 @@ const endpoint = commentsOrigin + '/comments';
 </article-comments>
 
 <style>
+  .comment-title {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0 0 20px;
+    font: 700 clamp(21px, 3vw, 24px) / 1.4 var(--font-serif);
+    letter-spacing: 0.08em;
+  }
+
+  .comment-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .comment-identity {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .comment-identity :global(reader-login > button) {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding-inline: 0;
+    min-height: 42px;
+    color: var(--accent-ink);
+    font-size: 15px;
+    font-weight: 600;
+    gap: 16px;
+  }
+
+  .comment-identity :global(reader-login > button svg) {
+    display: none;
+  }
+
+  .comment-identity :global(reader-login > button)::after {
+    content: '⟶';
+    font: 24px / 1 sans-serif;
+    transition: transform 160ms ease-out;
+  }
+
+  .comment-identity :global(reader-login > button:hover)::after {
+    transform: translateX(4px);
+  }
+
+  @media (max-width: 639px) {
+    .comment-identity {
+      flex-direction: column;
+      align-items: flex-start;
+      font-size: 14px;
+    }
+  }
+
   .comment-input {
     width: 100%;
     min-height: 92px;
@@ -127,10 +188,7 @@ const endpoint = commentsOrigin + '/comments';
         count.textContent = textarea.value.length + ' / 1000';
         try {
           if (textarea.value)
-            sessionStorage.setItem(
-              draftKey,
-              JSON.stringify({ body: textarea.value, pending }),
-            );
+            sessionStorage.setItem(draftKey, JSON.stringify({ body: textarea.value, pending }));
           else sessionStorage.removeItem(draftKey);
         } catch {}
       };
@@ -206,7 +264,10 @@ const endpoint = commentsOrigin + '/comments';
             this.sync();
             throw Error('请重新登录后发表。');
           }
-          const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token };
+          const headers = {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + session.token,
+          };
           if (pending?.body !== body) pending = { body, requestId: crypto.randomUUID() };
           remember();
           const response = await fetch(url, {

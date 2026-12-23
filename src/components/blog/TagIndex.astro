@@ -1,0 +1,76 @@
+---
+import type { TaxonomyItem } from '../../lib/content';
+
+export interface Props {
+  tags: TaxonomyItem[];
+  current?: string;
+}
+const { tags, current } = Astro.props;
+---
+
+<aside class="index-tags" aria-labelledby="tag-index-title">
+  <h2 id="tag-index-title">标签</h2>
+  {tags.length > 0 ? (
+    <ul>
+      {tags.map(({ name, count, url }) => (
+        <li>
+          <a
+            href={url}
+            aria-current={name === current ? 'page' : undefined}
+            title={`${count} 篇文章`}
+          >
+            #{name}
+            {count > 1 && <span class="num">{count}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="m-0 text-muted">暂无标签。</p>
+  )}
+</aside>
+
+<style>
+  .index-tags {
+    display: grid;
+    grid-template-columns: 77px minmax(0, 1fr);
+    align-items: baseline;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    font-size: 14px;
+  }
+
+  h2 {
+    margin: 0;
+    font: 650 15px/1.6 var(--font-serif);
+    letter-spacing: 0.07em;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: 6px;
+    color: var(--accent-ink);
+    overflow-wrap: anywhere;
+  }
+
+  a:hover,
+  a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  span {
+    margin-inline-start: 0.45em;
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
